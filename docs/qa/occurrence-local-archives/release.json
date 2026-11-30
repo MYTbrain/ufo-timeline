@@ -1,0 +1,172 @@
+{
+  "production": "https://d8eb7ac3.ufo-timeline.pages.dev",
+  "rollback": "https://30d8019c.ufo-timeline.pages.dev",
+  "source": "21c618dc22465a4de004bc4229cc869be692b625",
+  "checked": "2026-11-30T06:53:10.574Z",
+  "checks": [
+    {
+      "url": "https://ufo-timeline.pages.dev/app.js",
+      "sha256": "1b1132f9d11e41dfc92e4569fb6107c54ee4f04d322f8b03c49133b11311f132"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "272fa23b75e8c20c4c034b815c341ee50ff69f73c79bdc98805d44aebe2b7c32"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/famous_case_presets.js",
+      "sha256": "27dcd15b63bf00246d308eec673471fd327e3d134815bab02274c8b2bee08df6"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/index.html",
+      "sha256": "667b80c97d8f29307fae1b0be77b945ebdf4514f1365f77eb6b6e98188a9e9ca"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "a4e0ab8470f006ece4fdd8c561c40dbd6df5f48d9ca78a1451a05a03af87c922"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_packet.json.gz",
+      "sha256": "ff35aac81e638144e9c9b96bc27065b251ccf43732dda7bf9dfe9e8933ade331"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/styles.css",
+      "sha256": "e4f2e36c076b3ce8e67de754abb3315f3827c34aed63f912d08c1de73cea08de"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/app.js",
+      "sha256": "1b1132f9d11e41dfc92e4569fb6107c54ee4f04d322f8b03c49133b11311f132"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "272fa23b75e8c20c4c034b815c341ee50ff69f73c79bdc98805d44aebe2b7c32"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/famous_case_presets.js",
+      "sha256": "27dcd15b63bf00246d308eec673471fd327e3d134815bab02274c8b2bee08df6"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/index.html",
+      "sha256": "667b80c97d8f29307fae1b0be77b945ebdf4514f1365f77eb6b6e98188a9e9ca"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "a4e0ab8470f006ece4fdd8c561c40dbd6df5f48d9ca78a1451a05a03af87c922"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/occurrence_date_review_packet.json.gz",
+      "sha256": "ff35aac81e638144e9c9b96bc27065b251ccf43732dda7bf9dfe9e8933ade331"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/styles.css",
+      "sha256": "e4f2e36c076b3ce8e67de754abb3315f3827c34aed63f912d08c1de73cea08de"
+    },
+    {
+      "bytes": 20536415,
+      "sha256": "0621c42a79c1ebc0d7ba187e985a690231db3c062f1406f1c3108532cdfd4b33",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-local-archives-20261129/corrections.json"
+    },
+    {
+      "bytes": 327729,
+      "sha256": "9c797f155626713fffbd2595aa9e9f80225ce1d3a300534ed0e6c4473a7c47e2",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-local-archives-20261129/rows.json"
+    }
+  ],
+  "browser": [
+    {
+      "event_id": "393354068105657",
+      "label": "1990–1991 (approximate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "2419364574417259",
+      "label": "June 28, 2009",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "243282210316348",
+      "label": "April 26, 2013",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "1912947142137349",
+      "label": "Around March 22, 2013",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "1992744938045380",
+      "label": "New Year's Eve in the 1980s",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3181277925752860",
+      "label": "Occurrence date unresolved",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "picker": {
+        "wasHidden": true,
+        "calvine": true,
+        "inline": true,
+        "matched": 3,
+        "clearHid": true,
+        "selection": ""
+      }
+    }
+  ],
+  "sourceReports": {
+    "nuforc": 518,
+    "ufocat": 1
+  },
+  "mapEntriesReviewed": 850,
+  "reportPrecision": {
+    "unknown": 482,
+    "range": 22,
+    "approximate": 7,
+    "exact_day": 8
+  },
+  "entryPrecision": {
+    "approximate": 12,
+    "exact_day": 14,
+    "range": 36,
+    "unknown": 788
+  },
+  "cumulativeMapEntries": 23935,
+  "canonicalRebuildRowsVerified": 850,
+  "stageTree": "da27d079fc11602dd3ffd0bca4cf85df3cf17aa8040da14aaa7f48d0126d3f71",
+  "method": {
+    "basis": "519 previously unresolved source reports representing 850 entries, pinned to 59763b7. Locality searches used the claimed, receipt and narrative years with a one-year margin. Common place names and OCR matches were treated as leads. A separate phrase search across UPDB, Majestic and NUFORC used no date constraint. Source pages, witness addenda and contemporary coverage were compared for identifiable leads. Newspaper indexes have gaps in time and place.",
+    "arcHits": 338,
+    "searchSources": [
+      {
+        "url": "https://www.nhiarchives.com/data/clippings_index.json",
+        "sha256": "f261374041337b840c42960458e1d96d17b4dbd5d2a436d1d158308777ce6fae",
+        "records": 3419
+      },
+      {
+        "url": "https://www.nhiarchives.com/data/sightings_search.json",
+        "sha256": "1d0232f6e0fd8c9b7ce37d6bf8c974df9d87f4b0f6140c63835ee2ce1fd6520c",
+        "records": 144848
+      }
+    ]
+  },
+  "famousCaseCoverage": {
+    "total": 86,
+    "withSourceRecords": 85,
+    "withMappedRecords": 79
+  },
+  "storage": {
+    "estimatedDBytes": 67843304,
+    "newGitObjectBytesC": 9086999,
+    "newFilesOver100MiB": [],
+    "R2AddedBytes": 20864144,
+    "rollback": "30d8019c",
+    "supersededRollback": "aadf0bd9",
+    "stageNewPhysicalBytes": 6304604
+  }
+}
