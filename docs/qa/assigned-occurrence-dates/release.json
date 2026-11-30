@@ -1,0 +1,228 @@
+{
+  "observedUtc": "2026-11-30T05:08:05.502Z",
+  "deployment": "c65fd850-fa28-4b95-91b4-f5ff5ae62acd",
+  "sourceCommit": "9f857b27f7773c31625540524b1cafaece253cce",
+  "stageTree": "18ab0ef050ae8e71c9f4eaaf5717673113f1243340e6ccb0fa06d3a678320c87",
+  "rollback": "277fbeff-47c3-4098-8d74-0dba37f3596c",
+  "assets": [
+    {
+      "url": "https://ufo-timeline.pages.dev/analysis_stats.js",
+      "sha256": "1f34c95ed44a52854d0d14a6598bd7f765df276330ef241dce3aa27a47182d3c"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/app.js",
+      "sha256": "f710ded87a7f7e8e5f22271e753d25edfbae1011d31385dad24c63654e6dd46a"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/catalog_filter_worker.js",
+      "sha256": "710edd45116cd34d6330f14ebbe6e273cd522302218c52cf7f69f62320f7cfaf"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "f1dce82053cdfd448727151fe021d27a0d0234d0aca325704390e78ab2fc7363"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/index.html",
+      "sha256": "ab3ec71e380f4f70f45436aef3269404c2a4b55927a7c6216018291a1f4bed9c"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/nuforc_date_review.js",
+      "sha256": "47c4fb25e5b5d2a0371f19847e1b69e2eb60d72a1fb9cc9ccf4922b108825f8e"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "4ccec160fbb4397ac1474089fba2352241f56683eee389cb230152b707be7df9"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/analysis_stats.js",
+      "sha256": "1f34c95ed44a52854d0d14a6598bd7f765df276330ef241dce3aa27a47182d3c"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/app.js",
+      "sha256": "f710ded87a7f7e8e5f22271e753d25edfbae1011d31385dad24c63654e6dd46a"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/catalog_filter_worker.js",
+      "sha256": "710edd45116cd34d6330f14ebbe6e273cd522302218c52cf7f69f62320f7cfaf"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "f1dce82053cdfd448727151fe021d27a0d0234d0aca325704390e78ab2fc7363"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/index.html",
+      "sha256": "ab3ec71e380f4f70f45436aef3269404c2a4b55927a7c6216018291a1f4bed9c"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/nuforc_date_review.js",
+      "sha256": "47c4fb25e5b5d2a0371f19847e1b69e2eb60d72a1fb9cc9ccf4922b108825f8e"
+    },
+    {
+      "url": "https://c65fd850.ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "4ccec160fbb4397ac1474089fba2352241f56683eee389cb230152b707be7df9"
+    }
+  ],
+  "objects": {
+    "corrections": {
+      "bytes": 193688,
+      "sha256": "2b9f7ad256d9b57507281da46200d2d76637babcba72affc626f737bd1060120",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-review-20261129/corrections.json",
+      "lastModified": "Mon, 30 Nov 2026 05:05:55 GMT"
+    },
+    "audit": {
+      "bytes": 74693,
+      "sha256": "2d61a3b4a1a4a8f2e86871856b5638209bf978bafc81dca20914b2f1eed2c987",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-review-20261129/rows.json",
+      "lastModified": "Mon, 30 Nov 2026 05:05:56 GMT"
+    }
+  },
+  "verifiedSummaryAndDetailPairs": 268,
+  "liveSamples": [
+    {
+      "event_id": "393354068105657",
+      "projection": "summary",
+      "label": "1990–1991 (approximate)",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000022.json.gz",
+      "sha256": "1f0ba43a8d5b9e4aef23581312d012602c6da024e908006b7932b2371b44a083"
+    },
+    {
+      "event_id": "393354068105657",
+      "projection": "detail",
+      "label": "1990–1991 (approximate)",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000091.json.gz",
+      "sha256": "18f134ed5090b356fea200114b1438ed2763b6b54fb6321a500fcf8d319e219d"
+    },
+    {
+      "event_id": "3420208479556412",
+      "projection": "summary",
+      "label": "1990–1991 (approximate)",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000060.json.gz",
+      "sha256": "7140a95623d4e93f749a624ae5a7440f6875353601955abd18ca4cb5abae86ec"
+    },
+    {
+      "event_id": "3420208479556412",
+      "projection": "detail",
+      "label": "1990–1991 (approximate)",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000241.json.gz",
+      "sha256": "a8faec5e71ef864c4ac9b74a26d82ffa3b03682a97690f16bfda05d6abd6b317"
+    },
+    {
+      "event_id": "3629387102063283",
+      "projection": "summary",
+      "label": "July 11, 1864",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000000.json.gz",
+      "sha256": "1295a611b89387fa7af7f4d3675f2c049e94c33b3c13ce6a0645df40e77509d5"
+    },
+    {
+      "event_id": "3629387102063283",
+      "projection": "detail",
+      "label": "July 11, 1864",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000000.json.gz",
+      "sha256": "46e97140fba1cc8b0c377665e155c80a3370d68b55a3dfc7731f95c10ed5616d"
+    },
+    {
+      "event_id": "1556956199687993",
+      "projection": "summary",
+      "label": "August 14, 1992",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000039.json.gz",
+      "sha256": "dde5c8a2f620346e196e94ceec6a824d826caf3e5d68f9c6ad6395c4286778ff"
+    },
+    {
+      "event_id": "1556956199687993",
+      "projection": "detail",
+      "label": "August 14, 1992",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000156.json.gz",
+      "sha256": "48121e20f09b87d2f0586272c353af031e464e835d7584db1e176ff7df47862f"
+    },
+    {
+      "event_id": "1568743384265704",
+      "projection": "summary",
+      "label": "Mid-July 1983 (corrected in source)",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000033.json.gz",
+      "sha256": "fb7550aa1a89391c570922f40f939859c85af7732746f45633a9f40a97ac0934"
+    },
+    {
+      "event_id": "1568743384265704",
+      "projection": "detail",
+      "label": "Mid-July 1983 (corrected in source)",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000133.json.gz",
+      "sha256": "21c0177b70488d639e9f4488b2c0baca5c350fa597fe0b547ba124a7b480dc70"
+    },
+    {
+      "event_id": "3998244820647325",
+      "projection": "summary",
+      "label": "Date unknown",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000070.json.gz",
+      "sha256": "7f7e197113e3881fb4a5bdbfe4cd1c127d14a5a25b93e0623f86531bbb916525"
+    },
+    {
+      "event_id": "3998244820647325",
+      "projection": "detail",
+      "label": "Date unknown",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000280.json.gz",
+      "sha256": "64e6aa787923c19dd14e818d25a698289cb712a48773d47aa1256fcd5f294fb9"
+    },
+    {
+      "event_id": "3873957854533774",
+      "projection": "summary",
+      "label": "July or August, 1962–1965",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000018.json.gz",
+      "sha256": "eaca091c13cc9699476c34641d796309eee36211d0e695e9ae41b00205e80371"
+    },
+    {
+      "event_id": "3873957854533774",
+      "projection": "detail",
+      "label": "July or August, 1962–1965",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000072.json.gz",
+      "sha256": "c81c69798a44a1caa5f0c8462d1bd6f333254115136e733e375406206390979e"
+    }
+  ],
+  "browser": [
+    {
+      "event_id": "393354068105657",
+      "label": "1990–1991 (approximate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3420208479556412",
+      "label": "1990–1991 (approximate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3629387102063283",
+      "label": "July 11, 1864",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "1568743384265704",
+      "label": "Mid-July 1983 (corrected in source)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3998244820647325",
+      "label": "Date unknown",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "1556956199687993",
+      "label": "August 14, 1992",
+      "reasonRendered": true,
+      "rawRendered": true
+    }
+  ],
+  "hardLinkedPagesFiles": 246,
+  "stageNewBytes": 2641995,
+  "retention": {
+    "current": "c65fd850-fa28-4b95-91b4-f5ff5ae62acd",
+    "rollback": "277fbeff-47c3-4098-8d74-0dba37f3596c",
+    "supersededRollback": "bcc2d1b8-2fe0-4747-b5f6-55009ec01e4e",
+    "approximateNewBytesOnD": 65109300,
+    "newFilesOver100MiB": [],
+    "r2NewBytes": 268381
+  }
+}
