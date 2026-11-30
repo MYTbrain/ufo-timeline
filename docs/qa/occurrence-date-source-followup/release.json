@@ -1,0 +1,145 @@
+{
+  "production": "https://30d8019c.ufo-timeline.pages.dev",
+  "rollback": "https://aadf0bd9.ufo-timeline.pages.dev",
+  "source": "15406bb1fe378b9f5a0cb21d225f78f76a46f748",
+  "checked": "2026-11-30T06:15:38.745Z",
+  "checks": [
+    {
+      "url": "https://ufo-timeline.pages.dev/app.js",
+      "sha256": "054842706fe398ec03e46810d87f2fcee7949529ef07dacff5297e4c8837abbd"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "be54e1d29818b12a367a0dd017588afe619cd8e1e5f4a1c253406d77df825f9c"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/index.html",
+      "sha256": "8feec9b3e39e9029aa90df27f85590fe50c6f1c4cb2d25c4cde61204df44397f"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "afd942db178a03287b83b850d7bb0f55ed4f9271f011a29ce8afadd6b2aeb1a5"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_packet.json.gz",
+      "sha256": "7dbc6a03e8978cf6d226415c583f978692f219a0abde143f79ad6850ca2447d4"
+    },
+    {
+      "url": "https://30d8019c.ufo-timeline.pages.dev/app.js",
+      "sha256": "054842706fe398ec03e46810d87f2fcee7949529ef07dacff5297e4c8837abbd"
+    },
+    {
+      "url": "https://30d8019c.ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "be54e1d29818b12a367a0dd017588afe619cd8e1e5f4a1c253406d77df825f9c"
+    },
+    {
+      "url": "https://30d8019c.ufo-timeline.pages.dev/index.html",
+      "sha256": "8feec9b3e39e9029aa90df27f85590fe50c6f1c4cb2d25c4cde61204df44397f"
+    },
+    {
+      "url": "https://30d8019c.ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "afd942db178a03287b83b850d7bb0f55ed4f9271f011a29ce8afadd6b2aeb1a5"
+    },
+    {
+      "url": "https://30d8019c.ufo-timeline.pages.dev/occurrence_date_review_packet.json.gz",
+      "sha256": "7dbc6a03e8978cf6d226415c583f978692f219a0abde143f79ad6850ca2447d4"
+    },
+    {
+      "bytes": 20530047,
+      "sha256": "c40b206299af034ed55fc7a8d6ad221bdde91aa02e15d30d3f8a9b1646a2f61d",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-source-followup-20261129/corrections.json"
+    },
+    {
+      "bytes": 592551,
+      "sha256": "83116293d8dfc7fe2803aaf90c5973a43948bc5bda3a40ce7c0ff6afdab6b2c2",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-source-followup-20261129/rows.json"
+    }
+  ],
+  "browser": [
+    {
+      "event_id": "393354068105657",
+      "label": "1990–1991 (approximate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "423698333494862",
+      "label": "November 11, 2003",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "2454003181228821",
+      "label": "November 8, 2003",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "228581921066726",
+      "label": "December 23, 2007",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "371671540857542",
+      "label": "October 27, 2022",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "120246192921720",
+      "label": "September 1 – October 2, 2025 (series)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "1266190280915002",
+      "label": "2013-03-01 or 2013-04-01",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "304101574678444",
+      "label": "1957-11",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "2731378349796350",
+      "label": "April 27, 2020",
+      "reasonRendered": true,
+      "rawRendered": true
+    }
+  ],
+  "sourceReports": {
+    "nuforc": 674,
+    "ufocat": 5
+  },
+  "originalFormsRecovered": 572,
+  "mapEntriesReviewed": 1135,
+  "reportPrecision": {
+    "unknown": 519,
+    "range": 112,
+    "exact_day": 35,
+    "approximate": 13
+  },
+  "entryPrecision": {
+    "approximate": 23,
+    "exact_day": 58,
+    "range": 204,
+    "unknown": 850
+  },
+  "cumulativeMapEntries": 23935,
+  "canonicalRebuildRowsVerified": 1135,
+  "stageTree": "b2f335510b06c1fe1be12a426693e620a760f301ab0a47d94b4e95d574b7fbe2",
+  "method": "Matched original export rows by hash, inspected witness and editor text, historical form fields where available, screened catalog counterparts, compared MUFON narratives, and sought dated independent records for identifiable leads. Archival copies and repeat filings can recover omitted fields but do not establish independent observation. A receipt timestamp is used as a dating anchor only when the source connects the occurrence to it.",
+  "storage": {
+    "estimatedDBytes": 7904182,
+    "newGitObjectBytesC": 8921812,
+    "newFilesOver100MiB": [],
+    "R2AddedBytes": 21122598,
+    "rollback": "aadf0bd9",
+    "supersededRollback": "c65fd850",
+    "stageNewPhysicalBytes": 5597742
+  }
+}
