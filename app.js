@@ -9845,7 +9845,7 @@
   }
 
   function catalogFacetWorkerUrl() {
-    return resolveAssetPath("./catalog_filter_worker.js?v=2026-11-29-reviewed-dates");
+    return resolveAssetPath("./catalog_filter_worker.js?v=2026-11-29-occurrence-second-pass");
   }
 
   function catalogFacetWorkerEnabled() {
@@ -27047,6 +27047,10 @@
         return '<div class="detail-row"><span class="detail-label">' + escapeHtml(row[0]) + '</span><span class="detail-value">' + escapeHtml(row[1] == null ? "" : row[1]) + "</span></div>";
       }).join("") +
       "</div>" +
+      ((typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.memberNotes(event)) || []).map(({source, id, note}) =>
+        '<section class="detail-block"><h4>Occurrence date in a linked source</h4><p>' +
+        escapeHtml(source + " " + id + " · " + note.label) + '</p><p>' + escapeHtml(note.reason) +
+        (note.source_url ? ' <a href="' + escapeHtml(note.source_url) + '">Read the source</a>' : "") + "</p></section>").join("") +
       (assignedDay ? '<section class="detail-block"><h4>Occurrence date</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + (event.date_review.source_url ? ' <a href="' + escapeHtml(event.date_review.source_url) + '">Read the source</a>' : "") + "</p></section>" :
         event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
@@ -36144,7 +36148,7 @@
     },
   };
 
-  initialize().catch(function (error) {
+  Promise.resolve(window.UfoOccurrenceDateReady).then(initialize).catch(function (error) {
     document.documentElement.classList.remove("app-initializing");
     setStartupFailure(error);
     console.error(error);

@@ -192,7 +192,7 @@
   function ensureAnalysisStats() {
     if (analysisStatsApi && typeof analysisStatsApi.computeAnalysis === "function") return analysisStatsApi;
     if (typeof importScripts === "function") {
-      importScripts("./analysis_stats.js?v=2026-11-29-reviewed-dates");
+      importScripts("./analysis_stats.js?v=2026-11-29-occurrence-second-pass");
       analysisStatsApi = self.UfoAnalysisStats || null;
     }
     if (!analysisStatsApi || typeof analysisStatsApi.computeAnalysis !== "function") {
@@ -664,7 +664,7 @@
           chunk.sortOrdinals[index] !== MISSING_SORT_ORDINAL && row.datePrecision !== "exact_day") {
         chunk.dateIntervals.set(index, [intervalStart, intervalEnd, row.dateWindows || null]);
       }
-      const assignedDayRange = row.occurrenceDateWithheld === true && row.datePrecision === "range";
+      const assignedDayRange = row.occurrenceDateWithheld === true && (row.datePrecision === "range" || row.datePrecision === "approximate");
       const analysisCivil = assignedDayRange ? null : analysisCivilFromTimelineOrdinal(chunk.sortOrdinals[index]);
       chunk.analysisYears[index] = analysisCivil ? analysisCivil.year : MISSING_SORT_ORDINAL;
       chunk.analysisMonths[index] = analysisCivil ? analysisCivil.month : 0;
@@ -1099,7 +1099,7 @@
       ? Math.floor(values.analysisYear / 10) * 10
       : null;
     values.occurrenceDateWithheld = occurrenceDateWithheldIds.has(String(values.eventId)) &&
-      ((values.datePrecision === "unknown" && values.sortOrdinal == null) || values.datePrecision === "range");
+      ((values.datePrecision === "unknown" && values.sortOrdinal == null) || values.datePrecision === "range" || values.datePrecision === "approximate");
     if (values.occurrenceDateWithheld || occurrenceDayMovedIds.has(String(values.eventId))) {
       // Immutable projections can predate a reviewed source-date correction.
       // Preserve their source-role evidence in storage, but never count stale

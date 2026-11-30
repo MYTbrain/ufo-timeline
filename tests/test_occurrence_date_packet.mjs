@@ -7,7 +7,10 @@ const apply = require("../nuforc_date_review.js");
 const packet = require("../occurrence_date_review_data.js");
 const get = name => JSON.parse(fs.readFileSync(new URL("../docs/qa/assigned-occurrence-dates/" + name, import.meta.url)));
 const ledger = get("rows.json");
-assert.deepEqual(packet, get("corrections.json"));
+const current = JSON.parse(fs.readFileSync(new URL("../docs/qa/occurrence-dates-second-pass/corrections.json", import.meta.url)));
+assert.deepEqual(packet, current);
+const earlier = get("corrections.json");
+for (const [id, target] of Object.entries(earlier.targets)) assert.deepEqual(packet.targets[id], target);
 assert.equal(ledger.filter(row => row.source === "nuforc").length, 62);
 assert.equal(ledger.filter(row => row.source === "ufocat").length, 134);
 assert.equal(new Set(ledger.map(row => row.source + ":" + row.row)).size, ledger.length);
@@ -31,4 +34,4 @@ for (const [id, target] of Object.entries(packet.targets)) {
   const neighbor = {...event, detail_index: event.detail_index + 1};
   assert.equal(apply.apply(neighbor, true, ordinal), neighbor);
 }
-console.log("All 196 source rows and 268 map targets match the reviewed R2 packet.");
+console.log("Previous release pins and every current map target match the reviewed R2 packet.");

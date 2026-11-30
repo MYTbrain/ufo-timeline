@@ -6,7 +6,7 @@ from pathlib import Path
 
 @lru_cache(maxsize=1)
 def _packet():
-    path = Path(__file__).resolve().parents[1] / "docs/qa/assigned-occurrence-dates/corrections.json"
+    path = Path(__file__).resolve().parents[1] / "docs/qa/occurrence-dates-second-pass/corrections.json"
     packet = json.loads(path.read_bytes())
     return packet["reviews"], {t["canonical_event_id"]: t for t in packet["targets"].values()}
 
@@ -35,7 +35,9 @@ def apply_packet(event):
             or event.get("end_date_iso") not in (before[3], before[1] if target["date_precision"] == "exact_day" else before[3])):
         raise ValueError(f"Occurrence date review input changed for {target['canonical_event_id']}")
     result = {**event, **values, "date_review": review, "date_recovery_contract": review["review_id"]}
-    if not values["exact_day_eligible"]:
+    if values["date_precision"] == "approximate":
+        result["date_interval_semantics"] = "catalog_point_estimate_unquantified_uncertainty"
+    elif not values["exact_day_eligible"]:
         result["date_interval_semantics"] = "source_calendar_precision_bounds_not_observed_days"
     if not values["exact_day_eligible"] or values["sort_date_iso"] != before[1]:
         result["same_day_match_strength"] = "none"
