@@ -1,0 +1,146 @@
+{
+  "production": "https://aadf0bd9.ufo-timeline.pages.dev",
+  "rollback": "https://c65fd850.ufo-timeline.pages.dev",
+  "source": "fe9c8cd2a1ccc4367e65f556c6f6a919ec44c1fc",
+  "checked": "2026-11-30T05:47:13.712Z",
+  "checks": [
+    {
+      "url": "https://ufo-timeline.pages.dev/app.js",
+      "sha256": "bd0f0e6a98a3dbe7ab60d285c69e7bed8043875013e13a2d48e200e2ac614117"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/catalog_filter_worker.js",
+      "sha256": "735a9decbe47f2009caa42a0f286e20b55248e82ed970459e02cf6c368674e05"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "5b41fb83c27ca014334ee3f60db3fd017c8e6ed4747aff0f5c43180fb9ee1a57"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/index.html",
+      "sha256": "84ec2735163d710b70e4ece779d9941c2748a1c3ee4c367edbaddd5055d171ab"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/nuforc_date_review.js",
+      "sha256": "550a432eef89f3b21c997e8f568704ac81a8f16a3ab28c0f089a804ba07a4230"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "36178151e79c2a2373a73b532170f4a142482b3db90a352784faa31ec629c4ae"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/occurrence_date_review_packet.json.gz",
+      "sha256": "b5127248e2a90c721d1015d8892254be90e73aedd6819688c3ef9140cb8b7749"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/app.js",
+      "sha256": "bd0f0e6a98a3dbe7ab60d285c69e7bed8043875013e13a2d48e200e2ac614117"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/catalog_filter_worker.js",
+      "sha256": "735a9decbe47f2009caa42a0f286e20b55248e82ed970459e02cf6c368674e05"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/data/app_config.json",
+      "sha256": "5b41fb83c27ca014334ee3f60db3fd017c8e6ed4747aff0f5c43180fb9ee1a57"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/index.html",
+      "sha256": "84ec2735163d710b70e4ece779d9941c2748a1c3ee4c367edbaddd5055d171ab"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/nuforc_date_review.js",
+      "sha256": "550a432eef89f3b21c997e8f568704ac81a8f16a3ab28c0f089a804ba07a4230"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/occurrence_date_review_data.js",
+      "sha256": "36178151e79c2a2373a73b532170f4a142482b3db90a352784faa31ec629c4ae"
+    },
+    {
+      "url": "https://aadf0bd9.ufo-timeline.pages.dev/occurrence_date_review_packet.json.gz",
+      "sha256": "b5127248e2a90c721d1015d8892254be90e73aedd6819688c3ef9140cb8b7749"
+    },
+    {
+      "bytes": 20515941,
+      "sha256": "78f27308edcf67c9e455f0d48604598c196aa415b81e81501c807e62a29b6d24",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-second-pass-20261129/corrections.json"
+    },
+    {
+      "bytes": 6006665,
+      "sha256": "255f3c5f7b6329b55e25e9e4c65d97d71e1c49d8c42d801b3650dad016c85f9b",
+      "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-second-pass-20261129/rows.json"
+    }
+  ],
+  "browser": [
+    {
+      "event_id": "393354068105657",
+      "label": "1990–1991 (approximate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3420208479556412",
+      "label": "1990–1991 (approximate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "2226659355779531",
+      "label": "2018-04-29",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "2858037430965686",
+      "label": "1970-07-30",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3349101894494674",
+      "label": "2009-07-04 – 2009-07-05",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "1346745197348640",
+      "label": "1985",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "373036043433928",
+      "label": "2015-12-25",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "2194320780425386",
+      "label": "Around 1968-09-10 (catalog estimate)",
+      "reasonRendered": true,
+      "rawRendered": true
+    },
+    {
+      "event_id": "3550429495829999",
+      "label": "Occurrence date unresolved",
+      "reasonRendered": true,
+      "rawRendered": true
+    }
+  ],
+  "corpusRows": 480552,
+  "secondPassRows": 14311,
+  "newMapEntries": 23667,
+  "cumulativeMapEntries": 23935,
+  "canonicalBuildVerified": 23667,
+  "stageTree": "e95ed5d26fb9322990212884a626467105a934604fd247921efb15de3b6d0ab3",
+  "storage": {
+    "current": "aadf0bd9",
+    "rollback": "c65fd850",
+    "supersededRollback": "277fbeff",
+    "stageNewBytes": 5896284,
+    "estimatedNewLocalBytesD": 48950337,
+    "newGitObjectBytesC": 10088702,
+    "newFilesOver100MiB": [],
+    "newR2Bytes": 26522606
+  }
+}
