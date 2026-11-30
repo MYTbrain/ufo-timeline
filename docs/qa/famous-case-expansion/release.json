@@ -1,0 +1,146 @@
+{
+  "prod": "https://5d6ad242.ufo-timeline.pages.dev",
+  "rollback": "https://d8eb7ac3.ufo-timeline.pages.dev",
+  "sourceCommit": "12fa77dc2a6142425f6d48fc5acc91511f4cc602",
+  "checks": [
+    {
+      "url": "https://ufo-timeline.pages.dev/app.js?v=2026-11-29-famous-five",
+      "sha256": "2f4d3209ce53a84e55a6da29340f4bc3dc9775e0a467d8eb901bd9816233273b"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/famous_case_presets.js?v=2026-11-29-famous-five",
+      "sha256": "f76d73124cdf08ea749a3e20cde0b7e43cc837317c7e5cc0cf11f7819b6b9f49"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/index.html",
+      "sha256": "d5315effbcd956fd76d48fdb12e9f6bec25e6b283762aaf83dc21018459dd8af"
+    },
+    {
+      "url": "https://ufo-timeline.pages.dev/quality_detail_overlay.js?v=2026-11-29-calvine-shape",
+      "sha256": "99114ab78d55b94acef44d4b828877e827ceb779b761307e59020f2cecbc3d00"
+    },
+    {
+      "url": "https://5d6ad242.ufo-timeline.pages.dev/app.js?v=2026-11-29-famous-five",
+      "sha256": "2f4d3209ce53a84e55a6da29340f4bc3dc9775e0a467d8eb901bd9816233273b"
+    },
+    {
+      "url": "https://5d6ad242.ufo-timeline.pages.dev/famous_case_presets.js?v=2026-11-29-famous-five",
+      "sha256": "f76d73124cdf08ea749a3e20cde0b7e43cc837317c7e5cc0cf11f7819b6b9f49"
+    },
+    {
+      "url": "https://5d6ad242.ufo-timeline.pages.dev/index.html",
+      "sha256": "d5315effbcd956fd76d48fdb12e9f6bec25e6b283762aaf83dc21018459dd8af"
+    },
+    {
+      "url": "https://5d6ad242.ufo-timeline.pages.dev/quality_detail_overlay.js?v=2026-11-29-calvine-shape",
+      "sha256": "99114ab78d55b94acef44d4b828877e827ceb779b761307e59020f2cecbc3d00"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/app.js?v=2026-11-29-famous-five",
+      "sha256": "1b1132f9d11e41dfc92e4569fb6107c54ee4f04d322f8b03c49133b11311f132"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/famous_case_presets.js?v=2026-11-29-famous-five",
+      "sha256": "27dcd15b63bf00246d308eec673471fd327e3d134815bab02274c8b2bee08df6"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/index.html",
+      "sha256": "667b80c97d8f29307fae1b0be77b945ebdf4514f1365f77eb6b6e98188a9e9ca"
+    },
+    {
+      "url": "https://d8eb7ac3.ufo-timeline.pages.dev/quality_detail_overlay.js?v=2026-11-29-calvine-shape",
+      "sha256": "d6118eb43cf8a5420b6241bc9cae8a3d9b56006a6d7eacb8c56b9e0dc89b690e"
+    }
+  ],
+  "presets": 91,
+  "verifiedCases": [
+    {
+      "id": "case_berkshire",
+      "availableRecords": 0,
+      "sources": [
+        "https://www.wamc.org/new-england-news/2015-09-03/1969-berkshire-ufo-event-gains-recognition",
+        "https://www.wgbh.org/news/local/2018-05-31/western-mass-debates-a-ufo-monument-and-how-to-commemorate-the-inexplicable-wgbh"
+      ]
+    },
+    {
+      "id": "case_father_gill",
+      "availableRecords": 4,
+      "sources": [
+        "https://www.nhiarchives.com/records/australia/cruttwell-papua/"
+      ]
+    },
+    {
+      "id": "case_val_johnson",
+      "availableRecords": 2,
+      "sources": [
+        "https://www.mnhs.org/mnopedia/search/index/event/val-johnson-incident-1979"
+      ]
+    },
+    {
+      "id": "case_aguadilla",
+      "availableRecords": 3,
+      "sources": [
+        "https://www.aaro.mil/Portals/136/PDFs/case_resolution_reports/AARO_Puerto_Rico_UAP_Case_Resolution.pdf",
+        "https://www.explorescu.org/post/2013-aguadilla-puerto-rico-uap-incident-report-a-detailed-analysis"
+      ]
+    },
+    {
+      "id": "case_gimbal",
+      "availableRecords": 1,
+      "sources": [
+        "https://www.dvidshub.net/video/956955/gimbal-uap",
+        "https://www.defense.gov/News/Releases/Release/Article/2165713/statement-by-the-department-of-defense-on-the-release-of-historical-navy-videos/"
+      ]
+    },
+    {
+      "id": "case_gofast",
+      "availableRecords": 1,
+      "sources": [
+        "https://www.aaro.mil/Portals/136/PDFs/case_resolution_reports/AARO_GoFast_Case_Resolution_Card_Methodology_Final.pdf",
+        "https://www.defense.gov/News/Releases/Release/Article/2165713/statement-by-the-department-of-defense-on-the-release-of-historical-navy-videos/"
+      ]
+    },
+    {
+      "id": "case_calvine",
+      "availableRecords": 1,
+      "sources": [
+        "https://contemporarylegend.co.uk/calvine/",
+        "https://shura.shu.ac.uk/34877/1/Robinson-PhotographicAnalysisVersion5%28VoR%29.pdf",
+        "https://www.geograph.org.uk/photo/298402"
+      ]
+    }
+  ],
+  "calvineLiveCheck": {
+    "marker": {
+      "eventId": "2681305045272129",
+      "lat": 56.76,
+      "lon": -3.99,
+      "craftType": {
+        "key": "diamond",
+        "label": "Diamond",
+        "color": "#2dd4bf",
+        "unknown": false
+      }
+    },
+    "defaultLayer": "heatmap",
+    "clicked": 2681305045272129,
+    "detail": {
+      "detail": true,
+      "raw": true,
+      "popup": "8/4/1990⏮⏭Location: A9 near Calvine, Perthshire, ScotlandLocation reference: An Teampan, Struan Point (approximate)The marker shows the area of a proposed viewpoint near Calvine. The camera and object positions are unknown.Source: majesticType: DiamondLocation Precision: ApproximateCoordinate Source: reviewed_locality_referenceDescriptionFull Details"
+    }
+  },
+  "berkshire": "WAMC (2015) and GBH (2018) interviewed witnesses to the reported September 1, 1969 events. No matching preexisting catalog record was identified. February 1969 filings mentioning the Massachusetts story refer to a different observation.",
+  "storage": {
+    "stageTree": "b647923373cc5b90420039f8721dd3959d25e3992b69ccf10af97c0e5477e24c",
+    "stageNewBytes": 2166985,
+    "estimatedDBytes": 2375588,
+    "estimatedNewGitObjectBytesC": 610723,
+    "newFilesOver100MiB": [],
+    "superseded": [
+      "cd3c0c5a",
+      "30d8019c"
+    ],
+    "R2AddedBytes": 0
+  }
+}
