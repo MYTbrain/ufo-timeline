@@ -162,7 +162,12 @@
     if (!event || Number(event.event_id) !== 2681305045272129 ||
         event.source !== "majestic" || event.sort_date_iso !== "1990-08-04" ||
         event.has_coordinates || event.lat != null || event.lon != null || event.location_reference) return event;
-    return Object.assign({}, event, {
+    // Eberhart describes a diamond. The catalog already infers this shape
+    // from that narrative, while its display type still says "Unknown".
+    const displayType = event.type === "Unknown" &&
+      (event.craft_type_inferred === "diamond" || /diamond.shaped/i.test(event.description || ""))
+      ? { type: "Diamond", visual_type_group: "UFO/UAP sighting" } : null;
+    return Object.assign({}, event, displayType, {
       lat: 56.76, lon: -3.99, has_coordinates: true, location_precision: "approximate",
       coordinate_source: "reviewed_locality_reference", location_reference: calvineReference,
     });

@@ -57,6 +57,10 @@ assert.deepEqual([calvine.lat, calvine.lon], cases.getCase("case_calvine").cente
 assert.equal(calvine.location_precision, "approximate");
 assert.equal(validateLocationReference(calvine.location_reference).kind, "locality");
 assert.equal(original.has_coordinates, false);
+const typedCalvine = {...original, type: "Unknown", craft_type_inferred: "diamond"};
+assert.equal(applyReviewedLocality(typedCalvine).type, "Diamond");
+assert.equal(typedCalvine.type, "Unknown");
+assert.equal(applyReviewedLocality({...typedCalvine, type: "Disk"}).type, "Disk");
 assert.equal(applyReviewedLocality(calvine), calvine);
 for (const change of [{event_id: 1}, {source: "other"}, {sort_date_iso: "1991-08-04"}, {lat: 56.8, lon: -4, has_coordinates: true}]) {
   const other = {...original, ...change};
