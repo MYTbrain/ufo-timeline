@@ -27,7 +27,7 @@ def render():
     Object.assign(packet, JSON.parse(new TextDecoder().decode(bytes)));
   }
   root.UfoOccurrenceDateReady = load("./occurrence_date_review_packet.json.gz?v=DIGEST", true)
-    .catch(() => load("https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-second-pass-20261129/corrections.json"));
+    .catch(() => load("https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-source-followup-20261129/corrections.json"));
 })(globalThis);
 """.replace("DIGEST", digest)
 

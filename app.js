@@ -26997,6 +26997,13 @@
   }
 
   function renderDetail(event) {
+    function dateReviewLinks(note) {
+      const urls = [...new Set([note.source_url, ...(note.evidence_urls || [])])];
+      return urls.filter(url => typeof url === "string" && url.startsWith("https://")).map(url => {
+        const label = url === note.source_url ? "Read the source" : "Date evidence (" + new URL(url).hostname + ")";
+        return ' <a href="' + escapeHtml(url) + '">' + escapeHtml(label) + '</a>';
+      }).join("");
+    }
     if (!event) {
       els.detailStageTitle.textContent = "Full preserved event record";
       els.detailPanel.innerHTML = '<p class="note-copy">Select a marker or result to inspect the full preserved event record.</p>';
@@ -27050,9 +27057,9 @@
       ((typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.memberNotes(event)) || []).map(({source, id, note}) =>
         '<section class="detail-block"><h4>Occurrence date in a linked source</h4><p>' +
         escapeHtml(source + " " + id + " · " + note.label) + '</p><p>' + escapeHtml(note.reason) +
-        (note.source_url ? ' <a href="' + escapeHtml(note.source_url) + '">Read the source</a>' : "") + "</p></section>").join("") +
+        dateReviewLinks(note) + "</p></section>").join("") +
       (assignedDay ? '<section class="detail-block"><h4>Occurrence date</h4><p class="note-copy">' +
-        escapeHtml(event.date_review.reason) + (event.date_review.source_url ? ' <a href="' + escapeHtml(event.date_review.source_url) + '">Read the source</a>' : "") + "</p></section>" :
+        escapeHtml(event.date_review.reason) + dateReviewLinks(event.date_review) + "</p></section>" :
         event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + ' The imported date and time remain below as source claims. Submission dates are recorded separately.</p></section>' : "") +
       (ENCOUNTERS ? ENCOUNTERS.renderEvidence(event, runtime.encounterEvidence) + ENCOUNTERS.renderReviewedContext(event, runtime.encounterEnrichment) : "") +

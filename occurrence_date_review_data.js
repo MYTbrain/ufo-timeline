@@ -11,9 +11,9 @@
     const decoded = compressed ? new Response(response.body.pipeThrough(new DecompressionStream("gzip"))) : response;
     const bytes = await decoded.arrayBuffer();
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
-    if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== "78f27308edcf67c9e455f0d48604598c196aa415b81e81501c807e62a29b6d24") throw new Error("Occurrence date packet checksum mismatch");
+    if (Array.from(hash, b => b.toString(16).padStart(2, "0")).join("") !== "c40b206299af034ed55fc7a8d6ad221bdde91aa02e15d30d3f8a9b1646a2f61d") throw new Error("Occurrence date packet checksum mismatch");
     Object.assign(packet, JSON.parse(new TextDecoder().decode(bytes)));
   }
-  root.UfoOccurrenceDateReady = load("./occurrence_date_review_packet.json.gz?v=78f27308edcf67c9e455f0d48604598c196aa415b81e81501c807e62a29b6d24", true)
-    .catch(() => load("https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-second-pass-20261129/corrections.json"));
+  root.UfoOccurrenceDateReady = load("./occurrence_date_review_packet.json.gz?v=c40b206299af034ed55fc7a8d6ad221bdde91aa02e15d30d3f8a9b1646a2f61d", true)
+    .catch(() => load("https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/occurrence-date-source-followup-20261129/corrections.json"));
 })(globalThis);
