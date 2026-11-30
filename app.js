@@ -27,6 +27,7 @@
   const CASE_AVAILABILITY = window.UfoFamousCaseAvailability;
   const UFOCAT_REFERENCES = window.UfoUfocatReferences;
   const MUFON_DATE_REVIEW = window.UfoMufonDateReview;
+  const NUFORC_DATE_REVIEW = window.UfoNuforcDateReview;
   let sourceCitationIndexPromise = null;
   let detailLoadGeneration = 0;
   const QUALITY_DETAILS = window.UfoQualityDetailOverlay;
@@ -9613,12 +9614,16 @@
     return sortTimeMs;
   }
 
-  function applyMufonDateReview(event, packed) {
+  function applyOccurrenceDateReview(event, packed) {
+    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW) {
+      event = NUFORC_DATE_REVIEW.apply(event, packed, isoToOrdinal);
+    }
     if (typeof MUFON_DATE_REVIEW === "undefined" || !MUFON_DATE_REVIEW) return event;
     return packed ? MUFON_DATE_REVIEW.applyPacked(event) : MUFON_DATE_REVIEW.apply(event);
   }
 
   function eventDateLabel(event, fallback) {
+    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event)) return NUFORC_DATE_REVIEW.review.label;
     const original = (event && (event.date_raw || event.sort_date_iso || event.date_iso)) || fallback || "Unknown date";
     return typeof MUFON_DATE_REVIEW !== "undefined" && MUFON_DATE_REVIEW
       ? MUFON_DATE_REVIEW.displayDate(event, original) : original;
@@ -9650,7 +9655,7 @@
       chunk_id: row.chunk_id || null,
       detail_index: Number.isSafeInteger(row.detail_index) && row.detail_index >= 0 ? row.detail_index : null,
     };
-    return applyMufonDateReview(event, true);
+    return applyOccurrenceDateReview(event, true);
   }
 
   function readPackedPointEvent(packedPoints, rowIndex) {
@@ -9667,6 +9672,12 @@
     if (catalogEvent.date_review) {
       packedEvent.date_review = catalogEvent.date_review;
       packedEvent.exact_day_eligible = catalogEvent.exact_day_eligible;
+      if (catalogEvent.date_recovery_contract) {
+        packedEvent.date_iso = catalogEvent.date_iso;
+        packedEvent.end_date_iso = catalogEvent.end_date_iso;
+        packedEvent.date_recovery_contract = catalogEvent.date_recovery_contract;
+        packedEvent.date_interval_semantics = catalogEvent.date_interval_semantics;
+      }
     }
     packedEvent.time_display = catalogEvent.time_display || "";
     packedEvent.location_raw = catalogEvent.location_raw || "";
@@ -9834,7 +9845,7 @@
   }
 
   function catalogFacetWorkerUrl() {
-    return resolveAssetPath("./catalog_filter_worker.js?v=2026-10-20-animal-time-v1");
+    return resolveAssetPath("./catalog_filter_worker.js?v=2026-11-29-occurrence-range");
   }
 
   function catalogFacetWorkerEnabled() {
@@ -9892,7 +9903,7 @@
       shape: event.shape_normalized || event.type || "",
       precision: event.location_precision || "",
       datePrecision: event.date_precision || "",
-      ...(event.date_review && event.date_review.status === "unverified_source_date" ? { occurrenceDateWithheld: true } : {}),
+      ...(event.date_review && ["unverified_source_date", "assigned_source_day"].includes(event.date_review.status) ? { occurrenceDateWithheld: true } : {}),
       coordinateSource: event.coordinate_source || "unresolved",
       country: event.country || "unknown",
       adminRegion: event.state_province || event.admin_region || "unknown",
@@ -20907,6 +20918,10 @@
     if (!artifact || !artifact.metadata || !artifact.view) return null;
     const eventId = decodePackedTraceField(artifact.metadata, artifact.view, "event_id", rowIndex);
     if (eventId == null) return null;
+    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isTargetId(eventId)) {
+      const summary = getCatalogEventById(eventId);
+      if (!summary || NUFORC_DATE_REVIEW.isReviewed(summary)) return null;
+    }
     if (typeof MUFON_DATE_REVIEW !== "undefined" && MUFON_DATE_REVIEW && MUFON_DATE_REVIEW.isTargetId(eventId)) {
       const reviewedEvent = getCatalogEventById(eventId);
       if (reviewedEvent && reviewedEvent.date_review && reviewedEvent.date_review.status === "unverified_source_date") return null;
@@ -26988,12 +27003,13 @@
 
     const resolvedPlace = String(event.geocode_display_name || "").trim();
     const locationReference = locationReferenceForEvent(event);
+    const assignedDay = typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event);
     const summaryRows = [
       ["Event ID", event.event_id],
       ["Event Hash", event.event_hash],
       ["Source File", event.source_file],
-      [event.date_review ? "Imported Date (unverified)" : "Date Raw", event.date_raw],
-      ["Normalized Date", event.sort_date_iso || event.date_iso || (event.date_review ? "Unverified" : "")],
+      [assignedDay ? "Source-assigned date" : event.date_review ? "Imported Date (unverified)" : "Date Raw", event.date_raw],
+      [assignedDay ? "Witness date range" : "Normalized Date", assignedDay ? eventDateLabel(event) : event.sort_date_iso || event.date_iso || (event.date_review ? "Unverified" : "")],
       ...(event.reported_date_raw ? [["Date Submitted", event.reported_date_raw]] : []),
       ["Date Precision", event.date_precision],
       ...(event.time_display ? [["Reviewed Time", event.time_display]] : []),
@@ -27024,7 +27040,9 @@
         return '<div class="detail-row"><span class="detail-label">' + escapeHtml(row[0]) + '</span><span class="detail-value">' + escapeHtml(row[1] == null ? "" : row[1]) + "</span></div>";
       }).join("") +
       "</div>" +
-      (event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
+      (assignedDay ? '<section class="detail-block"><h4>Occurrence date</h4><p class="note-copy">' +
+        escapeHtml(NUFORC_DATE_REVIEW.review.reason) + ' <a href="' + NUFORC_DATE_REVIEW.review.source_url + '">Original NUFORC report</a></p></section>' :
+        event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + ' The imported date and time remain below as source claims. Submission dates are recorded separately.</p></section>' : "") +
       (ENCOUNTERS ? ENCOUNTERS.renderEvidence(event, runtime.encounterEvidence) + ENCOUNTERS.renderReviewedContext(event, runtime.encounterEnrichment) : "") +
       '<section class="detail-block"><h4>Description</h4><pre class="detail-pre">' + escapeHtml(event.description || "") + "</pre></section>" +
@@ -27039,6 +27057,7 @@
       '<div class="detail-block-head"><h4>Raw Event Block</h4><button class="secondary-button detail-copy-button" type="button" data-copy-raw-event' +
       (event.raw_event_block ? "" : " disabled") +
       '>Copy Raw Text</button></div>' +
+      (assignedDay ? '<p class="note-copy">The June 30, 1990 date below is a catalog placeholder. The witness placed the sighting in 1990–1991.</p>' : "") +
       '<pre class="detail-pre detail-raw-pre">' + escapeHtml(event.raw_event_block || "") + "</pre></section>" +
       '<details class="detail-json"><summary>Full normalized JSON</summary><pre class="detail-pre">' + escapeHtml(JSON.stringify(event, null, 2)) + "</pre></details>";
   }
@@ -27068,7 +27087,7 @@
 
     const promise = (async function () {
       const events = (await fetchJson("./data/event_chunks/" + manifestEntry.file, "Event chunk " + chunkId))
-        .map(function (event) { return applyMufonDateReview(applyLocationLabelOverlay(event, { detail: true })); });
+        .map(function (event) { return applyOccurrenceDateReview(applyLocationLabelOverlay(event, { detail: true })); });
       cacheChunkData(chunkId, events);
       if (!loadedEventChunkIds.has(chunkId)) {
         loadedEventChunkIds.add(chunkId);
@@ -27128,7 +27147,7 @@
         );
       }
       const overlaidEvents = events.map(function (event) {
-        return applyMufonDateReview(applyLocationLabelOverlay(applyMappingRecoveryDetailOverlay(applyAnalysisRepairDetailOverlay(applyDetailQualityOverlay(event))), { detail: true }));
+        return applyOccurrenceDateReview(applyLocationLabelOverlay(applyMappingRecoveryDetailOverlay(applyAnalysisRepairDetailOverlay(applyDetailQualityOverlay(event))), { detail: true }));
       });
       cacheChunkData(cacheKey, overlaidEvents);
       return overlaidEvents;
@@ -30157,7 +30176,7 @@
   }
 
   function hydrateCatalogEvent(event) {
-    event = applyMufonDateReview(applyLocationLabelOverlay(event));
+    event = applyOccurrenceDateReview(applyLocationLabelOverlay(event));
     const compactEvent = compactCanonicalSummaryEventForRuntime(event);
     const ownsCompactEvent = compactEvent !== event;
     event = compactEvent;

@@ -660,7 +660,8 @@
           chunk.sortOrdinals[index] !== MISSING_SORT_ORDINAL && row.datePrecision !== "exact_day") {
         chunk.dateIntervals.set(index, [intervalStart, intervalEnd]);
       }
-      const analysisCivil = analysisCivilFromTimelineOrdinal(chunk.sortOrdinals[index]);
+      const assignedDayRange = row.occurrenceDateWithheld === true && row.datePrecision === "range";
+      const analysisCivil = assignedDayRange ? null : analysisCivilFromTimelineOrdinal(chunk.sortOrdinals[index]);
       chunk.analysisYears[index] = analysisCivil ? analysisCivil.year : MISSING_SORT_ORDINAL;
       chunk.analysisMonths[index] = analysisCivil ? analysisCivil.month : 0;
       const latitude = row.lat == null || (typeof row.lat === "string" && !row.lat.trim()) ? NaN : Number(row.lat);
@@ -1093,7 +1094,7 @@
       ? Math.floor(values.analysisYear / 10) * 10
       : null;
     values.occurrenceDateWithheld = occurrenceDateWithheldIds.has(String(values.eventId)) &&
-      values.datePrecision === "unknown" && values.sortOrdinal == null;
+      ((values.datePrecision === "unknown" && values.sortOrdinal == null) || values.datePrecision === "range");
     if (values.occurrenceDateWithheld) {
       // Immutable projections can predate a reviewed source-date correction.
       // Preserve their source-role evidence in storage, but never count stale

@@ -154,6 +154,9 @@ def canonical_event_to_normalized_event(record: Any, *, event_id: int | None = N
         normalized["date_review"] = dict(data["date_review"])
         normalized["exact_day_eligible"] = data.get("exact_day_eligible")
         normalized["reported_date_raw"] = data.get("reported_date_raw")
+        if data.get("date_recovery_contract"):
+            for key in ("date_recovery_contract", "date_interval_semantics", "same_day_match_strength"):
+                normalized[key] = data.get(key)
 
     return normalized
 

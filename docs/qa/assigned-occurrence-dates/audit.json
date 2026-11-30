@@ -1,0 +1,1716 @@
+{
+  "source_sha256": {
+    "ufocat2023.csv": "04b71519710b48c86492f8a73686405621983269795ee65c5e7d3f4a6248f017",
+    "nuforcpy.csv": "acf404705d89d5ed555fa74252c3acff3ce5af89aa6e5dbf4a6f478a53cb8953"
+  },
+  "summary_manifest_sha256": "d00cf77b7b37b0a580ea2cb36ed9301cc61178f02d97878f8ea888843d8207cb",
+  "publication_receipt_sha256": "dfe8086c1fb3f4d8bc28da43dbec57ee8e3d711e85d8431bfa27dd4093afe244",
+  "matched_shards_verified": 40,
+  "counts": {
+    "nuforc_rows": 160140,
+    "ufocat_rows": 320412,
+    "assigned_day_notes": 62,
+    "ufocat_year_mention_rows": 134,
+    "ufocat_distinct_prns": 110
+  },
+  "assigned_day_summary_precision": {
+    "exact_day": 62
+  },
+  "nuforc_editorial_notes": [
+    {
+      "report": "5734",
+      "row": 3993,
+      "occurred": "1984-08-15 01:00 Local - Approximate",
+      "event_id": 3998244820647325,
+      "summary_source": "nuforc",
+      "summary_day": "1984-08-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000070.json.gz"
+    },
+    {
+      "report": "7905",
+      "row": 4696,
+      "occurred": "1993-06-15 19:00 Local - Approximate",
+      "event_id": 3095911909661817,
+      "summary_source": "nuforc",
+      "summary_day": "1993-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000068.json.gz"
+    },
+    {
+      "report": "11979",
+      "row": 7372,
+      "occurred": "1977-09-15 00:00 Local - Approximate",
+      "event_id": 2211457546676336,
+      "summary_source": "nuforc",
+      "summary_day": "1977-09-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000007.json.gz"
+    },
+    {
+      "report": "13071",
+      "row": 8295,
+      "occurred": "1966-06-15 21:00 Local - Approximate",
+      "event_id": 2435468568729824,
+      "summary_source": "nuforc",
+      "summary_day": "1966-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000029.json.gz"
+    },
+    {
+      "report": "14570",
+      "row": 9544,
+      "occurred": "1977-06-15 23:00 Local - Approximate",
+      "event_id": 3908574691777155,
+      "summary_source": "nuforc",
+      "summary_day": "1977-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000021.json.gz"
+    },
+    {
+      "report": "16891",
+      "row": 11213,
+      "occurred": "1974-06-30 19:00 Local - Approximate",
+      "event_id": 1947391465276510,
+      "summary_source": "nuforc",
+      "summary_day": "1974-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000009.json.gz"
+    },
+    {
+      "report": "17052",
+      "row": 11361,
+      "occurred": "1930-06-30 20:00 Local - Approximate",
+      "event_id": 2196083749518134,
+      "summary_source": "nuforc",
+      "summary_day": "1930-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000002.json.gz"
+    },
+    {
+      "report": "17228",
+      "row": 11498,
+      "occurred": "1994-06-15 21:00 Local - Approximate",
+      "event_id": 1811129144099701,
+      "summary_source": "nuforc",
+      "summary_day": "1994-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000048.json.gz"
+    },
+    {
+      "report": "18040",
+      "row": 12143,
+      "occurred": "1993-03-15 20:30 Local - Approximate",
+      "event_id": 4037146851175257,
+      "summary_source": "nuforc",
+      "summary_day": "1993-03-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000020.json.gz"
+    },
+    {
+      "report": "19363",
+      "row": 13145,
+      "occurred": "1993-09-15 00:00 Local",
+      "event_id": 2420221177486649,
+      "summary_source": "nuforc",
+      "summary_day": "1993-09-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000007.json.gz"
+    },
+    {
+      "report": "19959",
+      "row": 13648,
+      "occurred": "1975-08-15 20:00 Local - Approximate",
+      "event_id": 397549583621520,
+      "summary_source": "nuforc",
+      "summary_day": "1975-08-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000066.json.gz"
+    },
+    {
+      "report": "24580",
+      "row": 16783,
+      "occurred": "1976-06-15 18:30 Local - Approximate",
+      "event_id": 421724286088234,
+      "summary_source": "nuforc",
+      "summary_day": "1976-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000001.json.gz"
+    },
+    {
+      "report": "24582",
+      "row": 16785,
+      "occurred": "1970-07-15 22:00 Local - Approximate",
+      "event_id": 2265106671349405,
+      "summary_source": "nuforc",
+      "summary_day": "1970-07-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000020.json.gz"
+    },
+    {
+      "report": "24825",
+      "row": 16982,
+      "occurred": "1972-09-15 17:00 Local - Approximate",
+      "event_id": 1060288027785505,
+      "summary_source": "nuforc",
+      "summary_day": "1972-09-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000029.json.gz"
+    },
+    {
+      "report": "32640",
+      "row": 22680,
+      "occurred": "1979-06-15 02:00 Local - Approximate",
+      "event_id": 3627464854223178,
+      "summary_source": "nuforc",
+      "summary_day": "1979-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000010.json.gz"
+    },
+    {
+      "report": "32926",
+      "row": 22933,
+      "occurred": "2002-06-15 20:45 Local - Approximate",
+      "event_id": 4042406401737570,
+      "summary_source": "nuforc",
+      "summary_day": "2002-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000048.json.gz"
+    },
+    {
+      "report": "32978",
+      "row": 22978,
+      "occurred": "1973-06-15 23:00 Local - Approximate",
+      "event_id": 4450798868943374,
+      "summary_source": "nuforc",
+      "summary_day": "1973-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000040.json.gz"
+    },
+    {
+      "report": "33766",
+      "row": 23645,
+      "occurred": "2003-12-11 23:00 Local - Approximate",
+      "event_id": 163016479294228,
+      "summary_source": "nuforc",
+      "summary_day": "2003-12-11",
+      "summary_precision": "exact_day",
+      "shard": "summary_000023.json.gz"
+    },
+    {
+      "report": "33866",
+      "row": 23728,
+      "occurred": "2003-12-16 22:00 Local - Approximate",
+      "event_id": 3744271211691126,
+      "summary_source": "nuforc",
+      "summary_day": "2003-12-16",
+      "summary_precision": "exact_day",
+      "shard": "summary_000061.json.gz"
+    },
+    {
+      "report": "34696",
+      "row": 24426,
+      "occurred": "1992-11-18 19:00 Local - Approximate",
+      "event_id": 580246408548087,
+      "summary_source": "nuforc",
+      "summary_day": "1992-11-18",
+      "summary_precision": "exact_day",
+      "shard": "summary_000013.json.gz"
+    },
+    {
+      "report": "37112",
+      "row": 26382,
+      "occurred": "1954-06-15 11:00 Local - Approximate",
+      "event_id": 3111065904774185,
+      "summary_source": "nuforc",
+      "summary_day": "1954-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000068.json.gz"
+    },
+    {
+      "report": "44854",
+      "row": 32608,
+      "occurred": "1994-06-30 23:00 Local - Approximate",
+      "event_id": 1005108681631685,
+      "summary_source": "nuforc",
+      "summary_day": "1994-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000034.json.gz"
+    },
+    {
+      "report": "44969",
+      "row": 32705,
+      "occurred": "2005-07-10 00:00 Local - Approximate",
+      "event_id": 2911357497125938,
+      "summary_source": "nuforc",
+      "summary_day": "2005-07-10",
+      "summary_precision": "exact_day",
+      "shard": "summary_000038.json.gz"
+    },
+    {
+      "report": "49268",
+      "row": 36213,
+      "occurred": "2005-03-15 21:00 Local - Approximate",
+      "event_id": 2230603129819576,
+      "summary_source": "nuforc",
+      "summary_day": "2005-03-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000065.json.gz"
+    },
+    {
+      "report": "49641",
+      "row": 36518,
+      "occurred": "2006-03-14 21:00 Local - Approximate",
+      "event_id": 3254347348920612,
+      "summary_source": "nuforc",
+      "summary_day": "2006-03-14",
+      "summary_precision": "exact_day",
+      "shard": "summary_000022.json.gz"
+    },
+    {
+      "report": "49708",
+      "row": 36585,
+      "occurred": "2000-06-30 13:00 Local - Approximate",
+      "event_id": 935717791201757,
+      "summary_source": "nuforc",
+      "summary_day": "2000-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000012.json.gz"
+    },
+    {
+      "report": "49819",
+      "row": 36683,
+      "occurred": "2006-03-25 23:10 Local - Approximate",
+      "event_id": 2797723780921882,
+      "summary_source": "nuforc",
+      "summary_day": "2006-03-25",
+      "summary_precision": "exact_day",
+      "shard": "summary_000062.json.gz"
+    },
+    {
+      "report": "49840",
+      "row": 36703,
+      "occurred": "1990-06-30 20:30 Local - Approximate",
+      "event_id": 3420208479556412,
+      "summary_source": "nuforc",
+      "summary_day": "1990-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000060.json.gz"
+    },
+    {
+      "report": "50010",
+      "row": 36850,
+      "occurred": "1976-06-30 21:15 Local - Approximate",
+      "event_id": 1941183544748706,
+      "summary_source": "nuforc",
+      "summary_day": "1976-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000059.json.gz"
+    },
+    {
+      "report": "50044",
+      "row": 36882,
+      "occurred": "2003-06-30 00:00 Local - Approximate",
+      "event_id": 2926665898035,
+      "summary_source": "nuforc",
+      "summary_day": "2003-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000045.json.gz"
+    },
+    {
+      "report": "50070",
+      "row": 36907,
+      "occurred": "2004-06-30 23:00 Local",
+      "event_id": 3664359021160771,
+      "summary_source": "nuforc",
+      "summary_day": "2004-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000002.json.gz"
+    },
+    {
+      "report": "50236",
+      "row": 37051,
+      "occurred": "2006-04-22 00:00 Local - Approximate",
+      "event_id": 1286726505970516,
+      "summary_source": "nuforc",
+      "summary_day": "2006-04-22",
+      "summary_precision": "exact_day",
+      "shard": "summary_000039.json.gz"
+    },
+    {
+      "report": "50261",
+      "row": 37075,
+      "occurred": "2006-04-24 23:55 Local - Approximate",
+      "event_id": 3574024449257382,
+      "summary_source": "nuforc",
+      "summary_day": "2006-04-24",
+      "summary_precision": "exact_day",
+      "shard": "summary_000062.json.gz"
+    },
+    {
+      "report": "50262",
+      "row": 37076,
+      "occurred": "2006-04-23 01:15 Local - Approximate",
+      "event_id": 893407980701184,
+      "summary_source": "nuforc",
+      "summary_day": "2006-04-23",
+      "summary_precision": "exact_day",
+      "shard": "summary_000017.json.gz"
+    },
+    {
+      "report": "51994",
+      "row": 38620,
+      "occurred": "2006-08-14 19:00 Local - Approximate",
+      "event_id": 3726237231889117,
+      "summary_source": "nuforc",
+      "summary_day": "2006-08-14",
+      "summary_precision": "exact_day",
+      "shard": "summary_000056.json.gz"
+    },
+    {
+      "report": "52083",
+      "row": 38701,
+      "occurred": "2005-08-20 22:00 Local - Approximate",
+      "event_id": 4465950940401102,
+      "summary_source": "nuforc",
+      "summary_day": "2005-08-20",
+      "summary_precision": "exact_day",
+      "shard": "summary_000060.json.gz"
+    },
+    {
+      "report": "52147",
+      "row": 38762,
+      "occurred": "1954-06-30 00:00 Local - Approximate",
+      "event_id": 2032713281366041,
+      "summary_source": "nuforc",
+      "summary_day": "1954-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000061.json.gz"
+    },
+    {
+      "report": "53146",
+      "row": 39627,
+      "occurred": "2000-08-15 23:00 Local - Approximate",
+      "event_id": 3241353848393478,
+      "summary_source": "nuforc",
+      "summary_day": "2000-08-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000005.json.gz"
+    },
+    {
+      "report": "53159",
+      "row": 39637,
+      "occurred": "2006-10-29 00:00 Local",
+      "event_id": 2280666098543776,
+      "summary_source": "nuforc",
+      "summary_day": "2006-10-29",
+      "summary_precision": "exact_day",
+      "shard": "summary_000001.json.gz"
+    },
+    {
+      "report": "53717",
+      "row": 40121,
+      "occurred": "1963-06-30 06:00 Local - Approximate",
+      "event_id": 3992404907853589,
+      "summary_source": "nuforc",
+      "summary_day": "1963-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000068.json.gz"
+    },
+    {
+      "report": "57010",
+      "row": 42975,
+      "occurred": "2006-06-08 22:00 Local - Approximate",
+      "event_id": 3274154629889661,
+      "summary_source": "nuforc",
+      "summary_day": "2006-06-08",
+      "summary_precision": "exact_day",
+      "shard": "summary_000017.json.gz"
+    },
+    {
+      "report": "57623",
+      "row": 43531,
+      "occurred": "2007-07-12 00:00 Local - Approximate",
+      "event_id": 34439066483187,
+      "summary_source": "nuforc",
+      "summary_day": "2007-07-12",
+      "summary_precision": "exact_day",
+      "shard": "summary_000054.json.gz"
+    },
+    {
+      "report": "58208",
+      "row": 44055,
+      "occurred": "2007-08-15 22:00 Local - Approximate",
+      "event_id": 2488298765801106,
+      "summary_source": "nuforc",
+      "summary_day": "2007-08-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000018.json.gz"
+    },
+    {
+      "report": "61026",
+      "row": 46583,
+      "occurred": "1978-06-30 20:00 Local - Approximate",
+      "event_id": 1714812323403360,
+      "summary_source": "nuforc",
+      "summary_day": "1978-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000062.json.gz"
+    },
+    {
+      "report": "61083",
+      "row": 46633,
+      "occurred": "2008-01-10 00:00 Local - Approximate",
+      "event_id": 486393801368554,
+      "summary_source": "nuforc",
+      "summary_day": "2008-01-10",
+      "summary_precision": "exact_day",
+      "shard": "summary_000004.json.gz"
+    },
+    {
+      "report": "62136",
+      "row": 47492,
+      "occurred": "1985-04-30 11:00 Local - Approximate",
+      "event_id": 442240884748387,
+      "summary_source": "nuforc",
+      "summary_day": "1985-04-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000013.json.gz"
+    },
+    {
+      "report": "62682",
+      "row": 47958,
+      "occurred": "2008-04-24 00:00 Local - Approximate",
+      "event_id": 3505641582201904,
+      "summary_source": "nuforc",
+      "summary_day": "2008-04-24",
+      "summary_precision": "exact_day",
+      "shard": "summary_000020.json.gz"
+    },
+    {
+      "report": "64520",
+      "row": 49512,
+      "occurred": "2007-10-08 21:00 Local - Approximate",
+      "event_id": 3267416775487583,
+      "summary_source": "nuforc",
+      "summary_day": "2007-10-08",
+      "summary_precision": "exact_day",
+      "shard": "summary_000061.json.gz"
+    },
+    {
+      "report": "67449",
+      "row": 52119,
+      "occurred": "1992-11-15 23:00 Local - Approximate",
+      "event_id": 292103873325944,
+      "summary_source": "phenomenainon_updb",
+      "summary_day": "1992-11-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000017.json.gz"
+    },
+    {
+      "report": "71167",
+      "row": 55529,
+      "occurred": "2009-07-18 22:55 Local",
+      "event_id": 340164280540589,
+      "summary_source": "nuforc",
+      "summary_day": "2009-07-18",
+      "summary_precision": "exact_day",
+      "shard": "summary_000049.json.gz"
+    },
+    {
+      "report": "102019",
+      "row": 82957,
+      "occurred": "2013-06-15 22:00 Local - Approximate",
+      "event_id": 4195613088086832,
+      "summary_source": "nuforc",
+      "summary_day": "2013-06-15",
+      "summary_precision": "exact_day",
+      "shard": "summary_000005.json.gz"
+    },
+    {
+      "report": "106574",
+      "row": 86748,
+      "occurred": "1992-08-14 20:00 Local - Approximate",
+      "event_id": 843679988250735,
+      "summary_source": "nuforc",
+      "summary_day": "1992-08-14",
+      "summary_precision": "exact_day",
+      "shard": "summary_000067.json.gz"
+    },
+    {
+      "report": "106994",
+      "row": 87114,
+      "occurred": "1970-01-01 00:00 Local - Approximate",
+      "event_id": 1208541470567717,
+      "summary_source": "nuforc",
+      "summary_day": "1970-01-01",
+      "summary_precision": "exact_day",
+      "shard": "summary_000050.json.gz"
+    },
+    {
+      "report": "108279",
+      "row": 88246,
+      "occurred": "1975-06-30 00:00 Local",
+      "event_id": 329616563604865,
+      "summary_source": "nuforc",
+      "summary_day": "1975-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000014.json.gz"
+    },
+    {
+      "report": "113468",
+      "row": 92822,
+      "occurred": "2014-09-04 23:00 Local - Approximate",
+      "event_id": 3868421566612763,
+      "summary_source": "nuforc",
+      "summary_day": "2014-09-04",
+      "summary_precision": "exact_day",
+      "shard": "summary_000011.json.gz"
+    },
+    {
+      "report": "114050",
+      "row": 93346,
+      "occurred": "2014-09-28 21:00 Local",
+      "event_id": 270625536084409,
+      "summary_source": "nuforc",
+      "summary_day": "2014-09-28",
+      "summary_precision": "exact_day",
+      "shard": "summary_000070.json.gz"
+    },
+    {
+      "report": "120879",
+      "row": 99257,
+      "occurred": "2011-06-30 19:00 Local - Approximate",
+      "event_id": 673111008689925,
+      "summary_source": "nuforc",
+      "summary_day": "2011-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000008.json.gz"
+    },
+    {
+      "report": "121011",
+      "row": 99375,
+      "occurred": "2013-06-30 00:00 Local - Approximate",
+      "event_id": 1695392547277676,
+      "summary_source": "nuforc",
+      "summary_day": "2013-06-30",
+      "summary_precision": "exact_day",
+      "shard": "summary_000014.json.gz"
+    },
+    {
+      "report": "136352",
+      "row": 112513,
+      "occurred": "2017-09-25 02:35 Local",
+      "event_id": 2461938575019983,
+      "summary_source": "nuforc",
+      "summary_day": "2017-09-25",
+      "summary_precision": "exact_day",
+      "shard": "summary_000046.json.gz"
+    },
+    {
+      "report": "145684",
+      "row": 119044,
+      "occurred": "2019-04-16 23:00 Local - Approximate",
+      "event_id": 488080749746690,
+      "summary_source": "nuforc",
+      "summary_day": "2019-04-16",
+      "summary_precision": "exact_day",
+      "shard": "summary_000059.json.gz"
+    },
+    {
+      "report": "146917",
+      "row": 120139,
+      "occurred": "2019-06-18 21:00 Local - Approximate",
+      "event_id": 2702382432887594,
+      "summary_source": "nuforc",
+      "summary_day": "2019-06-18",
+      "summary_precision": "exact_day",
+      "shard": "summary_000013.json.gz"
+    },
+    {
+      "report": "149502",
+      "row": 122438,
+      "occurred": "2019-10-04 19:00 Local - Approximate",
+      "event_id": 3695541952167549,
+      "summary_source": "nuforc",
+      "summary_day": "2019-10-04",
+      "summary_precision": "exact_day",
+      "shard": "summary_000031.json.gz"
+    }
+  ],
+  "ufocat_review_candidates": [
+    {
+      "prn": "292887",
+      "row": 1364,
+      "year": "1983",
+      "mentions": [
+        "1992"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 14304,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "91739",
+      "row": 14434,
+      "year": "1965",
+      "mentions": [
+        "1998"
+      ]
+    },
+    {
+      "prn": "26621",
+      "row": 14646,
+      "year": "1954",
+      "mentions": [
+        "1956"
+      ]
+    },
+    {
+      "prn": "88241",
+      "row": 16381,
+      "year": "1967",
+      "mentions": [
+        "1965"
+      ]
+    },
+    {
+      "prn": "118377",
+      "row": 18123,
+      "year": "1991",
+      "mentions": [
+        "1963"
+      ]
+    },
+    {
+      "prn": "118483",
+      "row": 18186,
+      "year": "1954",
+      "mentions": [
+        "1986"
+      ]
+    },
+    {
+      "prn": "119283",
+      "row": 18566,
+      "year": "1988",
+      "mentions": [
+        "1980"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 19098,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 19099,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 19100,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "26621",
+      "row": 30196,
+      "year": "1954",
+      "mentions": [
+        "1956"
+      ]
+    },
+    {
+      "prn": "87746",
+      "row": 81957,
+      "year": "1964",
+      "mentions": [
+        "1864"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 82526,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 83875,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "85421",
+      "row": 89431,
+      "year": "1875",
+      "mentions": [
+        "1899"
+      ]
+    },
+    {
+      "prn": "88241",
+      "row": 91938,
+      "year": "1967",
+      "mentions": [
+        "1965"
+      ]
+    },
+    {
+      "prn": "85421",
+      "row": 95317,
+      "year": "1875",
+      "mentions": [
+        "1899"
+      ]
+    },
+    {
+      "prn": "108812",
+      "row": 115245,
+      "year": "1933",
+      "mentions": [
+        "1957"
+      ]
+    },
+    {
+      "prn": "125870",
+      "row": 118560,
+      "year": "1947",
+      "mentions": [
+        "1910"
+      ]
+    },
+    {
+      "prn": "130269",
+      "row": 122181,
+      "year": "1982",
+      "mentions": [
+        "1992"
+      ]
+    },
+    {
+      "prn": "26621",
+      "row": 137133,
+      "year": "1954",
+      "mentions": [
+        "1956"
+      ]
+    },
+    {
+      "prn": "159436",
+      "row": 143823,
+      "year": "1980",
+      "mentions": [
+        "2000"
+      ]
+    },
+    {
+      "prn": "149891",
+      "row": 144201,
+      "year": "1979",
+      "mentions": [
+        "1987"
+      ]
+    },
+    {
+      "prn": "61927",
+      "row": 145773,
+      "year": "1967",
+      "mentions": [
+        "2000"
+      ]
+    },
+    {
+      "prn": "152703",
+      "row": 146399,
+      "year": "1947",
+      "mentions": [
+        "1941"
+      ]
+    },
+    {
+      "prn": "118377",
+      "row": 153258,
+      "year": "1991",
+      "mentions": [
+        "1963"
+      ]
+    },
+    {
+      "prn": "156554",
+      "row": 153867,
+      "year": "1978",
+      "mentions": [
+        "1930"
+      ]
+    },
+    {
+      "prn": "156554",
+      "row": 153868,
+      "year": "1978",
+      "mentions": [
+        "1930"
+      ]
+    },
+    {
+      "prn": "156554",
+      "row": 153927,
+      "year": "1978",
+      "mentions": [
+        "1930"
+      ]
+    },
+    {
+      "prn": "125870",
+      "row": 158467,
+      "year": "1947",
+      "mentions": [
+        "1910"
+      ]
+    },
+    {
+      "prn": "161472",
+      "row": 158982,
+      "year": "1290",
+      "mentions": [
+        "1953"
+      ]
+    },
+    {
+      "prn": "149891",
+      "row": 159482,
+      "year": "1979",
+      "mentions": [
+        "1987"
+      ]
+    },
+    {
+      "prn": "179565",
+      "row": 160773,
+      "year": "1980",
+      "mentions": [
+        "1973"
+      ]
+    },
+    {
+      "prn": "179572",
+      "row": 160774,
+      "year": "1980",
+      "mentions": [
+        "1973"
+      ]
+    },
+    {
+      "prn": "179571",
+      "row": 160775,
+      "year": "1980",
+      "mentions": [
+        "1973"
+      ]
+    },
+    {
+      "prn": "187435",
+      "row": 167767,
+      "year": "2004",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "186414",
+      "row": 168342,
+      "year": "2004",
+      "mentions": [
+        "1917"
+      ]
+    },
+    {
+      "prn": "191412",
+      "row": 171474,
+      "year": "1970",
+      "mentions": [
+        "1969"
+      ]
+    },
+    {
+      "prn": "195890",
+      "row": 175516,
+      "year": "1993",
+      "mentions": [
+        "1992"
+      ]
+    },
+    {
+      "prn": "196116",
+      "row": 175551,
+      "year": "1994",
+      "mentions": [
+        "1995"
+      ]
+    },
+    {
+      "prn": "198119",
+      "row": 177402,
+      "year": "2006",
+      "mentions": [
+        "2003"
+      ]
+    },
+    {
+      "prn": "198403",
+      "row": 177694,
+      "year": "2006",
+      "mentions": [
+        "1975"
+      ]
+    },
+    {
+      "prn": "199118",
+      "row": 178372,
+      "year": "2006",
+      "mentions": [
+        "1992"
+      ]
+    },
+    {
+      "prn": "201347",
+      "row": 180491,
+      "year": "2006",
+      "mentions": [
+        "1930"
+      ]
+    },
+    {
+      "prn": "211979",
+      "row": 190457,
+      "year": "2002",
+      "mentions": [
+        "1967"
+      ]
+    },
+    {
+      "prn": "125870",
+      "row": 192535,
+      "year": "1947",
+      "mentions": [
+        "1910"
+      ]
+    },
+    {
+      "prn": "224441",
+      "row": 201679,
+      "year": "2010",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "231365",
+      "row": 208192,
+      "year": "2010",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "235731",
+      "row": 212116,
+      "year": "2015",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "240988",
+      "row": 213742,
+      "year": "2011",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "237621",
+      "row": 214402,
+      "year": "1997",
+      "mentions": [
+        "1995"
+      ]
+    },
+    {
+      "prn": "248873",
+      "row": 223423,
+      "year": "2012",
+      "mentions": [
+        "1979"
+      ]
+    },
+    {
+      "prn": "250558",
+      "row": 225064,
+      "year": "2012",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "251818",
+      "row": 226281,
+      "year": "2013",
+      "mentions": [
+        "1990"
+      ]
+    },
+    {
+      "prn": "252731",
+      "row": 227134,
+      "year": "2011",
+      "mentions": [
+        "1990"
+      ]
+    },
+    {
+      "prn": "252747",
+      "row": 227150,
+      "year": "2012",
+      "mentions": [
+        "2026"
+      ]
+    },
+    {
+      "prn": "272731",
+      "row": 245855,
+      "year": "2015",
+      "mentions": [
+        "2001"
+      ]
+    },
+    {
+      "prn": "275153",
+      "row": 248204,
+      "year": "2015",
+      "mentions": [
+        "2013"
+      ]
+    },
+    {
+      "prn": "16656",
+      "row": 250792,
+      "year": "1951",
+      "mentions": [
+        "1957"
+      ]
+    },
+    {
+      "prn": "283779",
+      "row": 254259,
+      "year": "2016",
+      "mentions": [
+        "1730"
+      ]
+    },
+    {
+      "prn": "290687",
+      "row": 259716,
+      "year": "2018",
+      "mentions": [
+        "2016"
+      ]
+    },
+    {
+      "prn": "300338",
+      "row": 262444,
+      "year": "2020",
+      "mentions": [
+        "1975",
+        "2002"
+      ]
+    },
+    {
+      "prn": "303409",
+      "row": 265596,
+      "year": "2020",
+      "mentions": [
+        "1930"
+      ]
+    },
+    {
+      "prn": "304767",
+      "row": 266917,
+      "year": "2020",
+      "mentions": [
+        "2004"
+      ]
+    },
+    {
+      "prn": "305998",
+      "row": 268103,
+      "year": "2021",
+      "mentions": [
+        "2001"
+      ]
+    },
+    {
+      "prn": "119178",
+      "row": 272323,
+      "year": "1986",
+      "mentions": [
+        "1940"
+      ]
+    },
+    {
+      "prn": "118483",
+      "row": 274491,
+      "year": "1954",
+      "mentions": [
+        "1986"
+      ]
+    },
+    {
+      "prn": "159436",
+      "row": 276112,
+      "year": "1980",
+      "mentions": [
+        "2000"
+      ]
+    },
+    {
+      "prn": "314811",
+      "row": 276747,
+      "year": "1972",
+      "mentions": [
+        "1970"
+      ]
+    },
+    {
+      "prn": "312044",
+      "row": 277255,
+      "year": "1959",
+      "mentions": [
+        "1946"
+      ]
+    },
+    {
+      "prn": "127978",
+      "row": 277857,
+      "year": "1989",
+      "mentions": [
+        "1925"
+      ]
+    },
+    {
+      "prn": "116777",
+      "row": 283580,
+      "year": "1969",
+      "mentions": [
+        "1977"
+      ]
+    },
+    {
+      "prn": "310810",
+      "row": 284037,
+      "year": "1981",
+      "mentions": [
+        "1800"
+      ]
+    },
+    {
+      "prn": "311492",
+      "row": 284075,
+      "year": "1952",
+      "mentions": [
+        "1951"
+      ]
+    },
+    {
+      "prn": "312131",
+      "row": 286801,
+      "year": "1960",
+      "mentions": [
+        "1974"
+      ]
+    },
+    {
+      "prn": "312140",
+      "row": 286948,
+      "year": "1960",
+      "mentions": [
+        "1959"
+      ]
+    },
+    {
+      "prn": "198504",
+      "row": 288309,
+      "year": "2006",
+      "mentions": [
+        "2000"
+      ]
+    },
+    {
+      "prn": "312210",
+      "row": 288985,
+      "year": "1961",
+      "mentions": [
+        "1968"
+      ]
+    },
+    {
+      "prn": "312066",
+      "row": 289722,
+      "year": "1959",
+      "mentions": [
+        "1958"
+      ]
+    },
+    {
+      "prn": "312541",
+      "row": 290036,
+      "year": "1964",
+      "mentions": [
+        "1962"
+      ]
+    },
+    {
+      "prn": "311993",
+      "row": 290684,
+      "year": "1957",
+      "mentions": [
+        "1956"
+      ]
+    },
+    {
+      "prn": "313966",
+      "row": 290829,
+      "year": "1970",
+      "mentions": [
+        "1969"
+      ]
+    },
+    {
+      "prn": "312116",
+      "row": 291016,
+      "year": "1960",
+      "mentions": [
+        "1962"
+      ]
+    },
+    {
+      "prn": "311981",
+      "row": 291200,
+      "year": "1957",
+      "mentions": [
+        "1956"
+      ]
+    },
+    {
+      "prn": "314319",
+      "row": 293076,
+      "year": "1974",
+      "mentions": [
+        "1984"
+      ]
+    },
+    {
+      "prn": "123800",
+      "row": 293394,
+      "year": "1995",
+      "mentions": [
+        "1993"
+      ]
+    },
+    {
+      "prn": "319309",
+      "row": 293640,
+      "year": "1994",
+      "mentions": [
+        "1995"
+      ]
+    },
+    {
+      "prn": "316399",
+      "row": 293645,
+      "year": "1977",
+      "mentions": [
+        "1978"
+      ]
+    },
+    {
+      "prn": "123800",
+      "row": 293705,
+      "year": "1995",
+      "mentions": [
+        "1993"
+      ]
+    },
+    {
+      "prn": "191381",
+      "row": 293753,
+      "year": "1966",
+      "mentions": [
+        "1960"
+      ]
+    },
+    {
+      "prn": "312806",
+      "row": 293922,
+      "year": "1965",
+      "mentions": [
+        "1982"
+      ]
+    },
+    {
+      "prn": "312998",
+      "row": 294590,
+      "year": "1977",
+      "mentions": [
+        "1976"
+      ]
+    },
+    {
+      "prn": "326627",
+      "row": 295135,
+      "year": "1967",
+      "mentions": [
+        "1960"
+      ]
+    },
+    {
+      "prn": "313421",
+      "row": 295194,
+      "year": "1967",
+      "mentions": [
+        "1966"
+      ]
+    },
+    {
+      "prn": "319183",
+      "row": 296004,
+      "year": "1994",
+      "mentions": [
+        "1993"
+      ]
+    },
+    {
+      "prn": "191428",
+      "row": 296456,
+      "year": "1973",
+      "mentions": [
+        "1959"
+      ]
+    },
+    {
+      "prn": "313654",
+      "row": 296721,
+      "year": "1968",
+      "mentions": [
+        "2017"
+      ]
+    },
+    {
+      "prn": "315124",
+      "row": 297039,
+      "year": "1973",
+      "mentions": [
+        "1974"
+      ]
+    },
+    {
+      "prn": "314510",
+      "row": 297880,
+      "year": "1974",
+      "mentions": [
+        "1975"
+      ]
+    },
+    {
+      "prn": "314160",
+      "row": 298340,
+      "year": "1969",
+      "mentions": [
+        "1977"
+      ]
+    },
+    {
+      "prn": "312710",
+      "row": 298585,
+      "year": "1965",
+      "mentions": [
+        "1960"
+      ]
+    },
+    {
+      "prn": "317783",
+      "row": 298630,
+      "year": "1978",
+      "mentions": [
+        "1997"
+      ]
+    },
+    {
+      "prn": "319658",
+      "row": 298643,
+      "year": "1987",
+      "mentions": [
+        "1985"
+      ]
+    },
+    {
+      "prn": "196151",
+      "row": 298900,
+      "year": "1994",
+      "mentions": [
+        "1991"
+      ]
+    },
+    {
+      "prn": "196151",
+      "row": 298982,
+      "year": "1994",
+      "mentions": [
+        "1991"
+      ]
+    },
+    {
+      "prn": "320229",
+      "row": 299726,
+      "year": "1989",
+      "mentions": [
+        "1988"
+      ]
+    },
+    {
+      "prn": "191505",
+      "row": 299824,
+      "year": "1979",
+      "mentions": [
+        "1971"
+      ]
+    },
+    {
+      "prn": "191505",
+      "row": 299872,
+      "year": "1979",
+      "mentions": [
+        "1971"
+      ]
+    },
+    {
+      "prn": "313353",
+      "row": 300323,
+      "year": "1967",
+      "mentions": [
+        "1951"
+      ]
+    },
+    {
+      "prn": "315006",
+      "row": 302335,
+      "year": "1972",
+      "mentions": [
+        "1971"
+      ]
+    },
+    {
+      "prn": "316612",
+      "row": 302927,
+      "year": "1983",
+      "mentions": [
+        "1993"
+      ]
+    },
+    {
+      "prn": "315851",
+      "row": 304459,
+      "year": "1976",
+      "mentions": [
+        "1975"
+      ]
+    },
+    {
+      "prn": "317460",
+      "row": 304541,
+      "year": "1980",
+      "mentions": [
+        "1979"
+      ]
+    },
+    {
+      "prn": "320610",
+      "row": 304916,
+      "year": "1990",
+      "mentions": [
+        "1991"
+      ]
+    },
+    {
+      "prn": "317710",
+      "row": 304966,
+      "year": "1978",
+      "mentions": [
+        "1977"
+      ]
+    },
+    {
+      "prn": "317881",
+      "row": 305115,
+      "year": "1978",
+      "mentions": [
+        "1970"
+      ]
+    },
+    {
+      "prn": "316947",
+      "row": 305473,
+      "year": "1982",
+      "mentions": [
+        "1981"
+      ]
+    },
+    {
+      "prn": "317311",
+      "row": 305774,
+      "year": "1981",
+      "mentions": [
+        "1980"
+      ]
+    },
+    {
+      "prn": "315704",
+      "row": 305855,
+      "year": "1975",
+      "mentions": [
+        "1977"
+      ]
+    },
+    {
+      "prn": "321765",
+      "row": 307624,
+      "year": "1993",
+      "mentions": [
+        "1992"
+      ]
+    },
+    {
+      "prn": "318016",
+      "row": 308276,
+      "year": "1978",
+      "mentions": [
+        "1977"
+      ]
+    },
+    {
+      "prn": "237560",
+      "row": 308934,
+      "year": "1970",
+      "mentions": [
+        "1967"
+      ]
+    },
+    {
+      "prn": "119992",
+      "row": 310681,
+      "year": "1972",
+      "mentions": [
+        "1959"
+      ]
+    },
+    {
+      "prn": "324727",
+      "row": 313219,
+      "year": "2016",
+      "mentions": [
+        "2017"
+      ]
+    },
+    {
+      "prn": "85966",
+      "row": 314494,
+      "year": "1973",
+      "mentions": [
+        "1971"
+      ]
+    },
+    {
+      "prn": "85966",
+      "row": 314501,
+      "year": "1973",
+      "mentions": [
+        "1971"
+      ]
+    },
+    {
+      "prn": "85966",
+      "row": 314524,
+      "year": "1973",
+      "mentions": [
+        "1971"
+      ]
+    },
+    {
+      "prn": "117311",
+      "row": 315201,
+      "year": "1979",
+      "mentions": [
+        "1967"
+      ]
+    },
+    {
+      "prn": "117311",
+      "row": 315202,
+      "year": "1979",
+      "mentions": [
+        "1967"
+      ]
+    },
+    {
+      "prn": "314979",
+      "row": 316948,
+      "year": "1972",
+      "mentions": [
+        "1700"
+      ]
+    },
+    {
+      "prn": "314700",
+      "row": 317226,
+      "year": "1971",
+      "mentions": [
+        "1979"
+      ]
+    },
+    {
+      "prn": "317725",
+      "row": 317317,
+      "year": "1978",
+      "mentions": [
+        "1979"
+      ]
+    },
+    {
+      "prn": "324617",
+      "row": 318685,
+      "year": "1967",
+      "mentions": [
+        "1956"
+      ]
+    }
+  ]
+}

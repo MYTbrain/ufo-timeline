@@ -289,7 +289,7 @@ def validate_refresh(previous, plan):
         "analysis_session.js", "analysis_session_view.js", "analysis_session.css",
         "analysis_session_context.js", "analysis_session_comparisons.js", "analysis_session_inspection.js", "analysis_session_sources.js",
         "analysis_overview_model.js", "analysis_overview_visuals.js", "analysis_overview_view.js", "analysis_overview.css",
-        "analysis_readiness_model.js", "analysis_readiness_view.js", "analysis_readiness.css", "ufocat_references.js", "mufon_date_review.js", "data/source_citations/manifest.json", "data/source_citations/phillips.json.gz",
+        "analysis_readiness_model.js", "analysis_readiness_view.js", "analysis_readiness.css", "ufocat_references.js", "mufon_date_review.js", "nuforc_date_review.js", "data/source_citations/manifest.json", "data/source_citations/phillips.json.gz",
         COLLECTION_MANIFEST, COLLECTION_EVIDENCE, SEARCH_MANIFEST,
         *ANIMAL_TEMPORAL_FILES,
         "search_query.js", "search_catalog.js", "search_runtime.js", "search_worker.js", "search_view.js", "search_view.css",
@@ -332,7 +332,7 @@ def assemble(check_only=False):
                    "analysis_session.js", "analysis_session_view.js", "analysis_session.css",
                    "analysis_session_context.js", "analysis_session_comparisons.js", "analysis_session_inspection.js", "analysis_session_sources.js",
                    "analysis_overview_model.js", "analysis_overview_visuals.js", "analysis_overview_view.js", "analysis_overview.css",
-                   "analysis_readiness_model.js", "analysis_readiness_view.js", "analysis_readiness.css", "ufocat_references.js", "mufon_date_review.js", "data/source_citations/manifest.json", "data/source_citations/phillips.json.gz",
+                   "analysis_readiness_model.js", "analysis_readiness_view.js", "analysis_readiness.css", "ufocat_references.js", "mufon_date_review.js", "nuforc_date_review.js", "data/source_citations/manifest.json", "data/source_citations/phillips.json.gz",
                    "search_query.js", "search_catalog.js", "search_runtime.js", "search_worker.js", "search_view.js", "search_view.css",
                    "startup_catalog_ui.js", "startup_catalog_ui.css", "progressive_catalog_runtime.js",
                    "guided_tour.css", "guided_tour.js", "guided_tour_content.js", "guided_tour_state.js", "help_panel.js"]

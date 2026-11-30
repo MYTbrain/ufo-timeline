@@ -1,0 +1,195 @@
+{
+  "config_url": "https://ufo-timeline.pages.dev/data/app_config.json",
+  "release": {
+    "acceptedDecisionsSha256": "57cef96dc3d43e6a771603d6881eeb94fc82a2d60507d8e110563c9c31af0f01",
+    "changedRecords": 12480,
+    "id": "mapping-recovery-20261103",
+    "newlyMappedRecords": 12479,
+    "referencePolicy": "Approximate areas and locality markers remain generalized, not measured sighting positions."
+  },
+  "manifest": {
+    "url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/canonical_web_manifest.json",
+    "sha256": "82a58bb29a6a66ddd2886d6e8215ad2bf053d28e1f63a3641909ec8beda4078a",
+    "content-length": "10198",
+    "etag": "\"87458d0ceb5e386ec6a38eb54a769aa5\"",
+    "last-modified": "Tue, 03 Nov 2026 17:26:50 GMT"
+  },
+  "summary_manifest_sha256": "d00cf77b7b37b0a580ea2cb36ed9301cc61178f02d97878f8ea888843d8207cb",
+  "records": [
+    {
+      "detail_url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000091.json.gz",
+      "last_modified": "Fri, 31 Jul 2026 08:53:09 GMT",
+      "detail_gzip_sha256": "18f134ed5090b356fea200114b1438ed2763b6b54fb6321a500fcf8d319e219d",
+      "summary_url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000022.json.gz",
+      "summary_gzip_sha256": "1f0ba43a8d5b9e4aef23581312d012602c6da024e908006b7932b2371b44a083",
+      "detail_excerpt": {
+        "event_id": 393354068105657,
+        "source": "ufocat",
+        "canonical_event_id": "evt_4fb8a6484a6d21bcb03fc313",
+        "source_id": "320610",
+        "source_file": "ufocat2023.csv",
+        "source_row_number": 304916,
+        "canonical_input_ids": [
+          "cin_4423a7a7714996e13315c483",
+          "cin_69c3525a9b92075dee3fe5a8"
+        ],
+        "source_provenance": [
+          {
+            "source_name": "phenomenainon_updb",
+            "source_file": "phenomenAInon_UPDB.csv",
+            "source_row_number": 71212,
+            "source_native_id": "5253230",
+            "source_row_hash": "cf8f1ab66648e2625bd98343288e184a1864797b",
+            "canonical_input_id": "cin_4423a7a7714996e13315c483"
+          },
+          {
+            "source_name": "ufocat",
+            "source_file": "ufocat2023.csv",
+            "source_row_number": 304916,
+            "source_native_id": "320610",
+            "source_row_hash": "f7e25512c6a804875bb04fe2c9f713116945772d",
+            "canonical_input_id": "cin_69c3525a9b92075dee3fe5a8"
+          }
+        ],
+        "date_raw": "6/30/1990",
+        "date_iso": "1990-06-30",
+        "sort_date_iso": "1990-06-30",
+        "date_precision": "exact_day",
+        "chunk_id": "chunk_000091",
+        "detail_index": 1608,
+        "time_raw": "2030",
+        "location_raw": "SCOTTSDALE, Maricopa, AZ, US",
+        "same_day_match_strength": "strong",
+        "raw_event_block": "Source: ufocat\nSource file: ufocat2023.csv\nSource ID: 320610\nSource row: 304916\nDate: 6/30/1990\nTime: 2030\nLocation: SCOTTSDALE, Maricopa, AZ, US\nType: Triangle\nShape: Triangle\nDuration: 10"
+      },
+      "summary": {
+        "chunk_id": "chunk_000091",
+        "coordinate_source": "geocoded",
+        "craft_type_confidence": "high",
+        "craft_type_inferred": "triangle",
+        "craft_type_label": "Triangle / delta",
+        "craft_type_source": "shape_normalized",
+        "date_precision": "exact_day",
+        "date_raw": "6/30/1990",
+        "detail_index": 1608,
+        "event_id": 393354068105657,
+        "has_coordinates": true,
+        "lat": 33.50921,
+        "location_precision": "city",
+        "location_raw": "SCOTTSDALE, Maricopa, AZ, US",
+        "lon": -111.89903,
+        "playback_sort_confidence": "none",
+        "playback_sort_key": [
+          3,
+          null,
+          null,
+          3,
+          0,
+          "393354068105657"
+        ],
+        "playback_sort_reason": "stable_fallback",
+        "same_day_match_strength": "strong",
+        "shape_normalized": "Triangle",
+        "sort_date_iso": "1990-06-30",
+        "source": "ufocat",
+        "time_raw": "2030",
+        "time_sort_confidence": "none",
+        "time_sort_kind": "unknown",
+        "type": "Triangle",
+        "visual_type_group": "UFO/UAP sighting"
+      }
+    },
+    {
+      "detail_url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/coordinated-reliability-v152-20260731/data/canonical_web/event_chunks/chunk_000241.json.gz",
+      "last_modified": "Fri, 31 Jul 2026 08:59:25 GMT",
+      "detail_gzip_sha256": "a8faec5e71ef864c4ac9b74a26d82ffa3b03682a97690f16bfda05d6abd6b317",
+      "summary_url": "https://pub-e9029ab2f6b448daad03d7cde7e15e64.r2.dev/releases/mapping-recovery-20261103/map_delta/summary_shards/summary_000060.json.gz",
+      "summary_gzip_sha256": "7140a95623d4e93f749a624ae5a7440f6875353601955abd18ca4cb5abae86ec",
+      "detail_excerpt": {
+        "event_id": 3420208479556412,
+        "source": "nuforc",
+        "canonical_event_id": "evt_feaa7ed2cb1c51f7c1ab35bb",
+        "source_id": "49840",
+        "source_file": "nuforcpy.csv",
+        "source_row_number": 36703,
+        "canonical_input_ids": [
+          "cin_d2bd7fc53a3bac8c99264e64"
+        ],
+        "source_provenance": [
+          {
+            "source_name": "nuforc",
+            "source_file": "nuforcpy.csv",
+            "source_row_number": 36703,
+            "source_native_id": "49840",
+            "source_row_hash": "ab4612ef5a070d54d44d46ddd240b1e42aadcb28",
+            "canonical_input_id": "cin_d2bd7fc53a3bac8c99264e64"
+          }
+        ],
+        "date_raw": "1990-06-30",
+        "date_iso": "1990-06-30",
+        "sort_date_iso": "1990-06-30",
+        "date_precision": "exact_day",
+        "chunk_id": "chunk_000241",
+        "detail_index": 2225,
+        "time_raw": "20:30 Local - Approximate",
+        "location_raw": "Scottsdale, AZ, USA",
+        "reported_date_raw": "2006-03-27 12:51 Pacific",
+        "same_day_match_strength": "strong",
+        "raw_event_block": "Source: nuforc\nSource file: nuforcpy.csv\nSource ID: 49840\nSource row: 36703\nDate: 1990-06-30\nTime: 20:30 Local - Approximate\nLocation: Scottsdale, AZ, USA\nType: Triangle\nShape: Triangle\nDuration: 10 MINUTES"
+      },
+      "summary": {
+        "chunk_id": "chunk_000241",
+        "coordinate_source": "geocoded",
+        "craft_type_confidence": "high",
+        "craft_type_inferred": "triangle",
+        "craft_type_label": "Triangle / delta",
+        "craft_type_source": "shape_normalized",
+        "date_precision": "exact_day",
+        "date_raw": "1990-06-30",
+        "detail_index": 2225,
+        "event_id": 3420208479556412,
+        "has_coordinates": true,
+        "lat": 33.50921,
+        "location_precision": "city",
+        "location_raw": "Scottsdale, AZ, USA",
+        "lon": -111.89903,
+        "playback_sort_confidence": "none",
+        "playback_sort_key": [
+          3,
+          null,
+          null,
+          3,
+          0,
+          "3420208479556412"
+        ],
+        "playback_sort_reason": "stable_fallback",
+        "same_day_match_strength": "strong",
+        "shape_normalized": "Triangle",
+        "sort_date_iso": "1990-06-30",
+        "source": "nuforc",
+        "time_raw": "20:30 Local - Approximate",
+        "time_sort_confidence": "none",
+        "time_sort_kind": "unknown",
+        "type": "Triangle",
+        "visual_type_group": "UFO/UAP sighting"
+      }
+    }
+  ],
+  "detail_excerpt_note": "The raw event block excerpt ends before the description. The listed gzip hashes identify the complete served files.",
+  "observed_utc": "2026-11-30T04:45:54+00:00",
+  "bucket_info": {
+    "bucket": "ufo-timeline-data",
+    "created_utc": "2026-05-27T15:32:07.693Z",
+    "location": "WNAM",
+    "object_count_at_probe": 2938,
+    "reported_size_at_probe": "6.84 GB",
+    "source": "wrangler r2 bucket info ufo-timeline-data"
+  },
+  "pages": {
+    "production": "https://ufo-timeline.pages.dev/",
+    "verified_html_sha256": "ed2244ba1615b7e19118635b1669ee8a1521c9c4addb1c5271f5544f080dfada",
+    "current_immutable": "https://277fbeff.ufo-timeline.pages.dev/",
+    "retained_rollback": "https://bcc2d1b8.ufo-timeline.pages.dev/",
+    "rollback_html_sha256": "79813cf26fa7d3ab738777cd532f5d5eb084474b2b7f68b2f3ab85c12e345b89"
+  }
+}

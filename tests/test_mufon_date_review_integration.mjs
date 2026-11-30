@@ -16,6 +16,7 @@ function actual(name) {
 }
 const byId = new Map(), panel = {innerHTML:""}, title = {textContent:""};
 const context = vm.createContext({console, MUFON_DATE_REVIEW:review, ENCOUNTERS:null, UFOCAT_REFERENCES:null,
+  NUFORC_DATE_REVIEW:require("../nuforc_date_review.js"),
   runtime:{catalogSummaryMemory:{fallbackPlaybackKeysReleased:0,compactPlaybackKeys:0,unusedPropertiesReleased:0,prunedEvents:0}},
   activeCatalogUsesCanonicalWebArtifacts:()=>true, canonicalPlaybackSortKeyIsDefaultFallback:()=>false,
   DEFAULT_CANONICAL_PLAYBACK_SORT_KEY:[3,null,null,3,0],internCanonicalSummaryString:v=>v,
@@ -25,10 +26,10 @@ const context = vm.createContext({console, MUFON_DATE_REVIEW:review, ENCOUNTERS:
   escapeHtml:v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;"),
   locationPrecisionDisplayLabel:v=>v,formatList:()=>"",renderLinkList:()=>""});
 for (const name of ["parseIsoParts","daysFromCivil","isoToOrdinal","finiteChronologyNumber",
-  "applyMufonDateReview","eventDateLabel","compactCanonicalSummaryEventForRuntime","hydrateCatalogEvent",
+  "applyOccurrenceDateReview","eventDateLabel","compactCanonicalSummaryEventForRuntime","hydrateCatalogEvent",
   "sortDateIsoFromPackedKey","sortTimeMsFromPackedValue","projectPackedPointRowToEvent","augmentPackedMapEventDisplayFields",
   "nullableCatalogNumber","serializeCatalogFacetWorkerRow","decodePackedTraceEventIndexRowForRender",
-  "locationReferenceForEvent","eventHasAreaReference","renderDetail"]) {
+  "locationReferenceForEvent","eventHasAreaReference","eventMatchesTimeRange","renderDetail"]) {
   vm.runInContext(actual(name),context,{filename:"actual-app:"+name});
 }
 const serialized=[];
@@ -53,7 +54,7 @@ for (const fixture of fixtures) {
   context.decodePackedTraceField=(_metadata,_view,field)=>field==="event_id"?fixture.event_id:0;
   assert.equal(context.decodePackedTraceEventIndexRowForRender({metadata:{},view:{}},0),null,
     "The old packed trace index cannot resurrect a withheld date, including All Time with undated reports visible");
-  const detail=context.applyMufonDateReview(fixture.detail);
+  const detail=context.applyOccurrenceDateReview(fixture.detail);
   context.renderDetail(detail);
   assert.match(title.textContent,/^Date unverified \|/);
   assert.match(panel.innerHTML,/<h4>Occurrence date unverified<\/h4>/);
@@ -78,8 +79,49 @@ const windowed=send({...query,type:"computeAnalysis",requestId:"1890-window",tim
 assert.equal(windowed.summary.activeCount,1,"Only the unrelated, valid historical control belongs in the 1890 window");
 const all=send({...query,type:"computeAnalysis",requestId:"all",timeRangeMode:"all"}).result;
 assert.equal(all.summary.activeCount,6,"Undated reports remain available in All Time");
+const scottsdale = JSON.parse(fs.readFileSync(new URL("../docs/qa/assigned-occurrence-dates/production.json", import.meta.url))).records;
+const rangeRows = [];
+for (const {summary, detail_excerpt: detail} of scottsdale) {
+  const hydrated = context.hydrateCatalogEvent(summary);
+  byId.set(hydrated.event_id, hydrated);
+  assert.equal(context.eventDateLabel(hydrated), "1990–1991 (approximate)");
+  assert.equal(hydrated.date_precision, "range");
+  assert.equal(hydrated.exact_day_eligible, false);
+  const workerRow = context.serializeCatalogFacetWorkerRow(hydrated);
+  assert.equal(workerRow.dateStartOrdinal, context.isoToOrdinal("1990-01-01"));
+  assert.equal(workerRow.dateEndOrdinal, context.isoToOrdinal("1991-12-31"));
+  assert.equal(workerRow.occurrenceDateWithheld, true);
+  rangeRows.push(workerRow);
+  const packed = context.projectPackedPointRowToEvent({event_id:summary.event_id, source_id:summary.source,
+    sort_date_key:19900630, date_precision_id:"exact_day", chunk_id:summary.chunk_id, detail_index:summary.detail_index});
+  assert.equal(packed.sort_ordinal, hydrated.sort_ordinal);
+  assert.equal(context.eventDateLabel(packed), context.eventDateLabel(hydrated));
+  for (const [date, matches] of [["1989-12-31",false], ["1991-06-30",true], ["1992-01-01",false]]) {
+    context.state = {timeRangeMode:"window", timeRangeStartOrdinal:context.isoToOrdinal(date), timeRangeEndOrdinal:context.isoToOrdinal(date)};
+    assert.equal(context.eventMatchesTimeRange(hydrated), matches);
+  }
+  context.decodePackedTraceField = () => summary.event_id;
+  assert.equal(context.decodePackedTraceEventIndexRowForRender({metadata:{}, view:{}}, 0), null);
+  const corrected = context.applyOccurrenceDateReview(detail);
+  context.renderDetail(corrected);
+  assert.match(title.textContent, /^1990–1991 \(approximate\)/);
+  assert.match(panel.innerHTML, /Source-assigned date/);
+  assert.ok(panel.innerHTML.includes("https://nuforc.org/sighting/?id=49840"));
+  assert.equal(corrected.raw_event_block, detail.raw_event_block);
+  assert.equal(context.applyOccurrenceDateReview(corrected), corrected);
+  for (const changes of [{source:"other"}, {sort_date_iso:"1991-06-30"}, {date_precision:"year"},
+                          {source_provenance:[]}, {detail_index:detail.detail_index+1}]) {
+    const changed = {...detail, ...changes};
+    assert.equal(context.applyOccurrenceDateReview(changed), changed);
+  }
+}
+send({type:"addCatalogFacetRows", rows:rangeRows});
+const in1991 = {...query, type:"computeAnalysis", requestId:"1991", timeRangeMode:"window",
+  timeRangeStartOrdinal:context.isoToOrdinal("1991-01-01"), timeRangeEndOrdinal:context.isoToOrdinal("1991-12-31")};
+assert.equal(send(in1991).result.summary.activeCount, 2);
+assert.equal(send({...in1991, filters:{...filters, hideNonExactDates:true}}).result.summary.activeCount, 0);
 const html=fs.readFileSync("index.html","utf8");
 assert.ok(html.indexOf('src="./mufon_date_review.js?')<html.indexOf('src="./app.js?'));
-assert.match(app,/applyMufonDateReview\(applyLocationLabelOverlay\(applyMappingRecoveryDetailOverlay\(applyAnalysisRepairDetailOverlay/);
-assert.match(app,/applyMufonDateReview\(applyLocationLabelOverlay\(event, \{ detail: true \}\)\)/);
+assert.match(app,/applyOccurrenceDateReview\(applyLocationLabelOverlay\(applyMappingRecoveryDetailOverlay\(applyAnalysisRepairDetailOverlay/);
+assert.match(app,/applyOccurrenceDateReview\(applyLocationLabelOverlay\(event, \{ detail: true \}\)\)/);
 console.log("Actual map/summary/detail/trace and core Analysis paths withhold all five unsupported dates, preserve raw/submission fields and retain valid historical records.");

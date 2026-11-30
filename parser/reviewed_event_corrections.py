@@ -15,6 +15,7 @@ from typing import Any, Iterable, Mapping
 
 from .canonical_schema import split_date_time
 from .location_display import apply_location_display_normalization
+from .nuforc_date_review import apply_assigned_day_review
 
 
 MUFON_DATE_REVIEW_ID = "mufon-occurrence-date-20261019-v1"
@@ -335,7 +336,7 @@ def apply_reviewed_event_corrections(event: Mapping[str, Any]) -> dict[str, Any]
     if _is_napa_non_primary_merge_member(event):
         return deepcopy(dict(event))
 
-    next_event = apply_location_display_normalization(_apply_mufon_date_review(event))
+    next_event = apply_location_display_normalization(_apply_mufon_date_review(apply_assigned_day_review(event)))
     if not _targets_napa_event(next_event):
         return _apply_narrative_location_correction(next_event)
 
