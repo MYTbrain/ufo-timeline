@@ -504,7 +504,7 @@ def compact_web_event(
             "craft_type_confidence": craft_inference.get("craft_type_confidence"),
             "craft_type_source": craft_inference.get("craft_type_source"),
             "craft_type_reason": craft_inference.get("craft_type_reason"),
-            "same_day_match_strength": ("none" if (record.get("date_review") or {}).get("status") == "assigned_source_day"
+            "same_day_match_strength": ("none" if record.get("date_recovery_contract") and record.get("same_day_match_strength") == "none"
                                         else craft_inference.get("same_day_match_strength")),
             "duration_raw": first_clean(record, "duration_raw"),
             "duration_display": first_clean(record, "duration_display"),

@@ -9623,7 +9623,7 @@
   }
 
   function eventDateLabel(event, fallback) {
-    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event)) return NUFORC_DATE_REVIEW.review.label;
+    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event)) return event.date_review.label;
     const original = (event && (event.date_raw || event.sort_date_iso || event.date_iso)) || fallback || "Unknown date";
     return typeof MUFON_DATE_REVIEW !== "undefined" && MUFON_DATE_REVIEW
       ? MUFON_DATE_REVIEW.displayDate(event, original) : original;
@@ -9845,7 +9845,7 @@
   }
 
   function catalogFacetWorkerUrl() {
-    return resolveAssetPath("./catalog_filter_worker.js?v=2026-11-29-occurrence-range");
+    return resolveAssetPath("./catalog_filter_worker.js?v=2026-11-29-reviewed-dates");
   }
 
   function catalogFacetWorkerEnabled() {
@@ -9922,6 +9922,8 @@
       lat: nullableCatalogNumber(event.lat),
       lon: nullableCatalogNumber(event.lon),
       sortOrdinal: nullableCatalogNumber(event.sort_ordinal),
+      ...(event.date_review?.intervals ? { dateWindows: event.date_review.intervals.map(pair => pair.map(isoToOrdinal)) } : {}),
+      ...(event.date_review?.status === "reviewed_source_day" && NUFORC_DATE_REVIEW.staleChronology(event.event_id) ? { occurrenceDayMoved: true } : {}),
       dateStartOrdinal: event.date_recovery_contract && event.date_iso ? isoToOrdinal(event.date_iso) : null,
       dateEndOrdinal: event.date_recovery_contract && event.end_date_iso ? isoToOrdinal(event.end_date_iso) : null,
     };
@@ -20918,7 +20920,7 @@
     if (!artifact || !artifact.metadata || !artifact.view) return null;
     const eventId = decodePackedTraceField(artifact.metadata, artifact.view, "event_id", rowIndex);
     if (eventId == null) return null;
-    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isTargetId(eventId)) {
+    if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.staleChronology(eventId)) {
       const summary = getCatalogEventById(eventId);
       if (!summary || NUFORC_DATE_REVIEW.isReviewed(summary)) return null;
     }
@@ -25740,6 +25742,11 @@
     if (event.sort_ordinal == null) {
       return state.timeRangeMode === "full";
     }
+    if (event.date_review?.intervals) {
+      return state.timeRangeStartOrdinal != null && state.timeRangeEndOrdinal != null &&
+        event.date_review.intervals.some(([start, end]) =>
+          isoToOrdinal(end) >= state.timeRangeStartOrdinal && isoToOrdinal(start) <= state.timeRangeEndOrdinal);
+    }
     const intervalStart = event.date_recovery_contract && event.date_iso ? isoToOrdinal(event.date_iso) : event.sort_ordinal;
     const intervalEnd = event.date_recovery_contract && event.end_date_iso ? isoToOrdinal(event.end_date_iso) : event.sort_ordinal;
     return (
@@ -27008,8 +27015,8 @@
       ["Event ID", event.event_id],
       ["Event Hash", event.event_hash],
       ["Source File", event.source_file],
-      [assignedDay ? "Source-assigned date" : event.date_review ? "Imported Date (unverified)" : "Date Raw", event.date_raw],
-      [assignedDay ? "Witness date range" : "Normalized Date", assignedDay ? eventDateLabel(event) : event.sort_date_iso || event.date_iso || (event.date_review ? "Unverified" : "")],
+      [assignedDay ? "Original catalog date" : event.date_review ? "Imported Date (unverified)" : "Date Raw", event.date_raw],
+      [assignedDay ? "Reviewed occurrence date" : "Normalized Date", assignedDay ? eventDateLabel(event) : event.sort_date_iso || event.date_iso || (event.date_review ? "Unverified" : "")],
       ...(event.reported_date_raw ? [["Date Submitted", event.reported_date_raw]] : []),
       ["Date Precision", event.date_precision],
       ...(event.time_display ? [["Reviewed Time", event.time_display]] : []),
@@ -27041,7 +27048,7 @@
       }).join("") +
       "</div>" +
       (assignedDay ? '<section class="detail-block"><h4>Occurrence date</h4><p class="note-copy">' +
-        escapeHtml(NUFORC_DATE_REVIEW.review.reason) + ' <a href="' + NUFORC_DATE_REVIEW.review.source_url + '">Original NUFORC report</a></p></section>' :
+        escapeHtml(event.date_review.reason) + (event.date_review.source_url ? ' <a href="' + escapeHtml(event.date_review.source_url) + '">Read the source</a>' : "") + "</p></section>" :
         event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + ' The imported date and time remain below as source claims. Submission dates are recorded separately.</p></section>' : "") +
       (ENCOUNTERS ? ENCOUNTERS.renderEvidence(event, runtime.encounterEvidence) + ENCOUNTERS.renderReviewedContext(event, runtime.encounterEnrichment) : "") +
@@ -27057,7 +27064,7 @@
       '<div class="detail-block-head"><h4>Raw Event Block</h4><button class="secondary-button detail-copy-button" type="button" data-copy-raw-event' +
       (event.raw_event_block ? "" : " disabled") +
       '>Copy Raw Text</button></div>' +
-      (assignedDay ? '<p class="note-copy">The June 30, 1990 date below is a catalog placeholder. The witness placed the sighting in 1990–1991.</p>' : "") +
+      (assignedDay ? '<p class="note-copy">Reviewed occurrence date: ' + escapeHtml(event.date_review.label) + ". The block below preserves the original catalog entry.</p>" : "") +
       '<pre class="detail-pre detail-raw-pre">' + escapeHtml(event.raw_event_block || "") + "</pre></section>" +
       '<details class="detail-json"><summary>Full normalized JSON</summary><pre class="detail-pre">' + escapeHtml(JSON.stringify(event, null, 2)) + "</pre></details>";
   }

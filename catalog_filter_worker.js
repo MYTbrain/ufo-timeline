@@ -15,6 +15,7 @@
   let rowCount = 0;
   // Reviewed exceptions are sparse; do not allocate another all-catalog array.
   const occurrenceDateWithheldIds = new Set();
+  const occurrenceDayMovedIds = new Set();
   let encounterEvidenceReady = false;
   let encounterApi = self.UFOEncounterEvidence || null;
 
@@ -191,7 +192,7 @@
   function ensureAnalysisStats() {
     if (analysisStatsApi && typeof analysisStatsApi.computeAnalysis === "function") return analysisStatsApi;
     if (typeof importScripts === "function") {
-      importScripts("./analysis_stats.js?v=" + ANALYSIS_RUNTIME_CACHE_KEY);
+      importScripts("./analysis_stats.js?v=2026-11-29-reviewed-dates");
       analysisStatsApi = self.UfoAnalysisStats || null;
     }
     if (!analysisStatsApi || typeof analysisStatsApi.computeAnalysis !== "function") {
@@ -296,6 +297,7 @@
       start: Number(message.timeRangeStartOrdinal), end: Number(message.timeRangeEndOrdinal) };
     function inRange(row) {
       if (!range) return true;
+      if (row.dateWindows) return rowOverlapsDateRange(row, range.start, range.end);
       const start = row.startOrdinal == null ? row.sortOrdinal : row.startOrdinal;
       const end = row.endOrdinal == null ? start : row.endOrdinal;
       return Number.isFinite(start) && Number.isFinite(end) && end >= range.start && start <= range.end;
@@ -307,6 +309,7 @@
       input.sortOrdinal = input.startOrdinal = values.dateStartOrdinal == null ? values.sortOrdinal : values.dateStartOrdinal;
       input.endOrdinal = values.dateEndOrdinal == null ? input.startOrdinal : values.dateEndOrdinal;
       input.datePrecision = values.datePrecision;
+      input.dateWindows = values.dateWindows;
       input.dateRole = "occurrence";
       input.lat = values.lat; input.lon = values.lon; input.country = values.country;
       input.source = values.source; input.craftType = values.craftType;
@@ -626,6 +629,7 @@
       if (row.encounterUniform != null && String(row.encounterUniform).trim()) chunk.encounterUniforms.set(index, String(row.encounterUniform));
       chunk.encounterDateExclusionStates[index] = typeof row.encounterOccurrenceDateExcluded === "boolean" ? (row.encounterOccurrenceDateExcluded ? 2 : 1) : 0;
       const rawEventId = row.eventId;
+      if (row.occurrenceDayMoved === true) occurrenceDayMovedIds.add(String(rawEventId));
       if (row.occurrenceDateWithheld === true && rawEventId != null) {
         occurrenceDateWithheldIds.add(String(rawEventId));
       }
@@ -658,7 +662,7 @@
       const intervalEnd = row.dateEndOrdinal == null ? NaN : Number(row.dateEndOrdinal);
       if (Number.isFinite(intervalStart) && Number.isFinite(intervalEnd) && intervalStart <= intervalEnd &&
           chunk.sortOrdinals[index] !== MISSING_SORT_ORDINAL && row.datePrecision !== "exact_day") {
-        chunk.dateIntervals.set(index, [intervalStart, intervalEnd]);
+        chunk.dateIntervals.set(index, [intervalStart, intervalEnd, row.dateWindows || null]);
       }
       const assignedDayRange = row.occurrenceDateWithheld === true && row.datePrecision === "range";
       const analysisCivil = assignedDayRange ? null : analysisCivilFromTimelineOrdinal(chunk.sortOrdinals[index]);
@@ -1063,6 +1067,7 @@
     const interval = chunk.dateIntervals.get(index);
     values.dateStartOrdinal = interval ? interval[0] : null;
     values.dateEndOrdinal = interval ? interval[1] : null;
+    values.dateWindows = interval ? interval[2] : null;
     values.lat = Number.isFinite(chunk.latitudes[index]) ? chunk.latitudes[index] : null;
     values.lon = Number.isFinite(chunk.longitudes[index]) ? chunk.longitudes[index] : null;
     values.mapped = chunk.mappedStates[index] === 2;
@@ -1095,7 +1100,7 @@
       : null;
     values.occurrenceDateWithheld = occurrenceDateWithheldIds.has(String(values.eventId)) &&
       ((values.datePrecision === "unknown" && values.sortOrdinal == null) || values.datePrecision === "range");
-    if (values.occurrenceDateWithheld) {
+    if (values.occurrenceDateWithheld || occurrenceDayMovedIds.has(String(values.eventId))) {
       // Immutable projections can predate a reviewed source-date correction.
       // Preserve their source-role evidence in storage, but never count stale
       // derived delays or clock values for an explicitly withheld occurrence.
@@ -1114,6 +1119,7 @@
   }
 
   function rowOverlapsDateRange(row, start, end) {
+    if (row.dateWindows) return row.dateWindows.some(([a, b]) => b >= start && a <= end);
     const intervalStart = row.dateStartOrdinal == null ? row.sortOrdinal : row.dateStartOrdinal;
     const intervalEnd = row.dateEndOrdinal == null ? row.sortOrdinal : row.dateEndOrdinal;
     return Number.isFinite(intervalStart) && Number.isFinite(intervalEnd) && intervalEnd >= start && intervalStart <= end;
@@ -1515,6 +1521,7 @@
         values.sortOrdinal = analysisOrdinalFromTimelineOrdinal(values.sortOrdinal);
         values.dateStartOrdinal = analysisOrdinalFromTimelineOrdinal(values.dateStartOrdinal);
         values.dateEndOrdinal = analysisOrdinalFromTimelineOrdinal(values.dateEndOrdinal);
+        if (values.dateWindows) values.dateWindows = values.dateWindows.map(pair => pair.map(analysisOrdinalFromTimelineOrdinal));
         callback(values);
       }
     }
@@ -1530,6 +1537,7 @@
         values.sortOrdinal = analysisOrdinalFromTimelineOrdinal(values.sortOrdinal);
         values.dateStartOrdinal = analysisOrdinalFromTimelineOrdinal(values.dateStartOrdinal);
         values.dateEndOrdinal = analysisOrdinalFromTimelineOrdinal(values.dateEndOrdinal);
+        if (values.dateWindows) values.dateWindows = values.dateWindows.map(pair => pair.map(analysisOrdinalFromTimelineOrdinal));
         callback(values);
       }
     }
@@ -1655,6 +1663,7 @@
           values.sortOrdinal = analysisOrdinalFromTimelineOrdinal(values.sortOrdinal);
           values.dateStartOrdinal = analysisOrdinalFromTimelineOrdinal(values.dateStartOrdinal);
           values.dateEndOrdinal = analysisOrdinalFromTimelineOrdinal(values.dateEndOrdinal);
+          if (values.dateWindows) values.dateWindows = values.dateWindows.map(pair => pair.map(analysisOrdinalFromTimelineOrdinal));
           if (!range || rowOverlapsDateRange(values, range[0], range[1])) eventIds.push(String(values.eventId));
         }
       }
@@ -5057,6 +5066,7 @@
     chunks = [];
     rowCount = 0;
     occurrenceDateWithheldIds.clear();
+    occurrenceDayMovedIds.clear();
     encounterEvidenceReady = false;
     typedStorageBytes = 0;
     dictionaries = createDictionaries();
@@ -5396,8 +5406,8 @@
           if (!Array.isArray(message.reviewedContextEventIds) || message.reviewedContextEventIds.length > 10000) throw new Error("Reviewed source inventory is unavailable.");
           const selected = new Set(message.reviewedContextEventIds.map(String)), ids = [];
           forEachMatchedAnalysisRow(matched, function (row) {
-            const start = row.dateStartOrdinal == null ? row.sortOrdinal : row.dateStartOrdinal, end = row.dateEndOrdinal == null ? start : row.dateEndOrdinal;
-            if (selected.has(String(row.eventId)) && (!range || start != null && end >= range.start && start <= range.end)) ids.push(String(row.eventId));
+
+            if (selected.has(String(row.eventId)) && (!range || rowOverlapsDateRange(row, range.start, range.end))) ids.push(String(row.eventId));
           });
           const offset = Math.max(0, Math.trunc(Number(request.offset) || 0)), limit = Math.max(1, Math.min(100, Math.trunc(Number(request.limit) || 25)));
           result = { status: "ready", total: ids.length, offset, limit, eventIds: request.allIds ? ids : ids.slice(offset, offset + limit), unit: "source_reports", inventoryScope: "reviewed_source_context_under_current_filters" };
@@ -5416,9 +5426,8 @@
           if (["supported", "unknown", "not_loaded", "excluded"].includes(bucket)) query.fieldState = bucket;
           const page = self.UfoEncounterAtlasQuery.collectPage(function (callback) {
             forEachMatchedAnalysisRow(matched, function (row) {
-              const start = row.dateStartOrdinal == null ? row.sortOrdinal : row.dateStartOrdinal;
-              const end = row.dateEndOrdinal == null ? start : row.dateEndOrdinal;
-              if (!range || start != null && end >= range.start && start <= range.end) callback(row);
+
+              if (!range || rowOverlapsDateRange(row, range.start, range.end)) callback(row);
             });
           }, query, { offset: Math.max(0, Number(request.offset) || 0), limit: Math.min(100, Number(request.limit) || 25),
             ordinalEpoch: "statistics_day", projectionReadiness: { geography: analysisGeographyArtifact.loaded, duration: analysisDurationArtifact.loaded,
@@ -5428,8 +5437,8 @@
           if (request.allIds) {
             result.eventIds = [];
             forEachMatchedAnalysisRow(matched, function (row) {
-              const start = row.dateStartOrdinal == null ? row.sortOrdinal : row.dateStartOrdinal, end = row.dateEndOrdinal == null ? start : row.dateEndOrdinal;
-              if ((!range || start != null && end >= range.start && start <= range.end) && self.UfoEncounterAtlasQuery.matches(row, query,
+
+              if ((!range || rowOverlapsDateRange(row, range.start, range.end)) && self.UfoEncounterAtlasQuery.matches(row, query,
                 { ordinalEpoch: "statistics_day", projectionReadiness: { geography: analysisGeographyArtifact.loaded, duration: analysisDurationArtifact.loaded,
                   reportingDelay: analysisReportingDelayArtifact.loaded, timeOfDay: analysisTimeOfDayArtifact.loaded, witnessCount: analysisWitnessCountArtifact.loaded,
                   color: analysisColorArtifact.loaded, coordinateEvidence: analysisCoordinateEvidenceArtifact.loaded } })) result.eventIds.push(String(row.eventId));

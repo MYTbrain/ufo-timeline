@@ -2,6 +2,8 @@
 
 from typing import Any, Mapping
 
+from .occurrence_date_packet import apply_packet
+
 
 REVIEW_ID = "nuforc-49840-occurrence-range"
 ASSIGNED_DAY = "1990-06-30"
@@ -42,7 +44,7 @@ def apply_assigned_day_review(event: Mapping[str, Any]) -> Mapping[str, Any]:
     primary = PRIMARY.get((event.get("source_name") or event.get("source"),
                            str(event.get("source_native_id") or event.get("source_id"))))
     if primary is None:
-        return event
+        return apply_packet(event)
     members = event.get("source_provenance") or []
     ids = event.get("canonical_input_ids") or []
     keys = ("source_name", "source_file", "source_native_id", "source_row_number", "source_row_hash")

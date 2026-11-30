@@ -1,37 +1,24 @@
-# Scottsdale occurrence-date review
+# Reviewed occurrence dates
 
-Reviewed November 29, 2026. The local correction displays **1990–1991 (approximate)** on both Scottsdale map records. The public site still serves the earlier release.
+The November 29, 2026 review covers all 62 NUFORC reports flagged by the “artificial date” screen and all 134 UFOCAT rows flagged by the year-in-description screen. Scottsdale appears in both. UFOCAT's 134 source rows represent 110 distinct PRNs. Row counts below include repeated source material.
 
-## Source and correction
+| Source rows | Exact day supported | Bounded or approximate | Unknown or disputed | Catalog date retained after review |
+| --- | ---: | ---: | ---: | ---: |
+| NUFORC (62) | 1 | 28 | 33 | 0 |
+| UFOCAT (134) | 1 | 54 | 6 | 73 |
 
-UFOCAT 320610, logical CSV row 304916, has June 30, 1990 in its structured fields and 1991 in its heading. The underlying NUFORC report was submitted on March 27, 2006 and posted on May 15, 2006. Its editor explicitly describes the occurrence date as artificial. The witness lived in Scottsdale during 1990–1991 and refers separately to television coverage in 1997. The precise occurrence year, month and day remain unresolved. [Original report](https://nuforc.org/sighting/?id=49840)
+The [row ledger](rows.json) records a reason, original source row hash and map identities for every decision. The [source screen](audit.json) identifies the original structured dates. The [case decisions](decisions.txt) preserve calendar alternatives and the [correction packet](corrections.json) ties them to the 268 affected map entries with the full deduplicated membership and released chunk/index identities. Counts across those entries are 4 exact, 183 bounded and 81 unknown or disputed. Copies can refer to the same observation. One UPDB survivor of a mixed Las Vegas merge describes a different photograph and was excluded from propagation.
 
-| Public map entry | Source lineage |
-| --- | --- |
-| 393354068105657 | UFOCAT 320610 and UPDB 5253230, which cites NUFORC S49840 |
-| 3420208479556412 | NUFORC 49840 |
+## Examples
 
-The candidate retains both catalog identities and the original raw blocks. It labels the assigned date beside the raw text, links to the original report and uses the witness's interval for range searches. The two-year range has calendar bounds for filtering and a midpoint for ordering. Neither endpoint nor the midpoint identifies an observed day. Both records are excluded from exact-day matches and packed date traces. The build applies the correction after deduplication, with guards on the original source rows.
+- Scottsdale's witness places the sighting within their 1990–1991 residence. NUFORC assigned June 30, 1990. Both map entries show the approximate interval. The witness refers separately to television coverage in 1997. [NUFORC 49840](https://nuforc.org/sighting/?id=49840)
+- The Calistoga witness supplied August 14, 1992 in an addendum. The Pontiac UFOCAT note corrects the century to 1864, and Fort cites the contemporary Canadian Naturalist account and gives July 11. [Calistoga](https://nuforc.org/sighting/?id=106574) · [Pontiac](https://en.wikisource.org/wiki/Page:The_Book_of_the_Damned_(Fort,_1919).djvu/181)
+- The original Means, Kentucky submission includes the editor's correction to 1983 and the witness's recollection of mid-July. The Bracknell witness explicitly places the experience in 1968 and identifies 1961 as their birth year. [Means](https://nuforc.org/sighting/?id=164342) · [Bracknell](https://nuforc.org/sighting/?id=119064)
+- La Porte is displayed as May 1954 with the alternate 1956 date documented. Ubatuba's merged accounts refer to 1933–34 and 1957. The connection between those accounts and the fragments is unresolved. [NICAP case list](https://www.nicap.org/cat3-to1964.htm) · [Falla catalog](https://cufos.org/PDFs/books/UFO_REPORTS_INVOLVING_VEHICLE_INTERFERENCE.pdf) · [Ubatuba investigation and letter](https://www.nicap.org/reports/ubatubanal.htm)
+- The probable August 2007 Texas date uses the witness's storm description, the report receipt and the documented timing of Tropical Storm Erin. [NUFORC 58208](https://nuforc.org/sighting/?id=58208) · [National Hurricane Center storm report](https://www.nhc.noaa.gov/data/tcr/AL052007_Erin.pdf)
 
-## Wider screen
+## Release and reproduction
 
-Of 160,140 retained NUFORC reports, **62** contain the words “artificial date” in the editor's note, including Scottsdale. All 62 matched a canonical member by its original row hash and a released summary marked `exact_day`. The 40 relevant compressed summary shards match the published SHA-256 receipts. Each row in the [audit](audit.json) identifies the NUFORC report, stored date, map event and summary shard. This is a minimum count for this wording. The 61 other reports remain open for case-specific corrections. For example, the Childs, Arizona submission gives 1976–1979, while its assigned date sorts it under September 15, 1977. [Childs report](https://nuforc.org/sighting/?id=11979)
+Original catalog dates, narratives and identities remain available in raw detail. Unknown dates have no sorting day. Approximate dates carry a separate display label, search bounds and a representative sorting date. Season and month alternatives with intervening gaps carry distinct windows. The browser loads the reviewed packet before projecting summaries, details or packed points. The canonical rebuild applies the reviewed fields after deduplication and checks source membership and dates.
 
-A separate screen across 320,412 UFOCAT rows found **134 rows under 110 distinct PRNs** with a different apparent year following “in,” “of,” “during” or “around.” These are candidates for reading in context. Three La Porte rows under PRN 26621 give May 1954 in the structured fields and 1956 in the notes. NICAP lists May 1954. In contrast, PRN 187435 compares a 2004 report with the 1997 Phoenix Lights. The audit preserves both examples without replacing dates from a text match. [NICAP electromagnetic case list](https://www.nicap.org/cat3-to1964.htm)
-
-## R2 and reproducibility
-
-Cloudflare reports that bucket `ufo-timeline-data` was created on **May 27, 2026**. The live configuration points to the **November 3, 2026** mapping release, with its canonical manifest last modified that day. The July 31 baseline still supplies both Scottsdale full-detail files. The published November receipt verifies 99 R2 objects. These dates identify storage and deployment activity. The source files used for this review are the retained UFOCAT 2023 and NUFORC exports. [Live configuration](https://ufo-timeline.pages.dev/data/app_config.json) · [Object headers, hashes and map record excerpts](production.json)
-
-The canonical review artifacts are this report, the audit and the production evidence on branch `codex/occurrence-date-review`. Reproduce the audit from the worktree root with the following PowerShell command.
-
-```powershell
-python scripts/audit_assigned_occurrence_dates.py `
-  'C:/Users/jarod/Desktop/UFO Timeline map tool/UFO Databases' `
-  'C:/Users/jarod/Desktop/UFO Timeline map tool/data/canonical_full_maximal_v3_rehydrated_jurisdiction_repair/deduped_events.jsonl' `
-  'D:/UFO-Timeline-Research/mapping-recovery-20261103/map-delta/summary_shards' `
-  'D:/UFO-Timeline-Research/mapping-recovery-20261103/r2-publication.json' `
-  'docs/qa/assigned-occurrence-dates/audit.json'
-```
-
-The sparse D: worktree shares the canonical inputs and retains the local fix for release review. Net disk growth is approximately 14 MiB on D: and under 1 MiB on C:. There are no new files over 100 MiB or superseded staging and backup artifacts to clean up. Production remains `277fbeff` and its retained rollback is `bcc2d1b8`.
+Run `python scripts/render_occurrence_date_packet.py` to regenerate the synchronous Pages asset from the canonical packet. Run `node --test tests/test_occurrence_date_packet.mjs tests/test_mufon_date_review_integration.mjs tests/test_mufon_date_review_worker.mjs` and `python -m pytest tests/test_nuforc_date_review.py` for targeted regression checks. The public [configuration](https://ufo-timeline.pages.dev/data/app_config.json) identifies both R2 objects by URL and SHA-256. The original screen's [production snapshot](production.json) documents the pre-correction map release. The bucket was created May 27, 2026. The underlying mapping release was published November 3 and still references July 31 full-detail chunks.

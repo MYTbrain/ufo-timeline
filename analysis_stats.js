@@ -3037,6 +3037,7 @@
 
   function rowInRange(row, range) {
     if (!range) return true;
+    if (row?.dateWindows) return row.dateWindows.some(([a, b]) => b >= range.start && a <= range.end);
     const ordinal = finiteInteger(row && row.sortOrdinal);
     const intervalStart = finiteInteger(row && row.dateStartOrdinal);
     const intervalEnd = finiteInteger(row && row.dateEndOrdinal);

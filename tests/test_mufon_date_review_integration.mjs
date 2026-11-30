@@ -105,7 +105,7 @@ for (const {summary, detail_excerpt: detail} of scottsdale) {
   const corrected = context.applyOccurrenceDateReview(detail);
   context.renderDetail(corrected);
   assert.match(title.textContent, /^1990–1991 \(approximate\)/);
-  assert.match(panel.innerHTML, /Source-assigned date/);
+  assert.match(panel.innerHTML, /Original catalog date/);
   assert.ok(panel.innerHTML.includes("https://nuforc.org/sighting/?id=49840"));
   assert.equal(corrected.raw_event_block, detail.raw_event_block);
   assert.equal(context.applyOccurrenceDateReview(corrected), corrected);
@@ -120,6 +120,20 @@ const in1991 = {...query, type:"computeAnalysis", requestId:"1991", timeRangeMod
   timeRangeStartOrdinal:context.isoToOrdinal("1991-01-01"), timeRangeEndOrdinal:context.isoToOrdinal("1991-12-31")};
 assert.equal(send(in1991).result.summary.activeCount, 2);
 assert.equal(send({...in1991, filters:{...filters, hideNonExactDates:true}}).result.summary.activeCount, 0);
+// Disjoint spring alternatives must exclude the intervening winter in both engines.
+const packet = require("../occurrence_date_review_data.js");
+const [springId, springTarget] = Object.entries(packet.targets).find(([, target]) => target.key === "n18040");
+const projected = context.hydrateCatalogEvent({...springTarget, event_id: Number(springId), type: "Light"});
+const springRow = context.serializeCatalogFacetWorkerRow(projected);
+send({type:"resetCatalogFacetRows"});
+send({type:"addCatalogFacetRows", rows:[springRow]});
+for (const [day, expected] of [["1992-04-01",true], ["1992-12-01",false], ["1993-04-01",true]]) {
+  const t = context.isoToOrdinal(day);
+  context.state.timeRangeStartOrdinal = context.state.timeRangeEndOrdinal = t;
+  assert.equal(context.eventMatchesTimeRange(projected), expected, day);
+  const result = send({...in1991, requestId:day, timeRangeStartOrdinal:t, timeRangeEndOrdinal:t});
+  assert.equal(result.result.summary.activeCount, Number(expected), day);
+}
 const html=fs.readFileSync("index.html","utf8");
 assert.ok(html.indexOf('src="./mufon_date_review.js?')<html.indexOf('src="./app.js?'));
 assert.match(app,/applyOccurrenceDateReview\(applyLocationLabelOverlay\(applyMappingRecoveryDetailOverlay\(applyAnalysisRepairDetailOverlay/);

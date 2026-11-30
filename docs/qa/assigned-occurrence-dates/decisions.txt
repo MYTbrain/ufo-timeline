@@ -1,0 +1,175 @@
+# One decision per source account. Inclusive calendar alternatives use commas.
+# A question mark withholds chronology. An equals sign retains the catalog date.
+# Source | supported period(s) | display | evidence rationale
+n5734|?|Date unknown|NUFORC assigned both the date and time. The witness gives an age of 21 or 22 without a calendar year.
+n7905|?|Year disputed (1986 or 1993)|The editorial note says the assigned date should sort to 1986, while the structured field says 1993. The account supplies no year to resolve the conflict.
+n11979|1976..1979|1976–1979|The submitter places the Childs power-plant account within these four years. NUFORC chose a filing day in the late 1970s.
+n13071|1965..1967|1965–1967 (approximate)|The original occurrence entry gives 1965–67. The editor selected 1966 for sorting and the witness recalls being ten to twelve.
+n14570|?|Date unknown|The witness recalls being eight or nine. The editor assigned the catalog date and no independently anchored year is given.
+n16891|1970..1974|Early 1970s|The witness says early seventies. The editor mentions 1974 and expressly assigns the day. The search bounds cover the first half of the decade.
+n17052|?|Date unknown|The submitter explicitly says they do not know their mother's age at the encounter or how long ago it occurred.
+n17228|1994-06..1994-08|Summer 1994 (editor estimate)|NUFORC says it chose the filing day to sort the report to summer 1994.
+n18040|1992-03..1992-05,1993-03..1993-05|Early spring 1992 or 1993|The witness names two possible years and early spring. The editor chose 1993. The search includes the spring months in either year.
+n19363|?|Year unresolved|The witness was 28 at submission in 2001 and recalls being ten at the sighting. That implies roughly 1983 and conflicts with the assigned 1993 date and the unclear original date entry.
+n19959|1974..1975|Around 1974–1975|The account recalls around 1974. NUFORC selected 1975 for filing. Neither establishes a specific day.
+n24580|1976-06|June 1976 (editor estimate)|The editor explicitly assigned a day to place the account in June 1976.
+n24582|1970-07|July 1970|The witness dates the music festival to July 1970. The editor supplied the fifteenth for sorting.
+n24825|1972-09..1972-11|Autumn 1972 (editor estimate)|NUFORC describes autumn 1972 as its filing period. The witness remembers being ten years old.
+n32640|1979|1979|The witness twice dates military duty and the observation to 1979. NUFORC supplied the calendar day.
+n32926|2002|2002|The narrative identifies 2002. The editor estimated the day from an assumption about lawn watering.
+n32978|?|Date unknown|The editor requested a date from the witness and assigned one pending a reply. The telescope account gives no calendar anchor.
+n33766|?|Date unknown|The Coral Princess account describes the incident from a shipboard balcony. The editor records that the sighting date was missing.
+n33866|?|Date unknown|The witness gives an approximate local clock time. NUFORC requested the missing calendar date and entered a placeholder.
+n34696|1990..1991|Around 1990 or 1991|The witness recalls the early 1990s, probably 1990 or 1991. The editor's November day relied on a proposed meteor shower identification.
+n37112|1950..1954|Early 1950s|The account explicitly gives the early 1950s. The witness describes summer as a guess. The search covers the first half of the decade.
+n44854|1994|Around 1994 (editor estimate)|The editor identifies 1994 as approximate and requested a more precise date.
+n44969|?|Date unknown|The Dateland report describes a family drive, and the editor requested the missing occurrence date.
+n49268|?|Date unknown|The Las Vegas witness describes two passes within seconds. The editor records that the date was missing.
+n49641|?|Date unknown|The editor explicitly copied the submission date into the occurrence field.
+n49708|2000|Around 2000 (editor estimate)|The editor places the approximate sighting in 2000 and assigns the day. The witness recalls military service.
+n49819|?|Date unknown|NUFORC states the catalog date reflects receipt of the report. The witness supplies a clock time but no calendar date.
+n49840|1990..1991|1990–1991 (approximate)|NUFORC assigned June 30, 1990 for filing. The report heading says 1991. The witness placed the sighting during their 1990–1991 stay in Scottsdale.
+n50010|1976|Around 1976|The witness reports being 18 at the sighting and 48 at submission in 2006. This supports the editor's approximate 1976 year.
+n50044|2003|Around 2003 (editor estimate)|The editor identifies 2003 as the approximate year and explicitly assigned the day.
+n50070|2004|2004 (editor estimate)|The editor identifies 2004 while recording that the witness did not specify the day.
+n50236|?|Date unknown|The editor states that the source supplied neither the photo date nor its time.
+n50261|?|Date unknown|The Tallinn account gives no incident date. The editor assigned the displayed calendar date.
+n50262|?|Date unknown|The editor used a date reflecting receipt of this Tallinn report.
+n51994|?|Date unknown|NUFORC assigned the date. The Mysore witness describes the sequence and duration without a recoverable occurrence date.
+n52083|2005-08|Late August 2005|The witness and editor both place the observation in late August. The search uses the month without asserting a particular day.
+n52147|1954|Around 1954|The submitter estimates 1954 for the mother's account. NUFORC assigned the day.
+n53146|1999-08..1999-09,2000-08..2000-09|August or September, 1999 or 2000|The narrative gives both possible years and months. The editor selected mid-August 2000, a narrower estimate.
+n53159|?|Date unknown|The editor spoke with the witness but records that the discovery date of the ground marks was unknown.
+n53717|1960..1964|Early 1960s|The witness recalls the early sixties. June 1963 is the editor's more specific filing estimate. The search covers the first half of the decade.
+n57010|2006|Around 2006|The witness describes the encounter as about a year before the June 2007 report. The editor assigned the day on that basis.
+n57623|?|Date unknown|The submission describes recurring observations from aircraft. The editor says the sighting date was unknown.
+n58208|2007-08|August 2007 (probable)|The witness describes an approaching tropical storm near Houston; the report was received August 16. NOAA records Erin approaching Texas that month. The storm name is misspelled in the account, so an exact day remains uncertain.
+n61026|1978|Around 1978|The witness expressly describes the entered year as approximate. The editor supplied the calendar date.
+n61083|?|Date unknown|The Quartzsite account gives no occurrence date. The editor assigned one while awaiting a reply.
+n62136|?|Date unknown (over 20 years before March 2008)|The submitter describes an elementary-school sighting more than twenty years earlier. That relative lower limit on elapsed time does not establish a specific year.
+n62682|?|Date unknown|The witness discusses earlier correspondence. NUFORC explicitly says the event date was unknown.
+n64520|?|Canadian Thanksgiving period, year unknown|The witness recalls returning from Thanksgiving dinner. NUFORC selected the 2007 holiday date; the narrative does not identify the year.
+n67449|?|November, year unknown|The fisherman's account identifies November. The editor assigned the day and the account gives no calendar year.
+n71167|2009-07-18|July 18, 2009 (inferred from “last night”)|The witness distinguishes the moving light last night from an earlier static observation. The report was submitted the morning of July 19 in the same time zone. The date is inferred from that wording.
+n102019|?|Date unknown|The editor records an artificial date and no witness-supplied date or means of follow-up.
+n106574|1992-08-14|August 14, 1992|The witness supplied August 14, 1992 in an addendum to the account. This resolves the earlier editorial note about an incomplete date.
+n106994|?|Date unknown|NUFORC explicitly identifies January 1, 1970 as an assigned date for this undated Salt Lake City report.
+n108279|?|Date unknown|The witness says the event was years earlier. NUFORC records that even an approximate date was unavailable.
+n113468|?|Date unknown|NUFORC describes the original date as flawed and records three unsuccessful requests for clarification.
+n114050|?|Date unknown|The account gives no calendar date. The editor assigned the day after receiving the submission.
+n120879|2011|Around 2011|The editor records that the witness placed the sighting approximately in 2011. The day was assigned.
+n121011|?|First sighting date unknown|The account dates only the last of three sightings relative to the submission. The editor assigned a date to the first one.
+n136352|?|Date unknown|The description reports changing lights. The editor requested the missing occurrence date and entered a placeholder.
+n145684|?|Date unknown|The editor records an approximate sighting and an artificial day. The short description supplies no independent calendar anchor.
+n146917|?|Date unknown|NUFORC labels the submitted date flawed and its replacement provisional. The account identifies only late night.
+n149502|?|Date unknown|The witness recalls a church bonfire. The editor records two unsuccessful requests for the date and an artificial catalog day.
+u292887|=||1992 is when Imbrogno heard the account.
+u161472|=||1953 dates the letter disclosing the schoolboys' hoax. The catalog date belongs to the alleged medieval story.
+u91739|=||1998 dates a later confession about the photograph.
+u26621|1954-05|May 1954 (1956 also reported)|The three UFOCAT notes give 1956. NICAP's list and Falla's vehicle-interference catalog both place this car-light and radio case in May 1954. The conflict remains documented.
+u88241|=||1965 dates the separate encounter used for comparison.
+u118377|=||1963 and 1984 refer to the couple's earlier sightings.
+u118483|=||1986 is the year of recollection. The date fields refer to the 1954 account.
+u119283|=||1980 refers to an earlier observation at the same site.
+u87746|1864-07-11|July 11, 1864|The UFOCAT note explicitly corrects the century. The 1864 Canadian Naturalist account of the Pontiac storm is cited in Fort's account, which gives July 11.
+u85421|=||1899 dates the subsequent autopsy.
+u108812|?|Occurrence year disputed (1933–1934 or 1957)|One UFOCAT entry dates an explosion to 1933 or 1934. The letter published in September 1957 describes a recent event. Later interviews distinguish reports from both periods. The records do not establish which event supplied the fragments.
+u125870|=||1910 is another sighting remembered by the passenger.
+u130269|=||1992 refers to a later change in program funding.
+u159436|=||The four-digit number is an estimated distance in feet.
+u149891|=||1987 dates the recall of the earlier alleged experience.
+u61927|=||The numbers are estimates of distance in feet.
+u152703|=||1941 is a different event cited in the document.
+u156554|=||1930 is the model year of the pickup.
+u179565|=||1973 dates the satellite launch. The row concerns its later re-entry.
+u179572|=||1973 dates the satellite launch. The row concerns its later re-entry.
+u179571|=||1973 dates the satellite launch. The row concerns its later re-entry.
+u187435|=||The witness compares lights seen in 2004 with the 1997 Phoenix Lights.
+u186414|=||1917 is an EDT clock reading on October 27, 2004.
+u191412|1969..1970|1969 or 1970|The witness explicitly gives both alternatives and says the date is uncertain.
+u195890|1992-09..1992-11|Autumn 1992 (witness account)|NUFORC 11788 and the UFOCAT note both describe autumn 1992 near Kirkuk. The structured field gives September 1993.
+u196116|1994-08|Around August 1994|NUFORC marks its August date approximate. The 1995 reference is a later television appearance.
+u198119|=||The witness explicitly dates the later Stanwood sighting to January 24, 2006. The 2003 report is a comparison.
+u198403|=||The submitter describes an additional observation and compares it with earlier family sightings.
+u199118|2006-06|June 2006|The submitter dates the train photograph to June 2006. NUFORC marks the day approximate; 1992 refers to a separate observation.
+u201347|=||1930 is the guard's local evening clock reading.
+u211979|=||The full Fostoria report compares the current observation to an object seen in 1967.
+u224441|=||1997 dates a prior Bothell observation and footage. The witness distinguishes the 2010 event.
+u231365|=||1997 dates the Phoenix Lights cited for resemblance.
+u235731|=||1997 dates a Phoenix Lights comparison.
+u240988|1997|1997 highway sighting; other dates unresolved|The witness specifically dates the Route 10 and I-65 observation to 1997. The same submission discusses other experiences with separate or missing dates.
+u237621|=||1995 refers to earlier objects used for comparison.
+u248873|=||1979 refers to a separate experience; the submitter describes a distinct pair of orange lights.
+u250558|=||1997 dates the Phoenix Lights comparison.
+u251818|2013-03|March 2013|The full account explicitly dates the latest recurrence to March 2013. The 1990 reference is the first of several sightings.
+u252731|=||1990 refers to an earlier alleged encounter.
+u252747|=||2026 is the year of a prediction in the account.
+u272731|=||The witness compares the object to another viewer's 2001 sighting.
+u275153|=||The witness explicitly supplies September 14, 2015 and describes separate earlier observations in 2013 and 2014.
+u16656|=||1957 dates a later statement about similar reports.
+u283779|=||1730 is the evening clock time.
+u290687|2016-03..2018-05|Repeated sightings, spring 2016–May 2018|The witness describes repeated sightings starting in spring 2016, a specific observation in August 2017 and continued observations at submission in May 2018. The interval covers the series.
+u300338|1975-06|June 1975 (retrospective account)|The submission asks about missing earlier reports and places the Grand Island and Kenmore incidents under June 1975. January 2020 is the inquiry.
+u303409|=||1930 is the time the couple took their dogs out.
+u304767|=||2004 dates the Fravor comparison. The report explicitly places the Marietta sighting on September 23, 2020.
+u305998|=||2001 refers to the beginning of earlier experiences. The report describes a distinct drive to a store.
+u119178|=||1940 describes the style of clothing in the account.
+u314811|=||1970 dates the couple's move and marriage. The account explicitly dates the incident to March 21, 1972.
+u312044|?|Childhood, year uncertain|The witness gives a 1946 birth year and an estimated school grade. NUFORC marks the entered 1959 date approximate. The school year and incident day are unresolved.
+u127978|=||1925 and 1939 are earlier experiences described in recollection.
+u116777|=||1977 dates hypnosis following the alleged 1969 experience.
+u310810|=||1800 refers to clothing in a purported historical scene.
+u311492|1951-06..1951-08,1952-06..1952-08|Summer 1951 or summer 1952|The witness explicitly describes a summer visit in one of two years.
+u312131|1958..1964|Childhood dreams, approximately 1958–1964|The submitter dates the childhood dream series to about ages two through eight. 1974 concerns a later recurrence. A particular occurrence day is unavailable.
+u312140|1959-06..1959-08,1960-06..1960-08|Summer 1959 or summer 1960|The witness dates the remembered broadcast to a summer evening in one of two years.
+u198504|=||2000 is the local time of evening.
+u312210|1968|1968|The witness was born in 1961 and explicitly dates the reported experience to 1968. No particular day is given.
+u312066|1958-09..1958-10,1959-09..1959-10|September or October, 1958 or 1959|The witness names two possible years and recalls early autumn, specifically September or October.
+u312541|1962-07..1962-08,1963-07..1963-08,1964-07..1964-08,1965-07..1965-08|July or August, 1962–1965|The Holden account expressly gives the months and four possible years.
+u311993|1956-10,1957-10|Around October 1956 or 1957|The witness gives October and two possible years at the Anchorage airline office.
+u313966|1969..1970|1969 or 1970|This is another rendering of NUFORC 42828. The witness cannot distinguish 1969 from 1970.
+u312116|1960|Around 1960|The account dates the reported fall to approximately 1960. Acquisition of material in 1962 and later analysis are separate events.
+u311981|1956-08,1957-08|August 1956 or August 1957|The witness remembers a warm August night in either year. NUFORC assigned an arbitrary date in 1957.
+u314319|1974-03..1974-05|Spring 1974 (first episode)|The full account begins with a spring morning in 1974. It distinguishes several later episodes, including 1984 and 1987.
+u123800|?|Occurrence date disputed|UFOCAT places the observation in 1995 but says it was reported in 1993. The similarly dated Seattle index entry supplies no narrative that resolves this conflict.
+u319309|1994-08|Around August 1994|The Macwahoc account's August 1994 occurrence date is marked approximate. 1995 refers to a later television program.
+u316399|1978|1978 (witness account)|The witness explicitly places the Pomona Freeway encounter in 1978. The structured 1977 date is marked approximate.
+u191381|1960..1969|1960s|The witness supplies the decade and explicitly says the date is uncertain.
+u312806|=||The Enfield account distinguishes the Connecticut fireball from a later Montana experience in 1982.
+u312998|=||1976 refers to an earlier sighting by the same witness.
+u326627|=||1960 refers to an earlier comparison in the account.
+u313421|1966-06..1966-08,1967-06..1967-08|Summer 1966 or summer 1967|The witness repeats both years and describes a warm summer evening.
+u319183|1993-06..1993-08,1994-06..1994-08|Summer 1993 or summer 1994|The witness explicitly describes the cemetery sighting as occurring in one of two summers.
+u191428|1973-06..1973-08|Summer 1973 (approximate)|The witness recalls summer 1973. The other year is a sibling's birth year.
+u313654|=||2017 dates the follow-up and another report that prompted it. The witness identifies the Kentucky encounter as a 1968 incident.
+u315124|1973-06..1973-08,1974-06..1974-08|Summer 1973 or 1974 (year disputed)|The Hampton heading gives 1974 and the body gives summertime in 1973. NUFORC marks the occurrence date approximate.
+u314510|1975|Around 1975 (witness account)|The Warren witness repeatedly gives approximately 1975. NUFORC cautions that the August 1974 structured date may be approximate.
+u314160|1968|1968 (first reported episode)|The witness identifies the first light as a 1968 experience and describes later encounters separately. The source marks the entered 1969 day approximate.
+u312710|1960..1969|1960s|The witness dates the Mount Greylock account only to the 1960s. The editor's comparison with other 1965 reports does not date this sighting.
+u317783|1978|Around 1978|The witness dates the Pasadena sighting to around 1978. The French submission in 1997 occurred later.
+u319658|1985-06..1985-08,1986-06..1986-08|Summer 1985 or summer 1986|The witness repeats the two possible summers. The June 1987 entry and other reports are discussed separately.
+u196151|1994-09|September 1994|The witness explicitly gives September 1994 with an unknown day. The 1991 date refers to purchasing a house.
+u320229|1988-06..1988-08,1989-06..1989-08|Summer 1988 or summer 1989|The Groveland narrative identifies a summer night in either year.
+u191505|1979-02|February 1979 (catalog estimate)|The witness dates the move to 1971 and recalls a winter night with snow. The catalog places it in February 1979; NUFORC cautions about the precision of the day.
+u313353|1967..1968|1967–1968 (age-based estimate)|The witness was born in 1951 and was 16 at the time. The birthday is unavailable, so that age can span two calendar years.
+u315006|1971-09..1971-11,1972-09..1972-11|Autumn 1971 or autumn 1972|The witness identifies autumn and gives two possible years.
+u316612|1983-07|Mid-July 1983 (corrected in source)|The original NUFORC report prints 1993 followed by an explicit correction to 1983. The writer describes mid-July and nearly forty elapsed years as of 2021. The exact day is unsupported.
+u315851|1975-06..1975-08,1976-06..1976-08|Summer 1975 or summer 1976|The witness gives the two possible summers and NUFORC marks the date approximate.
+u317460|1979..1980|1979 or 1980|The witness explicitly gives two possible years.
+u320610|1990..1991|1990–1991 (approximate)|UFOCAT reproduces NUFORC 49840. The editor assigned the day and the witness lived in Scottsdale during 1990–1991.
+u317710|1977..1978|1977 or 1978|The Slough witness repeats both possible years and recalls being 15 or 16.
+u317881|1970..1980|1970–1980 (approximate)|The Guntur account explicitly gives the span 1970–80. The editor also flags the entered date as possibly approximate.
+u316947|1981..1982|1981 or 1982|The Walhalla witness explicitly gives either year. The account does not support the particular April day.
+u317311|1980-06..1980-08,1981-06..1981-08|Late summer 1980 or 1981|The Medicine Hat witness identifies late summer in either year. The search uses the summer months in each year.
+u315704|?|1975 or 1977 (year disputed)|The witness recalls 1977 and links the sighting to press coverage of a missing woodcutter. NUFORC changed the date based on a possible Walton-case identification. That association does not establish the sighting day.
+u321765|1992-09..1992-11|Autumn 1992 (witness account)|This UFOCAT description matches NUFORC 11788, whose narrative places the observation northwest of Kirkuk in autumn 1992.
+u318016|1977|1977 (first reported sighting)|The witness dates the first sighting to 1977 within the 1975–1979 period. NUFORC explicitly says its 1978 index date was arbitrary.
+u237560|=||1967 is the car's model year.
+u119992|=||1959 refers to a claimed earlier rescue.
+u324727|2016-07|Around July 2016 (lake sighting)|NUFORC marks the lake sighting's July 2016 date approximate. The witness dates a separate campus sighting to spring 2017.
+u85966|=||1971 dates a prior alleged experience at the same site.
+u117311|=||1967 dates a different witness's encounter used for a descriptive comparison.
+u314979|1972-09|Around September 1972|1700 is a clock time. NUFORC separately marks the September 1972 occurrence date approximate.
+u314700|1971-06|Around June 1971 (catalog estimate)|The base closure in 1979 is a later event. NUFORC marks the June 1971 sighting date approximate.
+u317725|=||The report distinguishes the first Walberswick sighting in 1978 and a separate London sighting in 1979.
+u324617|?|Multiple episodes, dates uncertain|The source describes a preschool experience after a 1956 birth and later experiences including one around 1966–1968. The single catalog day cannot be assigned to the series.
