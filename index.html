@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.Default.css">
-    <link rel="stylesheet" href="./styles.css?v=2026-11-03-landing-sites-v6">
+    <link rel="stylesheet" href="./styles.css?v=2026-11-29-local-archives">
   <link rel="stylesheet" href="./encounter_analysis.css?v=2026-10-18-encounter-quality-v1">
   <link rel="stylesheet" href="./analysis_comparisons.css?v=2026-10-19-analysis-scroll-v1">
   <script>
@@ -600,12 +600,15 @@
               </label>
             </div>
             <div class="famous-case-picker">
-              <label class="field compact-field">
-                <span>Famous Sightings &amp; Cases</span>
+              <div class="field compact-field">
+                <div class="famous-case-heading">
+                  <label for="filter-famous-cases">Famous Sightings &amp; Cases</label>
+                  <button id="clear-famous-case" type="button" class="secondary-button famous-case-clear" aria-label="Clear famous case preset" hidden>Clear</button>
+                </div>
                 <select id="filter-famous-cases" aria-describedby="famous-case-search-status famous-case-availability-help">
                   <option value="">Choose a famous case</option>
                 </select>
-              </label>
+              </div>
               <div class="famous-case-order" role="group" aria-label="Sort famous cases">
                 <button class="secondary-button famous-case-order-button" type="button" data-famous-case-order="alphabetical" aria-pressed="false" title="A–Z by case name">Alphabetical</button>
                 <button class="secondary-button famous-case-order-button" type="button" data-famous-case-order="chronological" aria-pressed="true" title="Oldest first, using the reported start date">Chronological</button>
@@ -616,7 +619,6 @@
               </label>
               <p id="famous-case-search-status" class="famous-case-search-status" role="status" aria-live="polite"></p>
               <p id="famous-case-availability-help" class="famous-case-search-status">Link counts use same-date, same-craft reports in the preset’s default view. Filters may hide links.</p>
-              <div id="famous-case-details" class="famous-case-details" hidden></div>
             </div>
             <label class="checkbox-field">
               <input id="hide-low-precision" type="checkbox">
@@ -2085,7 +2087,7 @@
   <script src="./vendor/leaflet.markercluster.js"></script>
   <script src="./ufocat_references.js?v=2026-10-19-context-source-continuation-v1"></script>
   <script src="./mufon_date_review.js?v=2026-10-19-mufon-date-review-v1"></script>
-  <script src="./occurrence_date_review_data.js?v=2026-11-29-source-followup"></script>
+  <script src="./occurrence_date_review_data.js?v=2026-11-29-local-archives"></script>
   <script src="./nuforc_date_review.js?v=2026-11-29-occurrence-second-pass"></script>
   <script src="./encounter_evidence.js?v=2026-10-18-startup-performance-v1"></script>
   <script src="./encounter_map.js?v=2026-10-18-encounter-quality-v1"></script>
@@ -2094,7 +2096,7 @@
   <script src="./trace_direction_summary.js?v=2026-10-30-compact-legend-v13"></script>
   <script src="./legend_controls.js?v=2026-10-06-legend-case-labels-v3"></script>
   <script src="./flap_preset_labels.js?v=2026-10-30-year-month-v19"></script>
-  <script src="./famous_case_presets.js?v=2026-10-30-case-availability-v11"></script>
+  <script src="./famous_case_presets.js?v=2026-11-29-local-archives"></script>
   <script src="./playback_performance.js?v=2026-07-31-area-lifecycle-v154"></script>
   <script src="./crop_circle_bootstrap.js?v=2026-08-13-crop-circle-icon-only-v1"></script>
   <script src="./animal_mutilation_bootstrap.js?v=2026-08-13-animal-three-state-v1"></script>
@@ -2117,7 +2119,7 @@
   <script src="./search_view.js?v=2026-10-18-search-v2"></script>
   <script src="./famous_case_availability.js?v=2026-10-30-case-availability-v11"></script>
   <script src="./share_view.js?v=2026-10-31-compact-share-v3"></script>
-  <script src="./app.js?v=2026-11-29-source-followup"></script>
+  <script src="./app.js?v=2026-11-29-local-archives"></script>
   <script defer src="./landing_site_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_expanded_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_diagrams.js?v=2026-11-03-landing-sites-v6"></script>

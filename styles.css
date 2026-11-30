@@ -4729,11 +4729,15 @@ html.faithful-polish-preview #map {
   overflow-wrap: anywhere;
 }
 
-.famous-case-card-heading {
+.famous-case-heading {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  align-items: flex-start;
-  justify-content: space-between;
+}
+
+.famous-case-clear[hidden] {
+  display: none;
 }
 
 .famous-case-clear {

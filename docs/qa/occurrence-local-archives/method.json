@@ -1,0 +1,16 @@
+{
+  "basis": "519 previously unresolved source reports representing 850 entries, pinned to 59763b7. Locality searches used the claimed, receipt and narrative years with a one-year margin. Common place names and OCR matches were treated as leads. A separate phrase search across UPDB, Majestic and NUFORC used no date constraint. Source pages, witness addenda and contemporary coverage were compared for identifiable leads. Newspaper indexes have gaps in time and place.",
+  "arcHits": 338,
+  "searchSources": [
+    {
+      "url": "https://www.nhiarchives.com/data/clippings_index.json",
+      "sha256": "f261374041337b840c42960458e1d96d17b4dbd5d2a436d1d158308777ce6fae",
+      "records": 3419
+    },
+    {
+      "url": "https://www.nhiarchives.com/data/sightings_search.json",
+      "sha256": "1d0232f6e0fd8c9b7ce37d6bf8c974df9d87f4b0f6140c63835ee2ce1fd6520c",
+      "records": 144848
+    }
+  ]
+}

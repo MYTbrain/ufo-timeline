@@ -25,7 +25,7 @@
   }
   function add(id, name, startIso, endIso, location, center, zoom, aliases, description, sources, options) {
     const settings = options || {};
-    const review = CATALOG_REVIEW["case_" + id];
+    const review = CATALOG_REVIEW["case_" + id] || settings.catalogReview;
     records.push(Object.freeze({
       id: "case_" + id,
       name: name,
@@ -218,7 +218,33 @@
     ["amaranth", "amarante", "Laxou", "GEPAN"], "A witness described an object near garden plants; investigators considered the reported observation and subsequent plant changes.", wiki("UFO_sightings_in_France#1982"));
   add("dalnegorsk", "Dalnegorsk / Height 611", "1986-01-29", null, "Dalnegorsk, Primorsky Krai, Russia (then USSR)", [44.55, 135.61], 9,
     ["Dal'negorsk", "Hill 611", "Height 611", "Izvestkovaya", "Valery Dvuzhilny", "Russian Roswell"], "Residents reported a luminous sphere descending onto Height 611 and a subsequent fire. Later recovered-material claims do not establish an extraterrestrial origin.",
-    source("Dalnegorsk Museum: Height 611 (Russian)", "https://dalmuseum.ru/height611/", "local museum history"), { dateNote: "Reported local date, 29 January 1986. The preset does not include later follow-up sighting claims as part of this event." });
+    source("Dalnegorsk Museum: Height 611 (Russian)", "https://dalmuseum.ru/height611/", "local museum history"), {
+      catalogReview: {
+        status: "matched",
+        note: "Three catalog accounts describe the January 29 incident. The UFOCAT record has coordinates and the two Majestic records are available in case details.",
+        refs: [
+          {
+            eventId: "4357258939714361", source: "majestic", dateIso: "1986-01-29",
+            sourceRef: "majestic.csv | Eberhart_6615 | row 45821", mappingStatus: "unmapped",
+            identityEvidence: "The account describes the January 29 Dalnegorsk fireball descending onto Height 611.",
+            mappingNote: "No coordinates in the served record.",
+          },
+          {
+            eventId: "242035386868393", source: "ufocat", dateIso: "1986-01-29",
+            sourceRef: "ufocat2023.csv | 119845 | row 163325", mappingStatus: "mapped",
+            identityEvidence: "The account describes the January 29 Dalnegorsk fireball descending onto Height 611.",
+            mappingNote: "Catalog coordinates for the locality.",
+            reviewedLat: 44.583335, reviewedLon: 135.58334,
+          },
+          {
+            eventId: "1064816460951419", source: "majestic", dateIso: "1986-01-29",
+            sourceRef: "majestic.csv | Johnson_586 | row 45822", mappingStatus: "unmapped",
+            identityEvidence: "The account describes the January 29 Dalnegorsk fireball descending onto Height 611.",
+            mappingNote: "No coordinates in the served record.",
+          },
+        ],
+      },
+      dateNote: "Reported local date, 29 January 1986. The preset does not include later follow-up sighting claims as part of this event." });
   add("jal_1628", "Japan Air Lines Flight 1628", "1986-11-17", null, "Alaska flight route, United States", [64.3, -147.0], 6,
     ["JAL 1628", "Kenju Terauchi", "Kenji Terauchi", "Alaska cargo flight"], "A cargo-flight captain reported objects during an Alaska flight; FAA records and proposed identifications were later disputed.", wiki("Japan_Air_Lines_Cargo_Flight_1628_incident"), { radiusKm: 500 });
   add("gulf_breeze", "Gulf Breeze photographs", "1987-11-11", "1988-05-01", "Gulf Breeze, Florida, United States", [30.36, -87.16], 9,
@@ -228,7 +254,7 @@
   add("belgian_triangle", "Eupen / Belgian triangle reports", "1989-11-29", "1989-11-30", "Eupen, Belgium", [50.63, 6.03], 8,
     ["Belgium triangle", "Belgian wave", "Eupen gendarmes", "SOBEPS"], "Police and civilian accounts of lights near Eupen marked the opening of the Belgian wave; this window focuses on those reports.", wiki("Belgian_UFO_wave"), { radiusKm: 150 });
   add("calvine", "Calvine photograph", "1990-08-04", null, "Calvine, Perthshire, Scotland", [56.77, -3.98], 9,
-    ["Calvine diamond", "Calvine UFO", "Craig Lindsay"], "A photograph attributed to a Perthshire sighting became public decades later; its subject and original account remain disputed.", wiki("Calvine_UFO"), { catalogRefs: [
+    ["Calvine diamond", "Calvine UFO", "Craig Lindsay", "Pitlochry", "Perth and Kinross"], "A photograph attributed to a Perthshire sighting became public decades later; its subject and original account remain disputed.", [source("Calvine print and investigation, Sheffield Hallam University", "https://contemporarylegend.co.uk/calvine/", "university archive"), source("Photographic analysis of the surviving print", "https://shura.shu.ac.uk/34877/1/Robinson-PhotographicAnalysisVersion5%28VoR%29.pdf", "university research")], { catalogRefs: [
       { eventId: "2681305045272129", source: "majestic", dateIso: "1990-08-04", sourceRef: "Eberhart 6917", mappingStatus: "unmapped", identityEvidence: "Calvine account identifies two hikers, a diamond-shaped object, RAF Harrier and photographs." }
     ] });
   add("montreal", "Montreal / Place Bonaventure", "1990-11-07", null, "Montreal, Quebec, Canada", [45.5, -73.57], 9,

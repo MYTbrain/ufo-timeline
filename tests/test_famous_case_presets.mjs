@@ -88,8 +88,8 @@ assert.ok(cases.getCase("case_kenneth_arnold").sources.some((citation) => citati
 assert.ok(cases.getCase("case_dalnegorsk").sources.some((citation) => citation.url === "https://dalmuseum.ru/height611/"));
 assert.match(cases.getCase("case_dalnegorsk").description, /Residents reported/);
 assert.match(cases.getCase("case_dalnegorsk").description, /do not establish an extraterrestrial origin/);
-assert.equal(cases.getCase("case_dalnegorsk").catalogReview, null, "A new preset is not silently included in the prior database identity review");
-assert.deepEqual(cases.getCase("case_dalnegorsk").catalogRefs, [], "No original-record identity is inferred from nearby dates or coordinates");
+assert.equal(cases.getCase("case_dalnegorsk").catalogReview.status, "matched");
+assert.deepEqual(cases.getCase("case_dalnegorsk").catalogRefs.map(ref => ref.eventId).sort(), ["1064816460951419", "242035386868393", "4357258939714361"]);
 
 assert.equal(cases.filterCases("Kecksberg")[0].id, "case_kecksburg");
 assert.equal(cases.filterCases("Betty Barney 1961")[0].id, "case_betty_barney_hill");

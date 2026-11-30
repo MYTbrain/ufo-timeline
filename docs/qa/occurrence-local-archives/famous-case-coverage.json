@@ -1,0 +1,687 @@
+{
+  "caseCoverage": [
+    {
+      "id": "case_nuremberg",
+      "name": "Nuremberg sky broadsheet",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 4
+    },
+    {
+      "id": "case_basel",
+      "name": "Basel sky broadsheet",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 1
+    },
+    {
+      "id": "case_bonilla",
+      "name": "Bonilla observation",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 1
+    },
+    {
+      "id": "case_aurora",
+      "name": "Aurora airship story",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 1
+    },
+    {
+      "id": "case_los_angeles",
+      "name": "Battle of Los Angeles",
+      "confirmed": 15,
+      "present": 15,
+      "mapped": 8
+    },
+    {
+      "id": "case_maury_island",
+      "name": "Maury Island",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 1
+    },
+    {
+      "id": "case_kenneth_arnold",
+      "name": "Kenneth Arnold",
+      "confirmed": 16,
+      "present": 16,
+      "mapped": 7
+    },
+    {
+      "id": "case_flight_105",
+      "name": "United Airlines Flight 105",
+      "confirmed": 3,
+      "present": 3,
+      "mapped": 1
+    },
+    {
+      "id": "case_rhodes",
+      "name": "Rhodes photographs",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 2
+    },
+    {
+      "id": "case_roswell",
+      "name": "Roswell debris case",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 3
+    },
+    {
+      "id": "case_mantell",
+      "name": "Mantell pursuit",
+      "confirmed": 11,
+      "present": 11,
+      "mapped": 1
+    },
+    {
+      "id": "case_chiles_whitted",
+      "name": "Chiles–Whitted",
+      "confirmed": 15,
+      "present": 15,
+      "mapped": 8
+    },
+    {
+      "id": "case_gorman",
+      "name": "Gorman pursuit",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 2
+    },
+    {
+      "id": "case_green_fireballs",
+      "name": "New Mexico green fireballs",
+      "confirmed": 15,
+      "present": 15,
+      "mapped": 4
+    },
+    {
+      "id": "case_farmington",
+      "name": "Farmington sightings",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 4
+    },
+    {
+      "id": "case_mcminnville",
+      "name": "McMinnville photographs",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 1
+    },
+    {
+      "id": "case_mariana",
+      "name": "Mariana film",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 1
+    },
+    {
+      "id": "case_lubbock",
+      "name": "Lubbock Lights",
+      "confirmed": 12,
+      "present": 12,
+      "mapped": 3
+    },
+    {
+      "id": "case_tremonton",
+      "name": "Tremonton film",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 0
+    },
+    {
+      "id": "case_washington",
+      "name": "Washington radar sightings",
+      "confirmed": 21,
+      "present": 21,
+      "mapped": 4
+    },
+    {
+      "id": "case_nash_fortenberry",
+      "name": "Nash–Fortenberry",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 1
+    },
+    {
+      "id": "case_flatwoods",
+      "name": "Flatwoods encounter",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 1
+    },
+    {
+      "id": "case_oloron",
+      "name": "Oloron angel-hair reports",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 1
+    },
+    {
+      "id": "case_ellsworth",
+      "name": "Ellsworth radar encounter",
+      "confirmed": 11,
+      "present": 11,
+      "mapped": 5
+    },
+    {
+      "id": "case_quarouble",
+      "name": "Quarouble / Marius Dewilde",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 3
+    },
+    {
+      "id": "case_florence",
+      "name": "Florence stadium sighting",
+      "confirmed": 2,
+      "present": 2,
+      "mapped": 2
+    },
+    {
+      "id": "case_kelly_hopkinsville",
+      "name": "Kelly–Hopkinsville",
+      "confirmed": 12,
+      "present": 12,
+      "mapped": 3
+    },
+    {
+      "id": "case_lakenheath",
+      "name": "Lakenheath–Bentwaters",
+      "confirmed": 13,
+      "present": 13,
+      "mapped": 4
+    },
+    {
+      "id": "case_rb47",
+      "name": "RB-47 encounter",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 2
+    },
+    {
+      "id": "case_vilas_boas",
+      "name": "Antônio Vilas-Boas",
+      "confirmed": 10,
+      "present": 10,
+      "mapped": 5
+    },
+    {
+      "id": "case_levelland",
+      "name": "Levelland vehicle reports",
+      "confirmed": 12,
+      "present": 12,
+      "mapped": 2
+    },
+    {
+      "id": "case_kirtland",
+      "name": "Kirtland tower sighting",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 6
+    },
+    {
+      "id": "case_trindade",
+      "name": "Trindade Island photographs",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 1
+    },
+    {
+      "id": "case_red_bluff",
+      "name": "Red Bluff police sighting",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 2
+    },
+    {
+      "id": "case_eagle_river",
+      "name": "Eagle River / Joe Simonton",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 1
+    },
+    {
+      "id": "case_betty_barney_hill",
+      "name": "Betty and Barney Hill",
+      "confirmed": 9,
+      "present": 9,
+      "mapped": 2
+    },
+    {
+      "id": "case_socorro",
+      "name": "Socorro / Lonnie Zamora",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 1
+    },
+    {
+      "id": "case_valensole",
+      "name": "Valensole / Maurice Massé",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 2
+    },
+    {
+      "id": "case_exeter",
+      "name": "Exeter / Kensington",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 3
+    },
+    {
+      "id": "case_kecksburg",
+      "name": "Kecksburg",
+      "confirmed": 15,
+      "present": 15,
+      "mapped": 10
+    },
+    {
+      "id": "case_michigan_1966",
+      "name": "Michigan swamp-gas controversy",
+      "confirmed": 9,
+      "present": 9,
+      "mapped": 2
+    },
+    {
+      "id": "case_westall",
+      "name": "Westall school",
+      "confirmed": 3,
+      "present": 3,
+      "mapped": 1
+    },
+    {
+      "id": "case_portage",
+      "name": "Portage County police pursuit",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 1
+    },
+    {
+      "id": "case_malmstrom",
+      "name": "Malmstrom missile controversy",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 5
+    },
+    {
+      "id": "case_falcon_lake",
+      "name": "Falcon Lake",
+      "confirmed": 3,
+      "present": 3,
+      "mapped": 1
+    },
+    {
+      "id": "case_cussac",
+      "name": "Cussac encounter",
+      "confirmed": 9,
+      "present": 9,
+      "mapped": 3
+    },
+    {
+      "id": "case_shag_harbour",
+      "name": "Shag Harbour",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 2
+    },
+    {
+      "id": "case_minot",
+      "name": "Minot radar and visual reports",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 3
+    },
+    {
+      "id": "case_jimmy_carter",
+      "name": "Jimmy Carter sighting",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 2
+    },
+    {
+      "id": "case_berkshire",
+      "name": "Berkshire County / Labor Day",
+      "confirmed": 0,
+      "present": 0,
+      "mapped": 0
+    },
+    {
+      "id": "case_delphos",
+      "name": "Delphos ground-ring report",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 1
+    },
+    {
+      "id": "case_pascagoula",
+      "name": "Pascagoula",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 1
+    },
+    {
+      "id": "case_coyne",
+      "name": "Coyne helicopter encounter",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 3
+    },
+    {
+      "id": "case_berwyn",
+      "name": "Berwyn Mountains",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 1
+    },
+    {
+      "id": "case_john_lennon",
+      "name": "John Lennon and May Pang",
+      "confirmed": 2,
+      "present": 2,
+      "mapped": 1
+    },
+    {
+      "id": "case_travis_walton",
+      "name": "Travis Walton",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 1
+    },
+    {
+      "id": "case_tehran",
+      "name": "Tehran intercept",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 3
+    },
+    {
+      "id": "case_colares",
+      "name": "Colares / Operation Saucer",
+      "confirmed": 67,
+      "present": 67,
+      "mapped": 48
+    },
+    {
+      "id": "case_broad_haven",
+      "name": "Broad Haven school",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 1
+    },
+    {
+      "id": "case_petrozavodsk",
+      "name": "Petrozavodsk lights",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 2
+    },
+    {
+      "id": "case_valentich",
+      "name": "Frederick Valentich",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 1
+    },
+    {
+      "id": "case_kaikoura",
+      "name": "Kaikōura lights",
+      "confirmed": 25,
+      "present": 25,
+      "mapped": 12
+    },
+    {
+      "id": "case_robert_taylor",
+      "name": "Robert Taylor / Livingston",
+      "confirmed": 4,
+      "present": 4,
+      "mapped": 1
+    },
+    {
+      "id": "case_rendlesham",
+      "name": "Rendlesham Forest",
+      "confirmed": 20,
+      "present": 20,
+      "mapped": 5
+    },
+    {
+      "id": "case_cash_landrum",
+      "name": "Cash–Landrum",
+      "confirmed": 8,
+      "present": 8,
+      "mapped": 2
+    },
+    {
+      "id": "case_trans_provence",
+      "name": "Trans-en-Provence",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 2
+    },
+    {
+      "id": "case_nancy",
+      "name": "Nancy / amaranth case",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 2
+    },
+    {
+      "id": "case_dalnegorsk",
+      "name": "Dalnegorsk / Height 611",
+      "confirmed": 3,
+      "present": 3,
+      "mapped": 1
+    },
+    {
+      "id": "case_jal_1628",
+      "name": "Japan Air Lines Flight 1628",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 3
+    },
+    {
+      "id": "case_gulf_breeze",
+      "name": "Gulf Breeze photographs",
+      "confirmed": 31,
+      "present": 31,
+      "mapped": 14
+    },
+    {
+      "id": "case_voronezh",
+      "name": "Voronezh park reports",
+      "confirmed": 3,
+      "present": 3,
+      "mapped": 1
+    },
+    {
+      "id": "case_belgian_triangle",
+      "name": "Eupen / Belgian triangle reports",
+      "confirmed": 11,
+      "present": 11,
+      "mapped": 2
+    },
+    {
+      "id": "case_calvine",
+      "name": "Calvine photograph",
+      "confirmed": 1,
+      "present": 1,
+      "mapped": 0
+    },
+    {
+      "id": "case_montreal",
+      "name": "Montreal / Place Bonaventure",
+      "confirmed": 2,
+      "present": 2,
+      "mapped": 1
+    },
+    {
+      "id": "case_michigan_1994",
+      "name": "Lake Michigan radar reports",
+      "confirmed": 10,
+      "present": 10,
+      "mapped": 5
+    },
+    {
+      "id": "case_ariel_school",
+      "name": "Ariel School",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 3
+    },
+    {
+      "id": "case_varginha",
+      "name": "Varginha",
+      "confirmed": 7,
+      "present": 7,
+      "mapped": 3
+    },
+    {
+      "id": "case_phoenix",
+      "name": "Phoenix Lights",
+      "confirmed": 9,
+      "present": 9,
+      "mapped": 6
+    },
+    {
+      "id": "case_illinois_triangle",
+      "name": "Southern Illinois police sightings",
+      "confirmed": 10,
+      "present": 10,
+      "mapped": 6
+    },
+    {
+      "id": "case_nimitz",
+      "name": "USS Nimitz / Tic Tac",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 0
+    },
+    {
+      "id": "case_ohare",
+      "name": "Chicago O’Hare",
+      "confirmed": 6,
+      "present": 6,
+      "mapped": 3
+    },
+    {
+      "id": "case_alderney",
+      "name": "Alderney pilot sightings",
+      "confirmed": 5,
+      "present": 5,
+      "mapped": 1
+    },
+    {
+      "id": "case_stephenville",
+      "name": "Stephenville lights",
+      "confirmed": 1,
+      "present": 1,
+      "mapped": 0
+    },
+    {
+      "id": "case_norway_spiral",
+      "name": "Norway spiral",
+      "confirmed": 1,
+      "present": 1,
+      "mapped": 0
+    },
+    {
+      "id": "case_harbour_mille",
+      "name": "Harbour Mille lights",
+      "confirmed": 1,
+      "present": 1,
+      "mapped": 1
+    },
+    {
+      "id": "case_hangzhou",
+      "name": "Hangzhou Xiaoshan Airport",
+      "confirmed": 1,
+      "present": 1,
+      "mapped": 0
+    }
+  ],
+  "dalnegorsk": [
+    [
+      "4357258939714361",
+      "majestic",
+      "majestic.csv",
+      "Eberhart_6615",
+      45821,
+      {
+        "source": "majestic",
+        "sort_date_iso": "1986-01-29",
+        "lat": null,
+        "lon": null,
+        "coordinate_source": "unresolved"
+      }
+    ],
+    [
+      "242035386868393",
+      "ufocat",
+      "ufocat2023.csv",
+      "119845",
+      163325,
+      {
+        "source": "ufocat",
+        "sort_date_iso": "1986-01-29",
+        "lat": 44.583335,
+        "lon": 135.58334,
+        "coordinate_source": "raw_latlong"
+      }
+    ],
+    [
+      "1064816460951419",
+      "majestic",
+      "majestic.csv",
+      "Johnson_586",
+      45822,
+      {
+        "source": "majestic",
+        "sort_date_iso": "1986-01-29",
+        "lat": null,
+        "lon": null,
+        "coordinate_source": "unresolved"
+      }
+    ]
+  ],
+  "calvine": {
+    "source": "majestic",
+    "sort_date_iso": "1990-08-04",
+    "lat": null,
+    "lon": null,
+    "coordinate_source": "unresolved"
+  },
+  "additionalCatalogExamplesOutsidePicker": [
+    {
+      "name": "Father Gill / Boianai",
+      "sourceFile": "majestic.csv",
+      "sourceId": "NICAP_DB_2363",
+      "row": 21234,
+      "storedDate": "6/26/1959"
+    },
+    {
+      "name": "Deputy Val Johnson",
+      "sourceFile": "majestic.csv",
+      "sourceId": "Eberhart_5990",
+      "row": 42472,
+      "storedDate": "8/27/1979"
+    },
+    {
+      "name": "Aguadilla airport video",
+      "sourceFile": "majestic.csv",
+      "sourceId": "Eberhart_7649",
+      "row": 54245,
+      "storedDate": "4/25/2013"
+    },
+    {
+      "name": "GIMBAL and GoFast (joint retrospective entry)",
+      "sourceFile": "majestic.csv",
+      "sourceId": "Eberhart_7699",
+      "row": 54310,
+      "storedDate": "2/2015?"
+    }
+  ]
+}

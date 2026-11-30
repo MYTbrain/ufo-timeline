@@ -2036,7 +2036,7 @@
     famousCaseOrderButtons: Array.from(document.querySelectorAll("[data-famous-case-order]")),
     famousCaseSearch: document.querySelector("#famous-case-search"),
     famousCaseSearchStatus: document.querySelector("#famous-case-search-status"),
-    famousCaseDetails: document.querySelector("#famous-case-details"),
+    clearFamousCase: document.querySelector("#clear-famous-case"),
     sourceFilter: document.querySelector("#source-filter"),
     sourceFilterPane: document.querySelector("#source-filter-pane"),
     sourceFilterState: document.querySelector("#source-filter-state"),
@@ -4920,14 +4920,7 @@
         ? formatNumber(matches.length) + " of " + formatNumber(FAMOUS_CASES.CASES.length) + " cases match"
         : formatNumber(FAMOUS_CASES.CASES.length) + " historical presets · search names, places, or years") + catalogStatus;
     }
-    if (!els.famousCaseDetails) return;
-    els.famousCaseDetails.hidden = !activeCase;
-    if (!activeCase) {
-      els.famousCaseDetails.innerHTML = "";
-      return;
-    }
-    els.famousCaseDetails.innerHTML = '<div class="famous-case-card-heading"><strong>' +
-      escapeHtml(activeCase.name) + '</strong><button type="button" class="secondary-button famous-case-clear" data-clear-famous-case aria-label="Clear famous case preset">Clear</button></div>';
+    if (els.clearFamousCase) els.clearFamousCase.hidden = !activeCase;
   }
 
   function famousCaseCatalogEntries(activeCase) {
@@ -33294,7 +33287,10 @@
         renderFamousCasePicker();
       });
     });
-    bindFamousCaseActions(els.famousCaseDetails);
+    if (els.clearFamousCase) els.clearFamousCase.addEventListener("click", function () {
+      clearFamousCasePreset();
+      els.filterFamousCases.focus();
+    });
     bindFamousCaseActions(els.resultsFamousCaseSummary);
 
     if (els.collapsibleSectionToggleButtons && els.collapsibleSectionToggleButtons.length) {

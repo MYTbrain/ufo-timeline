@@ -43,8 +43,8 @@ for (const caseId of auditedCaseIds) {
 }
 const dalnegorsk = cases.getCase("case_dalnegorsk");
 assert.ok(dalnegorsk && !auditedCaseIds.has(dalnegorsk.id));
-assert.equal(dalnegorsk.catalogReview, null, "Dalnegorsk is a newly sourced historical preset, not an asserted completed database identity review");
-assert.deepEqual(dalnegorsk.catalogRefs, [], "No identity crosswalk is invented for the new case");
+assert.equal(dalnegorsk.catalogReview.status, "matched");
+assert.deepEqual(dalnegorsk.catalogRefs.map(ref => ref.eventId).sort(), ["1064816460951419", "242035386868393", "4357258939714361"]);
 assert.ok(Object.isFrozen(dalnegorsk.catalogRefs));
 assert.deepEqual(cases.CASES.filter(preset => !auditedCaseIds.has(preset.id)).map(preset => preset.id), ["case_dalnegorsk"]);
 const records = new Map(cash.catalogRefs.map(ref => [ref.eventId, {
@@ -82,7 +82,7 @@ assert.equal(context.famousCaseCatalogEntries(cash).find(row => row.reference.ev
 assert.match(context.renderFamousCaseCatalogEntries(cash), /disabled/);
 assert.ok(cases.getCase("case_mariana").catalogRefs.length > 0, "Nonempty vicinities also receive actual source identity review");
 assert.match(context.renderFamousCaseCatalogEntries({ startIso: "2020-01-01", endIso: "2020-01-01", catalogRefs: [], catalogReview: { status: "no_confirmed_match" } }), /no confirmed case record/);
-assert.match(context.renderFamousCaseCatalogEntries(dalnegorsk), /database identity not yet checked/);
+assert.match(context.renderFamousCaseCatalogEntries(dalnegorsk), /3 matched database records/);
 const dateConflict = { ...cash, startIso: "1981-01-01", endIso: "1981-01-01" };
 assert.match(context.renderFamousCaseCatalogEntries(dateConflict), /source dates differ from the preset/);
 assert.match(context.renderFamousCaseCatalogEntries(dateConflict), /1980-12-29.*outside reported dates/);
