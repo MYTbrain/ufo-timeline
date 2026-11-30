@@ -8440,6 +8440,7 @@
   }
 
   function applyLocationLabelOverlay(event, options) {
+    if (QUALITY_DETAILS) event = QUALITY_DETAILS.applyReviewedLocality(event);
     if (!event || event.event_id == null) return event;
     if (event.location_reference || (runtime.mappingRecoveryDetailOverlay && runtime.mappingRecoveryDetailOverlay.hasPatch(event.event_id))) return event;
     if (event.quality_view_changes || (runtime.detailQualityOverlay && runtime.detailQualityOverlay.hasPatch(event.event_id))) return event;

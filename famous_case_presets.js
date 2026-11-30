@@ -25,7 +25,7 @@
   }
   function add(id, name, startIso, endIso, location, center, zoom, aliases, description, sources, options) {
     const settings = options || {};
-    const review = CATALOG_REVIEW["case_" + id] || settings.catalogReview;
+    const review = settings.catalogReview || CATALOG_REVIEW["case_" + id];
     records.push(Object.freeze({
       id: "case_" + id,
       name: name,
@@ -172,7 +172,10 @@
   add("jimmy_carter", "Jimmy Carter sighting", "1969-01-01", "1969-12-31", "Leary, Georgia, United States", [31.49, -84.51], 9,
     ["Leary", "Carter UFO report", "Lions Club"], "Jimmy Carter reported a luminous object before a Lions Club meeting. Published accounts differ on the exact event date.", wiki("Jimmy_Carter_UFO_incident"), { datePrecision: "year", dateNote: "Year-only exploration window because the report date and reconstructed event date differ." });
   add("berkshire", "Berkshire County / Labor Day", "1969-09-01", null, "Sheffield–Great Barrington, Massachusetts, United States", [42.17, -73.36], 9,
-    ["Berkshires", "Thomas Reed", "Labor Day 1969", "Sheffield"], "Several families later described unusual experiences in the Berkshires; local commemoration recognizes the accounts without establishing their origin.", wiki("Labor_Day_1969_UFO_Incident"));
+    ["Berkshires", "Thom Reed", "Thomas Reed", "Tom Warner", "Labor Day 1969", "Sheffield covered bridge"],
+    "In a 2015 WAMC interview, Thom Reed recalled seeing a glow near the Sheffield covered bridge on September 1, 1969. Tom Warner described his own Great Barrington experience to GBH in 2018. Both accounts were recorded decades later.",
+    [source("WAMC interviews Thom Reed and the Great Barrington Historical Society (2015)", "https://www.wamc.org/new-england-news/2015-09-03/1969-berkshire-ufo-event-gains-recognition", "local witness interview"),
+     source("GBH interviews Tom Warner and the WSBS station manager (2018)", "https://www.wgbh.org/news/local/2018-05-31/western-mass-debates-a-ufo-monument-and-how-to-commemorate-the-inexplicable-wgbh", "local witness interview")]);
   add("delphos", "Delphos ground-ring report", "1971-11-02", null, "Delphos, Kansas, United States", [39.28, -97.77], 9,
     ["Ronald Johnson", "glowing ring", "Delphos ring"], "A teenager reported a luminous object and a ring on the ground; subsequent soil interpretations remain contested.",
     nicap("NSID/NSID_DBListingbyStateCountry.pdf", "NICAP sighting index: Delphos 711102"));
@@ -253,10 +256,18 @@
     ["Voronezh UFO", "Levoberezhny", "TASS"], "Children described a vehicle and figures in a park; news coverage and skeptical examinations helped spread the disputed story.", wiki("Voronezh_UFO_incident"));
   add("belgian_triangle", "Eupen / Belgian triangle reports", "1989-11-29", "1989-11-30", "Eupen, Belgium", [50.63, 6.03], 8,
     ["Belgium triangle", "Belgian wave", "Eupen gendarmes", "SOBEPS"], "Police and civilian accounts of lights near Eupen marked the opening of the Belgian wave; this window focuses on those reports.", wiki("Belgian_UFO_wave"), { radiusKm: 150 });
-  add("calvine", "Calvine photograph", "1990-08-04", null, "Calvine, Perthshire, Scotland", [56.77, -3.98], 9,
-    ["Calvine diamond", "Calvine UFO", "Craig Lindsay", "Pitlochry", "Perth and Kinross"], "A photograph attributed to a Perthshire sighting became public decades later; its subject and original account remain disputed.", [source("Calvine print and investigation, Sheffield Hallam University", "https://contemporarylegend.co.uk/calvine/", "university archive"), source("Photographic analysis of the surviving print", "https://shura.shu.ac.uk/34877/1/Robinson-PhotographicAnalysisVersion5%28VoR%29.pdf", "university research")], { catalogRefs: [
-      { eventId: "2681305045272129", source: "majestic", dateIso: "1990-08-04", sourceRef: "Eberhart 6917", mappingStatus: "unmapped", identityEvidence: "Calvine account identifies two hikers, a diamond-shaped object, RAF Harrier and photographs." }
-    ] });
+  add("calvine", "Calvine photograph", "1990-08-04", null, "Calvine, Perthshire, Scotland", [56.76, -3.99], 9,
+    ["Calvine diamond", "Calvine UFO", "Craig Lindsay", "Pitlochry", "Perth and Kinross", "An Teampan", "Struan Point"],
+    "A surviving print is attributed to a sighting near Calvine. Sheffield Hallam researchers identify An Teampan on Struan Point as a possible viewpoint. The camera position remains unknown.",
+    [source("Calvine print and investigation, Sheffield Hallam University", "https://contemporarylegend.co.uk/calvine/", "university archive"),
+     source("Andrew Robinson’s photographic analysis", "https://shura.shu.ac.uk/34877/1/Robinson-PhotographicAnalysisVersion5%28VoR%29.pdf", "university research"),
+     source("Geograph survey photograph and grid reference for An Teampan", "https://www.geograph.org.uk/photo/298402", "georeferenced field photograph")],
+    { catalogReview: {
+      status: "matched", note: "The Calvine map pin marks the approximate area of a proposed viewpoint.",
+      refs: [{ eventId: "2681305045272129", source: "majestic", dateIso: "1990-08-04", sourceRef: "majestic.csv | Eberhart_6917 | row 48023",
+        mappingStatus: "mapped", reviewedLat: 56.76, reviewedLon: -3.99, identityEvidence: "The account identifies the Calvine photographs.",
+        mappingNote: "Approximate area of An Teampan on Struan Point. The camera and object positions are unknown." }],
+    } });
   add("montreal", "Montreal / Place Bonaventure", "1990-11-07", null, "Montreal, Quebec, Canada", [45.5, -73.57], 9,
     ["Montreal lights", "Place Bonaventure", "Hotel Bonaventure"], "Witnesses reported a formation of lights above Montreal; investigators considered atmospheric and reflected-light explanations.", wiki("UFO_sightings_in_Canada#Montreal"));
   add("michigan_1994", "Lake Michigan radar reports", "1994-03-08", null, "West Michigan, United States", [42.6, -86.1], 7,
@@ -290,6 +301,57 @@
     ["Xiaoshan", "Hangzhou airport", "China airport closure"], "A reported unidentified object accompanied an airport closure. Widely circulated photographs should not be assumed to depict the reported object.", wiki("UFO_sightings_in_China#2010"), { catalogRefs: [
       { eventId: "2003214068068190", source: "majestic", dateIso: "2010-07-07", sourceRef: "Eberhart 7606", mappingStatus: "unmapped", identityEvidence: "Narrative identifies the airport shutdown and diverted flights at Hangzhou Xiaoshan." }
     ] });
+
+  add("father_gill", "Father Gill / Boianai", "1959-06-26", "1959-06-27", "Boianai Mission, Milne Bay, Papua New Guinea", [-10.02, 149.88], 9,
+    ["William Booth Gill", "Papua mission", "Boianai lights"], "William Gill and other witnesses at Boianai Mission described a lighted object and figures on two successive evenings.",
+    [source("Norman Cruttwell’s 1960 report and witness statements", "https://www.nhiarchives.com/records/australia/cruttwell-papua/", "archival investigation")],
+    { catalogRefs: [
+        { eventId: "1272751624546827", source: "majestic", dateIso: "1959-06-26", sourceRef: "majestic.csv | NICAP_DB_2363 | row 21234",
+          mappingStatus: "unmapped", identityEvidence: "The catalog account identifies the Boianai mission observation on this evening." },
+        { eventId: "1686738270972016", source: "ufocat", dateIso: "1959-06-26", sourceRef: "ufocat2023.csv | 57140 | row 315383",
+          mappingStatus: "mapped", identityEvidence: "The catalog account identifies the Boianai mission observation on this evening." },
+        { eventId: "3350282876701401", source: "majestic", dateIso: "1959-06-27", sourceRef: "majestic.csv | Hatch_UDB_6192 | row 21240",
+          mappingStatus: "mapped", identityEvidence: "The catalog account identifies the Boianai mission observation on this evening." },
+        { eventId: "1678874927938263", source: "majestic", dateIso: "1959-06-27", sourceRef: "majestic.csv | Johnson_3694 | row 21246",
+          mappingStatus: "unmapped", identityEvidence: "The catalog account identifies the Boianai mission observation on this evening." },
+      ] });
+  add("val_johnson", "Deputy Val Johnson", "1979-08-27", null, "Near Stephen, Marshall County, Minnesota, United States", [48.45, -97.0], 9,
+    ["Marshall County patrol car", "Minnesota deputy", "Val Johnson incident", "squad car"], "Marshall County deputy Val Johnson reported a bright light while driving before dawn. The sheriff’s department investigated damage to his patrol car, which the county historical society preserves.",
+    [source("Minnesota Historical Society, Val Johnson incident", "https://www.mnhs.org/mnopedia/search/index/event/val-johnson-incident-1979", "historical society")],
+    { catalogRefs: [
+        { eventId: "3329376857859572", source: "majestic", dateIso: "1979-08-27", sourceRef: "majestic.csv | Eberhart_5990 | row 42472",
+          mappingStatus: "unmapped", identityEvidence: "The account identifies the deputy’s patrol car, reported lost time and vehicle damage." },
+        { eventId: "3369654590221724", source: "majestic", dateIso: "1979-08-27", sourceRef: "majestic.csv | Hatch_UDB_13718 | row 42469",
+          mappingStatus: "mapped", identityEvidence: "The account identifies the deputy’s patrol car, reported lost time and vehicle damage." },
+      ] });
+  add("aguadilla", "Aguadilla airport infrared video", "2013-04-25", null, "Rafael Hernández Airport, Aguadilla, Puerto Rico", [18.49, -67.13], 9,
+    ["Puerto Rico UAP", "CBP thermal video", "Rafael Hernandez", "Aguadilla airport"], "A Customs and Border Protection aircraft recorded infrared footage near the airport. AARO assessed that two objects drifting with the wind were likely sky lanterns.",
+    [source("AARO Puerto Rico case resolution", "https://www.aaro.mil/Portals/136/PDFs/case_resolution_reports/AARO_Puerto_Rico_UAP_Case_Resolution.pdf", "government investigation"),
+     source("Scientific Coalition for UAP Studies, Aguadilla analysis", "https://www.explorescu.org/post/2013-aguadilla-puerto-rico-uap-incident-report-a-detailed-analysis", "investigation")],
+    { dateNote: "The video began around 9:22 p.m. on April 25 in Puerto Rico, corresponding to April 26 UTC.", catalogRefs: [
+        { eventId: "4283131531896039", source: "majestic", dateIso: "2013-04-25", sourceRef: "majestic.csv | Eberhart_7649 | row 54245",
+          mappingStatus: "unmapped", identityEvidence: "The account identifies the Aguadilla recording by the Customs and Border Protection aircraft." },
+        { eventId: "784222542021029", source: "phenomenainon_updb", dateIso: "2013-04-25", sourceRef: "phenomenAInon_UPDB.csv | 5500111 | row 241634",
+          mappingStatus: "mapped", identityEvidence: "The account identifies the Aguadilla recording by the Customs and Border Protection aircraft." },
+        { eventId: "2329123760583525", source: "ufocat", dateIso: "2013-04-26", sourceRef: "ufocat2023.csv | 292837 | row 1014",
+          mappingStatus: "mapped", identityEvidence: "The account identifies the Aguadilla recording by the Customs and Border Protection aircraft." },
+      ] });
+  add("gimbal", "GIMBAL", "2015-01-01", "2015-01-31", "Western Atlantic off the U.S. East Coast", [30.5, -79.5], 6,
+    ["Gimbal video", "USS Theodore Roosevelt", "Navy infrared footage"], "A Navy aircrew recorded an infrared target that appeared to rotate. Naval Air Systems Command released the footage.",
+    [source("Naval Air Systems Command, GIMBAL video", "https://www.dvidshub.net/video/956955/gimbal-uap", "government record"),
+     source("Department of Defense release statement, April 2020", "https://www.defense.gov/News/Releases/Release/Article/2165713/statement-by-the-department-of-defense-on-the-release-of-historical-navy-videos/", "government record")],
+    { datePrecision: "month", radiusKm: 300, dateNote: "The Defense Department dates the recording to January 2015. The catalog uses an approximate February date for a retrospective entry covering both videos. The map center represents the offshore region.", catalogRefs: [
+        { eventId: "2730200110076651", source: "majestic", dateIso: "2015-02-14", sourceRef: "majestic.csv | Eberhart_7699 | row 54310",
+          mappingStatus: "unmapped", identityEvidence: "This retrospective explicitly names both recordings and links each video." },
+      ] });
+  add("gofast", "GoFast", "2015-01-01", "2015-01-31", "Western Atlantic off the U.S. East Coast", [30.5, -79.5], 6,
+    ["GO FAST", "Go Fast video", "USS Theodore Roosevelt", "Navy infrared footage"], "A Navy aircrew recorded an object that appeared to move rapidly above the ocean. AARO attributed much of the apparent speed to parallax and found no anomalous speed.",
+    [source("AARO GoFast case resolution", "https://www.aaro.mil/Portals/136/PDFs/case_resolution_reports/AARO_GoFast_Case_Resolution_Card_Methodology_Final.pdf", "government record"),
+     source("Department of Defense release statement, April 2020", "https://www.defense.gov/News/Releases/Release/Article/2165713/statement-by-the-department-of-defense-on-the-release-of-historical-navy-videos/", "government record")],
+    { datePrecision: "month", radiusKm: 300, dateNote: "The Defense Department dates the recording to January 2015. The catalog uses an approximate February date for a retrospective entry covering both videos. The map center represents the offshore region.", catalogRefs: [
+        { eventId: "2730200110076651", source: "majestic", dateIso: "2015-02-14", sourceRef: "majestic.csv | Eberhart_7699 | row 54310",
+          mappingStatus: "unmapped", identityEvidence: "This retrospective explicitly names both recordings and links each video." },
+      ] });
 
   function normalizeCaseOrder(order) {
     return String(order || "").trim().toLowerCase() === "alphabetical" ? "alphabetical" : "chronological";

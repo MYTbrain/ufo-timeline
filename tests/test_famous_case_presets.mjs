@@ -121,7 +121,7 @@ assert.equal(cases.normalizeCaseOrder(" ALPHABETICAL "), "alphabetical");
 const catalogIdsBefore = cases.CASES.map((item) => item.id);
 const chronology = cases.filterCases("", "chronological");
 assert.equal(chronology[0].id, "case_nuremberg");
-assert.equal(chronology.at(-1).id, "case_hangzhou");
+assert.deepEqual(chronology.slice(-2).map(item => item.id), ["case_gimbal", "case_gofast"]);
 assert.equal(chronology.length, cases.CASES.length);
 assert.deepEqual(new Set(chronology.map((item) => item.id)), new Set(catalogIdsBefore));
 for (let index = 1; index < chronology.length; index += 1) {

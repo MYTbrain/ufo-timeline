@@ -46,7 +46,22 @@ assert.ok(dalnegorsk && !auditedCaseIds.has(dalnegorsk.id));
 assert.equal(dalnegorsk.catalogReview.status, "matched");
 assert.deepEqual(dalnegorsk.catalogRefs.map(ref => ref.eventId).sort(), ["1064816460951419", "242035386868393", "4357258939714361"]);
 assert.ok(Object.isFrozen(dalnegorsk.catalogRefs));
-assert.deepEqual(cases.CASES.filter(preset => !auditedCaseIds.has(preset.id)).map(preset => preset.id), ["case_dalnegorsk"]);
+const additionalIds = ["case_father_gill", "case_val_johnson", "case_dalnegorsk", "case_aguadilla", "case_gimbal", "case_gofast"];
+assert.deepEqual(cases.CASES.filter(preset => !auditedCaseIds.has(preset.id)).map(preset => preset.id).sort(), additionalIds.sort());
+for (const id of additionalIds) assert.ok(cases.getCase(id).catalogRefs.length > 0);
+assert.equal(cases.getCase("case_gofast").catalogRefs[0].eventId, cases.getCase("case_gimbal").catalogRefs[0].eventId);
+const { applyReviewedLocality, validateLocationReference } = require("../quality_detail_overlay.js");
+const original = { event_id: 2681305045272129, source: "majestic", sort_date_iso: "1990-08-04", lat: null, lon: null, has_coordinates: false };
+const calvine = applyReviewedLocality(original);
+assert.deepEqual([calvine.lat, calvine.lon], cases.getCase("case_calvine").center);
+assert.equal(calvine.location_precision, "approximate");
+assert.equal(validateLocationReference(calvine.location_reference).kind, "locality");
+assert.equal(original.has_coordinates, false);
+assert.equal(applyReviewedLocality(calvine), calvine);
+for (const change of [{event_id: 1}, {source: "other"}, {sort_date_iso: "1991-08-04"}, {lat: 56.8, lon: -4, has_coordinates: true}]) {
+  const other = {...original, ...change};
+  assert.equal(applyReviewedLocality(other), other);
+}
 const records = new Map(cash.catalogRefs.map(ref => [ref.eventId, {
   event_id: Number(ref.eventId), source: ref.source, sort_date_iso: ref.dateIso,
   has_coordinates: ref.mappingStatus !== "unmapped", lat: ref.reviewedLat, lon: ref.reviewedLon,

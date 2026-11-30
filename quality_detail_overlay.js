@@ -150,6 +150,24 @@
     return effective;
   }
 
+  // Robinson (Sheffield Hallam, 2024) proposes this viewpoint. Geograph photo
+  // 298402 locates the summit in NN 787 652. Round it to a locality marker.
+  const calvineReference = Object.freeze({
+    kind: "locality", label: "An Teampan, Struan Point (approximate)",
+    note: "The marker shows the area of a proposed viewpoint near Calvine. The camera and object positions are unknown.",
+    evidence_id: "calvine-robinson-v5-geograph-298402",
+  });
+
+  function applyReviewedLocality(event) {
+    if (!event || Number(event.event_id) !== 2681305045272129 ||
+        event.source !== "majestic" || event.sort_date_iso !== "1990-08-04" ||
+        event.has_coordinates || event.lat != null || event.lon != null || event.location_reference) return event;
+    return Object.assign({}, event, {
+      lat: 56.76, lon: -3.99, has_coordinates: true, location_precision: "approximate",
+      coordinate_source: "reviewed_locality_reference", location_reference: calvineReference,
+    });
+  }
+
   async function verifyCompressedPayload(bytes, config, subtle) {
     requireValue(validHash(config && config.gzipSha256), "compressed integrity pin missing");
     const engine = subtle || (typeof crypto !== "undefined" && crypto.subtle);
@@ -159,5 +177,5 @@
     requireValue(actual === config.gzipSha256, "compressed payload hash mismatch");
   }
 
-  return Object.freeze({ createIndex, createMappingIndex, validateLocationReference, apply, verifyCompressedPayload });
+  return Object.freeze({ createIndex, createMappingIndex, validateLocationReference, apply, applyReviewedLocality, verifyCompressedPayload });
 });
