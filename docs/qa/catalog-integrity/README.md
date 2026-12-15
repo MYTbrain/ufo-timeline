@@ -4,6 +4,16 @@
 
 This release preserves the underlying imports, catalog IDs and point files. It applies reviewed decisions to the display, analysis and downloads. A report describes a claim. Neither a matching record nor a line on the map establishes an independent observation, an object's path or the cause of a report.
 
+[Production](https://ufo-timeline.pages.dev/) · [Version 55fd6283](https://55fd6283.ufo-timeline.pages.dev/) · [Retained rollback 5d6ad242](https://5d6ad242.ufo-timeline.pages.dev/)
+
+Published source `43d12b2116d4b4f2985b10766ddaa6bf1ec7648b` after the local and committed manifests matched. All 111 responses checked on the live site, versioned site and rollback matched their retained bytes after removing Cloudflare's injected HTML analytics block. Live desktop Chromium confirmed the default view, Geography, Spatial Evidence, Calvine and four evidence panels. A separate 390-pixel touch viewport verified the following links. The visible CSV contained the exact selected IDs in each test. The wider suite passed 1,165 Python tests, 125 Python subtests, 144 JavaScript checks and separate artifact regressions. The Python test client reported a dependency deprecation warning.
+
+| Example | Selected | Mapped |
+| --- | ---: | ---: |
+| [January 7, 2018 · all records](https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrEMAxF76K1JliylTi5QzfdGi-M4ykhnnhIHGgpvXvxtJQWutJD-uhJzhHSINp6dPxDGiGeRy038OgMvsPKCSYahC3CyvbBxn54dNKm9ArTZeyoZz0SKW15EMstqmC6qI7F6pFYj0JWyCCsJsJEHQvC2sMEsWzX5eXc0wxtKWmEkHOzk0HnPToH1yXXtB-AEGIs51afypzA4zXkI3l0vULVKWlEqLoHaBypVfP7oV4Q7mk_lqOmrbbOwCgeSfVIbJorh7cvVdzLvdU51PRccvN9X0bmbzJsyy3kf7P-E_1vcc9mAQAA) | 55 | 47 |
+| [January 7, 2018 · count linked accounts once](https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrEMAxF76K1JliylTi5QzfdGi-M4ykhnnhIHGgpvXvxtJQWutJD-uhJzhHSINp6dPxDGiGeRy038OgMvsPKCSYahC3CyvbBxn54dNKm9ArTZeyoZz0SKW15EMstqmC6qI7F6pFYj0JWyCCsJsJEHQvC2sMEsWzX5eXc0wxtKWmEkHOzk0HnPToH1yXXtB-AEGIs51afypzAY93P5NH1ClWnpBGh6h6gcaRWze9_ekG4p_1Yjpq22joDo3gk1SOxaaoc3r5McS_3VudQ03PJTfd9GJm_ybAtt5D_zfpP6IUa6WUBAAA) | 48 | 41 |
+| [July 1, 1962 · include overlapping intervals](https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PS2rFMAxF96KxEiz5k88eOunUeGAcp4T4xY_YgZbSvRe_ltJCRzpIFx3JWsKOB0UOLf-QRAhXqfkGDq3Cd9g5wtzxoAlh5_HBkj4cWt2m9ApzN_VkWE5EQo486JFbVMDciZ71KCdiOWkaNSmEXQWYqWeNsBuYIeRj3V6uMy7QlpJE8Ck1Oym0ziELtBbWLdV4FkDwIeTrqE95ieBw9alEh9YIFL3QjQhF_wCJU3vJqN8_GY1wj2fZSo1HbZ2BUTskYZBYNVfyb1-qcOZ7q4uv8Tmn5vs-jtTfpD-2m0__Zt0n-P0Ea2kBAAA) | 200 | 149 |
+
 ## What changed
 
 | Question | Decision | Reproducible check |
@@ -30,7 +40,7 @@ The analytical projections and crossing profiles use the same day, location and 
 
 Crop and animal layers distinguish the role of a date and show its place grade. Tanasbourne / Hillsboro on June 14, 1994 has a regional description and 1,500 m uncertainty, so its analytical tier is locality. Only one crop record and zero animal records qualify for strict kilometer comparisons. The 518 public animal locations are generalized. Facility evidence marks reference-only sites and retains the operating-period requirement. Of 1,800 markers, 70 qualify, and all 759 without an operating interval are excluded. Encounter and collection details separate source fields, narrative extraction, original review and citation-only references. The landing review filter exposes 267 inventory leads with 210 distinct possible pairings. Agreement on a day alone cannot establish identity.
 
-The working lists remain local. They flag 4,720 unadopted mapping proposals, 2,762 automatic groups with different literal member days, 7,970 MUFON rows with damaged text, place-name samples and other follow-up. Of the proposals, 533 have later date reviews, 27 have a changed or withdrawn sort day and 38 occur in case references. Of the grouped dates, 1,296 differ by one day and 1,466 differ by more. A difference may reflect date roles, transcription or a prior join. No group was split by this test. For 3,341 damaged fields or rows there are matching-account leads. The archival text stays intact.
+The working lists remain local. They flag 4,720 unadopted mapping proposals, 2,762 automatic groups with different literal member days, 7,970 MUFON rows with damaged text, place-name samples and other follow-up. Of the proposals, 533 have later date reviews, 27 have a changed or withdrawn sort day and 38 occur in case references. Of the grouped dates, 1,296 differ by one day and 1,466 differ by more. A difference may reflect date roles, transcription or a prior join. No group was split by this test. For 3,341 damaged rows there are matching-account leads. The archival text stays intact.
 
 All 716 references from 91 named presets resolve to 715 distinct IDs. Seven old unmapped annotations now have effective points. GIMBAL and GoFast share an entry. Berkshire has no confirmed catalog match. The Kecksburg reference preserves the reported date while showing the linked December 1965 interval.
 
