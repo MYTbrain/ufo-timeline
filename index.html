@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.Default.css">
-    <link rel="stylesheet" href="./styles.css?v=2026-12-14.1">
+    <link rel="stylesheet" href="./styles.css?v=2026-12-14.2">
   <link rel="stylesheet" href="./encounter_analysis.css?v=2026-10-18-encounter-quality-v1">
   <link rel="stylesheet" href="./analysis_comparisons.css?v=2026-10-19-analysis-scroll-v1">
   <script>
@@ -193,10 +193,11 @@
         <div id="user-guide-body" class="user-guide-body">
           <details id="about-data" class="review-about">
             <summary>About the data · December 14, 2026</summary>
-            <p>Release <code>catalog-integrity-20261214.1</code> applies review 2026-12-14.1 to the November 3 location catalog. Its five collections contain 971,115 source rows grouped into 702,893 records. Search includes unmapped reports. <a href="./data/app_config.json?v=2026-12-14.1" target="_blank" rel="noopener">View data versions and checksums</a>.</p>
-            <p><strong>Positions.</strong> Of 595,357 markers, 595,356 have a country index entry. That index includes 19,264 unknown assignments. Calvine adds a proposed viewpoint for display. City and regional markers describe the place used for mapping. Heatmap intensity depends on reporting coverage and repeated coordinates.</p>
-            <p><strong>Dates.</strong> Known occurrence day uses the reviewed calendar precision. A recorded day can still be disputed. We withheld 3,624 flagged dates from exact results. Switch the filter off to include overlapping intervals once, or select All Time for undated records. Playback and same-day links require a known day.</p>
-            <p><strong>Counting.</strong> The optional account view combines 38,441 pairs with a shared native source ID, the same day and substantial matching text. It compares UPDB copies with MUFON (38,401) and NUFORC (40). After filters, a mapped entry takes priority, then the direct source. Another 75,098 possible links remain separate. The matching rule cannot establish independent witnesses.</p>
+            <p>Release <code>catalog-integrity-20261214.2</code> applies review 2026-12-14.2 to the November 3 location catalog. Five collections contain 971,115 source rows grouped into 702,893 records. Search includes unmapped reports. <a href="./data/app_config.json?v=2026-12-14.2" target="_blank" rel="noopener">View data versions and checksums</a>.</p>
+            <p><strong>Positions.</strong> The map includes 600,033 markers. The original country index covers 595,356, including 19,264 unknown assignments. Another 4,676 use reviewed locality, regional or rounded references. Calvine has a proposed viewpoint. The new markers are excluded from fine-distance comparisons and connections. Reporting coverage and repeated locations affect the heatmap.</p>
+            <p><strong>Dates.</strong> Known occurrence day includes 641,624 records. Among 2,762 groups with conflicting source dates, 648 retain an exact catalog day. For competing days, switch off the known-day filter to match any listed day once. Intervening dates are excluded. Use All Time for undated records. Open a report for the date decision and source rows.</p>
+            <p><strong>Counting.</strong> Account mode counts 38,444 linked pairs once when both entries match the filters. Each UPDB copy shares a native source ID, a reviewed day and substantial text with a MUFON (38,404) or NUFORC (40) entry. The mapped entry takes priority. Among pairs with two points, 101 locality checks favor the copy. Another 75,095 possible links stay separate. These counts cannot establish independent sightings.</p>
+            <p><strong>Source text.</strong> Of 7,970 MUFON rows with damaged characters, 799 have at least one possible reading from a copy. Highlighted letters in the details are suggestions to verify. Original fields are preserved.</p>
             <p><strong>Local comparisons.</strong> Nearby pairs require precise source coordinates, fewer than ten uses at six decimals across all 110,351 source positions, a known day and additional evidence checks. Conflicting points and links within one account are excluded. Connections and crossings cannot establish movement.</p>
           </details>
           <div class="guide-chip"><strong>Craft Only</strong><span>Use "Craft Only" in Type to isolate concrete craft and object shapes.</span></div>
@@ -1304,7 +1305,7 @@
                       <input id="trace-intersection-enabled" type="checkbox" role="switch" aria-describedby="trace-intersection-method-note">
                     </label>
                     <p id="trace-intersection-method-note" class="trace-intersection-method-note">
-                      These crossings describe connections between reports. Review removed 793 of 5,992 earlier connections, including 97 with date issues. They cannot establish travel paths. The layer has its own date and craft controls. Other map filters do not change it.
+                      These crossings describe connections between reports. Review removed 969 of 5,992 earlier connections, including 323 with date issues. They cannot establish travel paths. The layer has its own date and craft controls. Other map filters do not change it.
                     </p>
                     <label class="trace-intersection-trace-visibility-row" for="trace-intersection-hide-traces">
                       <input id="trace-intersection-hide-traces" type="checkbox" checked>
@@ -2140,7 +2141,7 @@
   <script src="./facility_review_data.js?v=2026-12-14.1"></script>
   <script src="./context_review_data.js?v=2026-12-14.1"></script>
   <script src="./context_review.js?v=2026-12-14.1"></script>
-  <script src="./catalog_integrity.js?v=2026-12-14.1"></script>
+  <script src="./catalog_integrity.js?v=2026-12-14.2"></script>
   <script src="./occurrence_date_review_data.js?v=2026-11-29-local-archives"></script>
   <script src="./nuforc_date_review.js?v=2026-11-29-occurrence-second-pass"></script>
   <script src="./encounter_evidence.js?v=2026-10-18-startup-performance-v1"></script>
@@ -2159,11 +2160,11 @@
   <script defer src="./analysis_overview_view.js?v=2026-10-19-overview-visuals-v3"></script>
   <script defer src="./analysis_readiness_model.js?v=2026-10-19-evidence-readiness-v1"></script>
   <script defer src="./analysis_readiness_view.js?v=2026-10-19-evidence-readiness-v3"></script>
-  <script src="./analysis_view.js?v=2026-12-14.1"></script>
+  <script src="./analysis_view.js?v=2026-12-14.2"></script>
   <script src="./analysis_session.js?v=2026-10-19-inspect-analysis-v1"></script>
   <script src="./analysis_session_view.js?v=2026-10-19-inspect-analysis-v1"></script>
   <script src="./trace_intersection_layer.js?v=2026-12-14.1"></script>
-  <script src="./quality_detail_overlay.js?v=2026-12-14.1"></script>
+  <script src="./quality_detail_overlay.js?v=2026-12-14.2"></script>
   <script src="./analysis_repair_detail_overlay.js?v=2026-10-08-reviewed-date-repairs-v1"></script>
   <script src="./progressive_catalog_runtime.js?v=2026-10-18-progressive-startup-v1"></script>
   <script src="./startup_catalog_ui.js?v=2026-10-18-progressive-startup-v2"></script>
@@ -2173,8 +2174,8 @@
   <script src="./search_view.js?v=2026-12-14.1"></script>
   <script src="./famous_case_availability.js?v=2026-10-30-case-availability-v11"></script>
   <script src="./share_view.js?v=2026-12-14.1"></script>
-  <script src="./integrity_view.js?v=2026-12-14.1"></script>
-  <script src="./app.js?v=2026-12-14.1"></script>
+  <script src="./integrity_view.js?v=2026-12-14.2"></script>
+  <script src="./app.js?v=2026-12-14.2"></script>
   <template id="landing-site-modules">
   <script defer src="./landing_site_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_expanded_cases.js?v=2026-11-03-landing-sites-v6"></script>
@@ -2190,7 +2191,8 @@
   <script defer src="./landing_site_historical_reviewed_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_ufocat_reviewed_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_review_audit.js?v=2026-11-03-landing-sites-v6"></script>
-  <script defer src="./landing_site_analysis.js?v=2026-12-14.1"></script>
+  <script defer src="./landing_source_review.js?v=2026-12-14.2"></script>
+  <script defer src="./landing_site_analysis.js?v=2026-12-14.2"></script>
   </template>
   <script defer src="./ui/accepted-workspace/workspace-preview.js?v=2026-10-08-accepted-workspace-v1"></script>
   <script defer src="./ui/accepted-workspace/analysis-preview.js?v=2026-10-19-inspect-analysis-v1"></script>

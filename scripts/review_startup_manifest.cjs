@@ -25,7 +25,7 @@ function compare(rows, reviewed) {
   const filtered = rows.filter(e => e.date_precision === "exact_day" && craft.has(e.type.trim().toLowerCase()));
   const index = new Map(filtered.map(e => [e.event_id, e]));
   const ordered = payload.traceEventOrder.map(id => index.get(id)).filter(e => e &&
-    !(reviewed && (review.disputed(e.event_id) || nuforc.staleChronology(e.event_id))));
+    !(reviewed && (review.disputed(e.event_id) || review.staleChronology(e.event_id) || nuforc.staleChronology(e.event_id))));
   const traces = [];
   for (let i = 1; i < ordered.length; i++) {
     const a = ordered[i - 1], b = ordered[i];
@@ -51,7 +51,7 @@ assert.equal(base.traceParity.endpointsSha256, manifest.traceParity.endpointsSha
 const prior = payload.events.map(e => mufon.apply(nuforc.apply(e)));
 assert.equal(compare(prior, false).count, 762);
 const current = compare(prior.map(review.apply), true);
-assert.equal(current.count, 746);
+assert.equal(current.count, 711);
 Object.assign(manifest, { reviewVersion: review.version, reviewSha256: review.dateDigest,
   accountSha256: review.accountDigest, traceParity: current.traceParity });
 manifest.counts.defaultFilteredEvents = current.count;

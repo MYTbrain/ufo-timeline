@@ -161,8 +161,8 @@ def test_published_feasibility_profiles_are_internally_consistent() -> None:
         / "trace_intersection_feasibility_v1"
     )
     expected = {
-        "strict_25km_7d_buffer1.json": (1.0, 1714),
-        "strict_25km_7d_buffer5.json": (5.0, 276),
+        "strict_25km_7d_buffer1.json": (1.0, 1679),
+        "strict_25km_7d_buffer5.json": (5.0, 274),
     }
     for filename, (endpoint_buffer_km, crossing_count) in expected.items():
         payload = json.loads((artifact_dir / filename).read_text(encoding="utf-8"))
@@ -176,10 +176,10 @@ def test_published_feasibility_profiles_are_internally_consistent() -> None:
         assert payload["profile"]["maximumDayLag"] == 7
         assert payload["parameters"]["endpointBufferKm"] == endpoint_buffer_km
         assert payload["review"]["priorConnectors"] == 5992
-        assert payload["review"]["priorConnectorsRemoved"] == 793
+        assert payload["review"]["priorConnectorsRemoved"] == 969
         assert payload["review"]["connectorsAdded"] == 0
-        assert payload["connectors"]["count"] == 5199
-        assert len(payload["connectorRecords"]) == 5199
+        assert payload["connectors"]["count"] == 5023
+        assert len(payload["connectorRecords"]) == 5023
         assert payload["connectorRecordSchema"] == [
             "index",
             "leftEventId",
@@ -239,8 +239,8 @@ def test_feasibility_manifest_pins_generated_artifacts() -> None:
 
     assert manifest["artifactStatus"] == "reviewed_projection"
     assert manifest["review"]["rule"] == "all_source_coordinates_6dp_lt10_v1"
-    assert manifest["source"]["qualifiedPoints"]["rows"] == 29279
-    assert manifest["source"]["qualifiedNeighbors"]["rows"] == 36113
+    assert manifest["source"]["qualifiedPoints"]["rows"] == 28885
+    assert manifest["source"]["qualifiedNeighbors"]["rows"] == 34808
     for entry in ("manifest", "qualifiedPoints", "qualifiedNeighbors"):
         declared = manifest["source"][entry]
         assert sha256(artifact_dir / declared["file"]) == declared["sha256"]

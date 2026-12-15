@@ -19,7 +19,7 @@
     "quality_view_changes", "quality_date_review", "quality_incident_relationships", "quality_original_account",
     "location_reference"
   ]);
-  const REFERENCE_KINDS = new Set(["country", "state", "province", "locality", "compound_area", "source_coordinate"]);
+  const REFERENCE_KINDS = new Set(["country", "state", "province", "locality", "compound_area", "source_coordinate", "area", "source_public_rounded_observation"]);
   const REFERENCE_FIELDS = new Set(["kind", "label", "note", "authority_ids", "bounds", "radius_km", "evidence_id"]);
   const MAPPING_FIELDS = new Set(["lat", "lon", "has_coordinates", "coordinate_source", "location_precision", "location_reference"]);
 
@@ -55,6 +55,12 @@
       requireValue(Array.isArray(value.authority_ids) && value.authority_ids.length > 0 && value.authority_ids.length <= 8 &&
         value.authority_ids.every((id) => typeof id === "string" && id.length <= 160 && /^[a-zA-Z0-9:_./#-]+$/.test(id)),
         "invalid location reference authorities");
+    }
+    if (value.kind === "area") {
+      requireValue(Object.hasOwn(value, "bounds") && value.authority_ids?.length, "area bounds and authority");
+    } else if (value.kind === "source_public_rounded_observation") {
+      requireValue(value.authority_ids?.length === 1 && /^geipan:\d{4}-\d{2}-\d+$/.test(value.authority_ids[0]),
+        "public observation authority");
     }
     if (Object.hasOwn(value, "bounds")) {
       const b = value.bounds;
@@ -122,7 +128,7 @@
         "invalid mapping recovery precision");
       if (["country", "state", "province"].includes(reference.kind)) {
         requireValue(precision === reference.kind, "administrative reference precision mismatch");
-      } else if (reference.kind === "compound_area") {
+      } else if (["compound_area", "area", "source_public_rounded_observation"].includes(reference.kind)) {
         requireValue(precision === "approximate", "compound area requires approximate precision");
       } else if (reference.kind === "locality") {
         requireValue(precision === "city" || precision === "approximate", "locality reference is not an exact position");

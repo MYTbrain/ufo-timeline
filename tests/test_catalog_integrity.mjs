@@ -120,7 +120,10 @@ test("only strong pairs count once and a lone in-area or in-source member surviv
   }
   assert.deepEqual(integrity.select([copy],true).kept,[copy]);
   const conflicts=data.pointers.filter(r=>r.length===4);
-  assert.equal(conflicts.length,16);
+  assert.equal(conflicts.length,13);
+  assert.deepEqual(data.pairs.filter(p => !p[6] && [114565,117307,2914].includes(p[3]))
+    .map(p=>[p[3],p[4]]).sort((a,b)=>a[0]-b[0]),
+    [[2914,"2004-03-08"],[114565,"2021-03-08"],[117307,"2021-08-13"]]);
   for(const [a,b] of conflicts) {
     assert.equal(integrity.sameAccount(a,b),false);
     assert.equal(integrity.select([{event_id:a},{event_id:b}],true).kept.length,2);

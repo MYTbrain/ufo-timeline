@@ -5,7 +5,7 @@
   const MISSING_ANALYSIS_INDEX = 255;
   const PYTHON_ORDINAL_UNIX_EPOCH = 719163;
   const ANALYSIS_CACHE_LIMIT = 12;
-  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.1";
+  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.2";
   const ANALYSIS_SPATIAL_RUNTIME_CACHE_KEY = "2026-12-14.1";
   const SOURCE_COORDINATE_VALUES = new Set([
     "raw_latlong", "location_coordinates", "source_coordinates", "source-provided", "source_provided",
@@ -194,7 +194,7 @@
   function ensureAnalysisStats() {
     if (analysisStatsApi && typeof analysisStatsApi.computeAnalysis === "function") return analysisStatsApi;
     if (typeof importScripts === "function") {
-      importScripts("./analysis_stats.js?v=2026-12-14.1");
+      importScripts("./analysis_stats.js?v=" + ANALYSIS_RUNTIME_CACHE_KEY);
       analysisStatsApi = self.UfoAnalysisStats || null;
     }
     if (!analysisStatsApi || typeof analysisStatsApi.computeAnalysis !== "function") {
@@ -317,10 +317,13 @@
       input.source = values.source; input.craftType = values.craftType;
       input.type = values.type; input.visualTypeGroup = values.visualTypeGroup;
       input.coordinateSource = values.coordinateSource; input.precision = values.precision;
-      input.mapped = values.mapped && !values.locationDisputed;
+      input.mapped = values.mapped && !values.locationDisputed && !values.geographyDisplayOnly;
       input.duplicateLineage = values.duplicateLineage;
       input.linkedEventId = values.linkedEventId;
-      if (values.locationDisputed) { input.lat = null; input.lon = null; input.precision = "disputed"; }
+      if (values.locationDisputed || values.geographyDisplayOnly) {
+        input.lat = input.lon = null;
+        input.precision = values.locationDisputed ? "disputed" : "display_only";
+      }
       input.encounterEvidenceReady = values.encounterEvidenceReady;
       input.encounterAbductionCode = values.encounterAbductionCode;
       input.encounterBeingMask = values.encounterBeingMask;
@@ -531,6 +534,42 @@
     return latitude.toFixed(6) + "," + longitude.toFixed(6);
   }
 
+  // The original point column has no slot for any of these markers. Accept
+  // additions only against the reviewed ID, provenance and exact point tuple.
+  let referenceIndex;
+  function displayRegion(row) {
+    if (row.eventId === 2681305045272129 && row.geographyDisplayOnly === "calvine-robinson-v5-geograph-298402" &&
+        row.source === "majestic" && row.precision === "approximate" && row.coordinateSource === "reviewed_locality_reference" &&
+        row.mapped === true && row.lat === 56.76 && row.lon === -3.99) return null;
+    if (!referenceIndex) {
+      if (!self.UfoReferenceIndex && typeof importScripts === "function") {
+        importScripts("./source_reference_index.js?v=2026-12-14.2");
+      }
+      const data = self.UfoReferenceIndex;
+      if (data?.version !== "2026-12-14.2" || data.records?.length !== 4676) {
+        throw new Error("Unrecognized or missing display-only geography index.");
+      }
+      const byId = new Map();
+      for (const record of data.records) {
+        const [id, , , , grade, , iso, key] = record;
+        const area = data.regions[iso];
+        if (!Number.isSafeInteger(id) || id === 2681305045272129 || byId.has(id) ||
+            !key || !["state","province","city","approximate"].includes(grade) ||
+            !Array.isArray(area) || area.length !== 2 || area.some(name => !name || name === "unknown")) {
+          throw new Error("Invalid display-only geography index.");
+        }
+        byId.set(id, {record, area});
+      }
+      referenceIndex = byId;
+    }
+    const item = referenceIndex.get(row.eventId), r = item?.record;
+    if (!r || row.mapped !== true || r[1] !== row.source || r[2] !== row.lat || r[3] !== row.lon ||
+        r[4] !== row.precision || r[5] !== row.coordinateSource || r[7] !== row.geographyDisplayOnly) {
+      throw new Error("Unrecognized display-only geography decision for event " + row.eventId);
+    }
+    return item.area;
+  }
+
   function compactRows(nextRows) {
     const length = nextRows.length;
     const batchEncounterReady = nextRows.every(function (row) { return row && row.encounterEvidenceReady === true; });
@@ -646,14 +685,8 @@
         (row.nonExactOccurrence ? REVIEW.interval : 0) | (row.unresolvedPointer ? REVIEW.unresolved : 0);
       if (reviewFlags) (chunk.reviewFlags ||= new Uint8Array(chunk.length))[index] = reviewFlags;
       if (row.geographyDisplayOnly) {
-        // The proposed Calvine viewpoint is a map annotation. The signed
-        // country projection has no observation location for this event.
-        if (row.geographyDisplayOnly !== "calvine-robinson-v5-geograph-298402" ||
-            Number(rawEventId) !== 2681305045272129 || row.source !== "majestic" ||
-            row.precision !== "approximate" || row.coordinateSource !== "reviewed_locality_reference" ||
-            row.mapped !== true || row.lat !== 56.76 || row.lon !== -3.99) {
-          throw new Error("Unrecognized display-only geography decision for event " + rawEventId);
-        }
+        const area = displayRegion(row);
+        if (area) (chunk.reviewedRegions ||= new Map()).set(index, area);
         (chunk.displayOnlyGeography ||= new Map()).set(index, Number(rawEventId));
       }
       if (row.occurrenceDayMoved === true) occurrenceDayMovedIds.add(String(rawEventId));
@@ -705,7 +738,7 @@
         ? row.mapped
         : (typeof row.mappedState === "boolean" ? row.mappedState : coordinatesValid);
       chunk.mappedStates[index] = mappedValue ? 2 : 1;
-      const analysisGrid = mappedValue && coordinatesValid ? analysisGridIndexes(latitude, longitude) : null;
+      const analysisGrid = mappedValue && coordinatesValid && !row.geographyDisplayOnly ? analysisGridIndexes(latitude, longitude) : null;
       chunk.analysisGridLatIndexes[index] = analysisGrid ? analysisGrid.latIndex : MISSING_ANALYSIS_INDEX;
       chunk.analysisGridLonIndexes[index] = analysisGrid ? analysisGrid.lonIndex : MISSING_ANALYSIS_INDEX;
       const analysisCoordinateClass = analysisCoordinateClassForRow(row, mappedValue && coordinatesValid);
@@ -949,6 +982,7 @@
     values.secondaryAccountRecord = !!link && link[0] !== values.eventId;
     const flags = chunk.reviewFlags ? chunk.reviewFlags[index] : 0;
     values.locationDisputed = !!(flags & REVIEW.disputed);
+    values.geographyDisplayOnly = !!chunk.displayOnlyGeography?.has(index);
     values.unresolvedPointer = !!(flags & REVIEW.unresolved);
     values.sourceBoundaryWarning = !!(flags & REVIEW.boundary);
     values.reportDayWarning = !!(flags & REVIEW.delayed);
@@ -1631,6 +1665,7 @@
       duplicateLineage: values.duplicateLineage,
       linkedEventId: values.linkedEventId,
       locationDisputed: values.locationDisputed,
+      geographyDisplayOnly: values.geographyDisplayOnly,
       occurrenceDateWithheld: values.occurrenceDateWithheld,
       encounterOccurrenceDateExcluded: values.encounterOccurrenceDateExcluded,
       sourceBoundaryWarning: values.sourceBoundaryWarning,
@@ -1654,7 +1689,7 @@
     const row = rowValue || {};
     const latitude = Number(row.lat);
     const longitude = Number(row.lon);
-    if (row.locationDisputed || row.encounterOccurrenceDateExcluded || row.occurrenceDateWithheld || row.sourceBoundaryWarning) return false;
+    if (row.geographyDisplayOnly || row.locationDisputed || row.encounterOccurrenceDateExcluded || row.occurrenceDateWithheld || row.sourceBoundaryWarning) return false;
     if (!row.mapped || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return false;
     const coordinateClass = String(row.analysisCoordinateClass || "unmapped").trim().toLowerCase();
     if (!SPATIAL_SOURCE_COORDINATE_CLASSES.has(coordinateClass)) return false;
@@ -2067,6 +2102,7 @@
     const confidenceCount = Math.max(0, exactDayCount - Number(neighborExclusions.craft_confidence_below_medium || 0));
     const sameDayCount = Math.max(0, confidenceCount - Number(neighborExclusions.same_day_suitability_below_medium || 0));
     const recognizedCount = Math.max(0, sameDayCount - Number(neighborExclusions.craft_class_not_recognized || 0));
+    const reviewedCount = Math.max(0, recognizedCount - Number(neighborExclusions.location_review || 0));
     const makeGate = function (gateId, label, status, inputN, passedN, reasonCodes, policyId, denominatorLabel) {
       const input = Math.max(0, Number(inputN) || 0);
       const passed = Math.max(0, Math.min(input, Number(passedN) || 0));
@@ -2179,12 +2215,13 @@
       animal_strict: strictContextDomain("animal", "Animal reports — strict site/date evidence", "animalContext", "animalContextRecords"),
       ufoCraftPoints: domain("ufoCraftPoints", "High-precision co-occurrence pool",
         spatialPointCount >= 25 ? "ready_inferential" : "blocked", spatialPointCount, mappedCount, [
-          makeGate("source_coordinates", "Source-provided coordinates", "ready_inferential", mappedCount, sourceCoordinateCount, ["generalized_coordinates_excluded"], "ufo_point_neighbors_v2", "mapped report markers"),
+          makeGate("source_coordinates", "Source-provided coordinates", "ready_inferential", mappedCount, sourceCoordinateCount, ["generalized_coordinates_excluded"], "ufo_point_neighbors_v2", "indexed report markers"),
           makeGate("exact_day", "Exact-day date", "ready_inferential", sourceCoordinateCount, exactDayCount, ["non_exact_dates_excluded"], "ufo_point_neighbors_v2"),
           makeGate("classification_confidence", "Medium/high classification confidence", "ready_inferential", exactDayCount, confidenceCount, ["low_confidence_excluded"], "ufo_point_neighbors_v2"),
           makeGate("same_day_suitability", "Medium/strong same-day suitability", "ready_inferential", confidenceCount, sameDayCount, ["weak_same_day_evidence_excluded"], "ufo_point_neighbors_v2"),
           makeGate("recognized_shape", "Recognized craft shape", "ready_inferential", sameDayCount, recognizedCount, ["unrecognized_shape_excluded"], "ufo_point_neighbors_v2"),
-          makeGate("coordinate_piles", "Coordinate-pile exclusion", "ready_inferential", recognizedCount, spatialPointCount, ["repeated_coordinate_piles_excluded"], "ufo_point_neighbors_v2"),
+          makeGate("ufo_location_review", "No unresolved point disagreement", "ready_inferential", recognizedCount, reviewedCount, ["location_under_review"], "country_and_account_review_v1"),
+          makeGate("coordinate_piles", "Fewer than 10 uses across all source coordinates", "ready_inferential", reviewedCount, spatialPointCount, ["repeated_coordinate_piles_excluded"], "all_source_coordinates_6dp_lt10_v1"),
         ], {
           evidenceHash: hashes.ufoPointNeighbors || "",
           releaseHash: hashes.ufoPointNeighbors || "",
@@ -2273,12 +2310,14 @@
     );
     const stages = [
       ["catalog", "All catalog reports", catalogTotal],
-      ["mapped", "Mapped reports", mapped],
+      ["mapped", "Mapped reports", mapped + Number(manifest?.catalogReview?.displayOnly || 0)],
+      ["indexed", "Indexed positions before display additions", mapped],
       ["source_coordinates", "Source-provided coordinates", sourceCoordinates],
       ["exact_day", "Exact-day dates", exactDay],
       ["classification_confidence", "Medium/high classification confidence", confidence],
       ["same_day_suitability", "Medium/strong same-day suitability", sameDay],
       ["recognized_shape", "Recognized craft shapes", recognized],
+      ["ufo_location_review", "No unresolved point disagreement", Math.max(0, recognized - Number(exclusions.location_review || 0))],
       ["coordinate_pile_exclusion", "After coordinate-pile exclusions", eligible],
     ].map(function (entry, index, all) {
       const prior = index ? all[index - 1][2] : entry[2];
@@ -4560,6 +4599,14 @@
           if (chunk.displayOnlyGeography.get(index) !== id || skipped.has(id)) {
             throw new Error("Invalid display-only location for event " + id);
           }
+          const area = chunk.reviewedRegions?.get(index);
+          if (area) {
+            // Source jurisdiction is known even when the point is a region
+            // center. The proposed Calvine viewpoint has no such assignment.
+            [...area, "reviewed_place_reference", "medium", "source_region"].forEach((value, col) => {
+              targets[col][index] = categoryCode(next[fields[col][1]], value);
+            });
+          }
           skipped.add(id);
           continue;
         }
@@ -4581,6 +4628,9 @@
         }
         cursor += 1;
       }
+    }
+    if (count === 595356 && rowCount === 702893 && (skipped.size !== 4677 || !skipped.has(2681305045272129))) {
+      throw new Error("The reviewed geography additions are incomplete.");
     }
     if (cursor !== count) {
       throw new Error("The geography " + label + " contains " + count + " mapped rows but the indexed catalog contains " + cursor + ".");

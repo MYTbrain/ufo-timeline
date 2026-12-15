@@ -4932,10 +4932,11 @@
       // Fail closed when the referenced record is absent or a new catalog has
       // changed its identity fields. Never create an event from a preset.
       const original = event && typeof CATALOG_REVIEW !== "undefined" ? CATALOG_REVIEW?.dateFor(event.event_id) : null;
+      const priorDay = event && typeof CATALOG_REVIEW !== "undefined" ? CATALOG_REVIEW?.calendarFor?.(event.event_id)?.original : null;
       const reviewedDay = event && typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event)
         ? globalThis.UfoOccurrenceDateData?.targets?.[event.event_id]?.sort_date_iso : null;
       const available = Boolean(event && String(event.event_id) === String(reference.eventId) &&
-        event.source === reference.source && [event.sort_date_iso, original?.[5], reviewedDay].includes(reference.dateIso));
+        event.source === reference.source && [event.sort_date_iso, original?.[5], priorDay, reviewedDay].includes(reference.dateIso));
       const unresolved = available && reference.mappingStatus === "needs_review" &&
         event.lat === reference.reviewedLat && event.lon === reference.reviewedLon;
       const reviewedPosition = available && event.lat === reference.reviewedLat && event.lon === reference.reviewedLon;
@@ -4943,6 +4944,8 @@
       const currentGrade = available && event.has_coordinates ? String(event.location_precision || "unspecified").replaceAll("_", " ") : "";
       const mappingNote = !available ? "Referenced entry is unavailable in the loaded catalog."
         : !event.has_coordinates ? "No coordinates. This entry cannot seed connections."
+        : event.geography_display_only && typeof CATALOG_REVIEW !== "undefined" && CATALOG_REVIEW?.placeFor?.(event.event_id)
+          ? "Reviewed " + currentGrade + " reference. Excluded from connections."
         : event.geography_display_only ? "Proposed viewpoint for display only. Excluded from connections and country assignments."
         : disputed ? "Location under review. Excluded from connections."
         : reference.mappingStatus === "unmapped" ? "Previously unmapped. Current marker uses " + currentGrade + " precision."
@@ -9860,7 +9863,7 @@
   }
 
   function catalogFacetWorkerUrl() {
-    return resolveAssetPath("./catalog_filter_worker.js?v=2026-12-14-integrity-v1");
+    return resolveAssetPath("./catalog_filter_worker.js?v=2026-12-14-integrity-v2");
   }
 
   function catalogFacetWorkerEnabled() {
@@ -12895,7 +12898,7 @@
     runtime.analysisComputationPhase = String(phase || "idle");
     if (phase === "ready" && runtime.analysisViewController?.setSectionState) {
       if (runtime.analysisGeographyWorkerReady) runtime.analysisViewController.setSectionState("geography", "ready",
-        "Country assignments loaded. Proposed viewpoints are display only. Unknown countries remain unassigned.");
+        "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.");
       if (runtime.analysisSpatialWorkerReady) runtime.analysisViewController.setSectionState("spatial", "ready",
         "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates.");
     }
@@ -13979,7 +13982,7 @@
     const comparisons = [
       ["lat", projected.lat, catalogEvent.lat, "number"],
       ["lon", projected.lon, catalogEvent.lon, "number"],
-      ["sort_date_iso", projected.sort_date_iso, catalogEvent.sort_date_iso || "", "string"],
+      ["sort_date_iso", projected.sort_date_iso || "", catalogEvent.sort_date_iso || "", "string"],
       ["source", projected.source, catalogEvent.source || "", "string"],
       ["type", projected.type, catalogEvent.type || "", "string"],
       ["shape_normalized", projected.shape_normalized || "", catalogEvent.shape_normalized || "", "string"],
@@ -14618,7 +14621,7 @@
   function eventHasAreaReference(event) {
     const reference = locationReferenceForEvent(event);
     return Boolean(event && event.has_coordinates && reference &&
-      ["country", "state", "province", "compound_area"].includes(reference.kind));
+      ["country", "state", "province", "compound_area", "area"].includes(reference.kind));
   }
 
   function mappingStatusBadge(event) {
@@ -20412,7 +20415,7 @@
     const countryIds = state.analysisCountryAreaFilter ? ensureEncounterCountryMembership() : null;
     return runtime.encounterIndexedIds.map(getCatalogEventById).filter(Boolean).map(function (event) {
       const decorated = ENCOUNTERS.decorate(event, runtime.encounterEvidence, runtime.encounterLabelOrigins);
-      decorated.encounterOccurrenceDateExcluded = runtime.traceChronologyEvidence && typeof runtime.traceChronologyEvidence.exclusion === "function"
+      decorated.encounterOccurrenceDateExcluded = event.occurrence_warning ? true : runtime.traceChronologyEvidence && typeof runtime.traceChronologyEvidence.exclusion === "function"
         ? Boolean(runtime.traceChronologyEvidence.exclusion(event.event_id)) : null;
       return decorated;
     }).filter(function (event) {
@@ -20573,7 +20576,10 @@
       runtime.encounterConnectionModel = ENCOUNTER_MAP.buildConnections(runtime.encounterMapVisibleEvents, {
         includeAmbiguous:options.includeAmbiguous,maxDistanceKm:runtime.encounterConnectionRadiusKm,maxSegments:600,viewport:options.viewport,
         eligiblePosition: eventHasSourceCoordinateEvidence, sameAccount: CATALOG_REVIEW.sameAccount,
-        getUtcInterval:function (event) { return runtime.traceChronologyEvidence && runtime.traceChronologyEvidence.interval(event.event_id); },
+        getUtcInterval:function (event) {
+          if (CATALOG_REVIEW.staleChronology(event.event_id) || NUFORC_DATE_REVIEW?.staleChronology(event.event_id)) return null;
+          return runtime.traceChronologyEvidence && runtime.traceChronologyEvidence.interval(event.event_id);
+        },
       });
     }
     updateEncounterControlSummary();
@@ -21018,7 +21024,8 @@
     if (!artifact || !artifact.metadata || !artifact.view) return null;
     const eventId = decodePackedTraceField(artifact.metadata, artifact.view, "event_id", rowIndex);
     if (eventId == null) return null;
-    if (typeof CATALOG_REVIEW !== "undefined" && (CATALOG_REVIEW?.dateFor(eventId) || CATALOG_REVIEW?.disputed(eventId))) return null;
+    if (typeof CATALOG_REVIEW !== "undefined" && (CATALOG_REVIEW?.dateFor(eventId) || CATALOG_REVIEW?.disputed(eventId) ||
+        CATALOG_REVIEW?.staleChronology?.(eventId) || CATALOG_REVIEW?.placeFor?.(eventId)?.ref)) return null;
     if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.staleChronology(eventId)) {
       const summary = getCatalogEventById(eventId);
       if (!summary || NUFORC_DATE_REVIEW.isReviewed(summary)) return null;
@@ -22390,7 +22397,9 @@
 
   function reviewedCaseConnections(events) {
     const permitted = events.filter(e => eventHasExactDateEvidence(e) && !e.geography_display_only &&
-      !e.occurrence_warning && !e.source_boundary_warning && !CATALOG_REVIEW.disputed(e.event_id));
+      !e.occurrence_warning && !e.source_boundary_warning && !CATALOG_REVIEW.disputed(e.event_id) &&
+      !CATALOG_REVIEW.staleChronology(e.event_id) &&
+      (typeof NUFORC_DATE_REVIEW === "undefined" || !NUFORC_DATE_REVIEW?.staleChronology(e.event_id)));
     return TRACE_NEIGHBORHOOD.buildSameDayCraftTraceSegments(permitted,
       { chronology: runtime.traceChronologyEvidence, timingSupport: TRACE_CHRONOLOGY })
       .filter(s => !CATALOG_REVIEW.sameAccount(s.fromEventId, s.toEventId));
@@ -24795,6 +24804,8 @@
 
     if (!previousEvent || !previousEvent.has_coordinates || CATALOG_REVIEW.disputed(previousEvent.event_id) ||
         CATALOG_REVIEW.disputed(currentEvent.event_id) || previousEvent.geography_display_only || currentEvent.geography_display_only ||
+        CATALOG_REVIEW.staleChronology(previousEvent.event_id) || CATALOG_REVIEW.staleChronology(currentEvent.event_id) ||
+        NUFORC_DATE_REVIEW?.staleChronology(previousEvent.event_id) || NUFORC_DATE_REVIEW?.staleChronology(currentEvent.event_id) ||
         CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) {
       if (currentEventVisible) {
         setPlaybackCursorPosition(currentEvent.lat, currentEvent.lon);
@@ -25641,7 +25652,7 @@
         nextFilteredMappedCatalog.push(event);
         if (event.event_id != null) {
           if (eventHasExactDateEvidence(event) && !CATALOG_REVIEW.disputed(event.event_id) &&
-              !event.geography_display_only && !NUFORC_DATE_REVIEW?.staleChronology(event.event_id)) {
+              !event.geography_display_only && !CATALOG_REVIEW.staleChronology(event.event_id) && !NUFORC_DATE_REVIEW?.staleChronology(event.event_id)) {
             nextFilteredMappedEventIdSet.add(String(event.event_id));
           }
           if (eventHasSourceCoordinateEvidence(event)) {
@@ -26861,13 +26872,15 @@
 
     const resolvedPlace = String(event.geocode_display_name || "").trim();
     const locationReference = locationReferenceForEvent(event);
+    const sourceChoice = event.date_review?.status === "source_candidates";
+    const calendarDecision = typeof CATALOG_REVIEW !== "undefined" && CATALOG_REVIEW?.calendarFor?.(event.event_id);
     const assignedDay = typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event);
     const summaryRows = [
       ["Event ID", event.event_id],
       ["Event Hash", event.event_hash],
       ["Source File", event.source_file],
-      [assignedDay ? "Original catalog date" : event.date_review ? "Imported Date (unverified)" : "Date Raw", event.date_raw],
-      [assignedDay ? "Reviewed occurrence date" : "Normalized Date", assignedDay ? eventDateLabel(event) : event.sort_date_iso || event.date_iso || (event.date_review ? "Unverified" : "")],
+      [assignedDay || calendarDecision ? "Original catalog date" : event.date_review ? "Imported Date (unverified)" : "Date Raw", event.date_raw],
+      [sourceChoice ? "Reported dates" : assignedDay || calendarDecision ? "Reviewed occurrence date" : "Normalized Date", assignedDay || calendarDecision ? eventDateLabel(event) : event.sort_date_iso || event.date_iso || (event.date_review ? "Unverified" : "")],
       ...(event.reported_date_raw ? [["Date Submitted", event.reported_date_raw]] : []),
       ["Date Precision", event.date_precision],
       ...(event.time_display ? [["Reviewed Time", event.time_display]] : []),
@@ -26905,7 +26918,7 @@
         dateReviewLinks(note) + "</p></section>").join("") +
       (assignedDay ? '<section class="detail-block"><h4>Occurrence date</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + dateReviewLinks(event.date_review) + "</p></section>" :
-        event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
+        event.date_review && !sourceChoice ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + ' The imported date and time remain below as source claims. Submission dates are recorded separately.</p></section>' : "") +
       (ENCOUNTERS ? ENCOUNTERS.renderEvidence(event, runtime.encounterEvidence) +
         (window.UfoIntegrityView?.encounterOrigin?.(event, ENCOUNTERS, runtime.encounterEvidence, runtime.encounterLabelOrigins, true) || "") + ENCOUNTERS.renderReviewedContext(event, runtime.encounterEnrichment) : "") +

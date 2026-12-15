@@ -114,6 +114,8 @@
     classification_confidence: Object.freeze(["sample"]),
     same_day_suitability: Object.freeze(["sample"]),
     recognized_shape: Object.freeze(["sample"]),
+    ufo_location_review: Object.freeze(["location", "review"]),
+    configuration_location_review: Object.freeze(["location", "review"]),
     coordinate_piles: Object.freeze(["sample"]),
     ufo_neighbor_source_coordinates: Object.freeze(["location"]),
     ufo_neighbor_exact_day: Object.freeze(["date"]),

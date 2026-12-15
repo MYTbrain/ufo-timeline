@@ -16,7 +16,7 @@
   "counts": {
     "events": 2587,
     "mappedEvents": 2587,
-    "defaultFilteredEvents": 746,
+    "defaultFilteredEvents": 711,
     "acceptedTimingRows": 1717,
     "excludedDates": 62,
     "globalCatalog": 702893
@@ -469,9 +469,9 @@
     "indexBytes": 54944
   },
   "traceParity": {
-    "defaultTraceEvents": 736,
-    "segments": 735,
-    "endpointsSha256": "b6f901b7cb9428056cba66a72e6b6a766270d96aadc1c1d6071bea0e19aacce8",
+    "defaultTraceEvents": 702,
+    "segments": 701,
+    "endpointsSha256": "dd354319c6d5c2a3906b1a543e043d363cd50a812ada8a987e0fd40282dcb550",
     "directions": {
       "title": "Report-link directions",
       "bearingMode": "map",
@@ -483,8 +483,8 @@
           "ink": "#111111",
           "index": 0,
           "bearing": 0,
-          "count": 28,
-          "percentage": 10.294117647058824
+          "count": 29,
+          "percentage": 10.861423220973784
         },
         {
           "key": "NE",
@@ -494,7 +494,7 @@
           "index": 1,
           "bearing": 45,
           "count": 25,
-          "percentage": 9.191176470588236
+          "percentage": 9.363295880149813
         },
         {
           "key": "E",
@@ -504,7 +504,7 @@
           "index": 2,
           "bearing": 90,
           "count": 48,
-          "percentage": 17.647058823529413
+          "percentage": 17.97752808988764
         },
         {
           "key": "SE",
@@ -513,8 +513,8 @@
           "ink": "#111111",
           "index": 3,
           "bearing": 135,
-          "count": 24,
-          "percentage": 8.823529411764707
+          "count": 22,
+          "percentage": 8.239700374531836
         },
         {
           "key": "S",
@@ -523,8 +523,8 @@
           "ink": "#111111",
           "index": 4,
           "bearing": 180,
-          "count": 31,
-          "percentage": 11.397058823529411
+          "count": 26,
+          "percentage": 9.737827715355806
         },
         {
           "key": "SW",
@@ -534,7 +534,7 @@
           "index": 5,
           "bearing": 225,
           "count": 31,
-          "percentage": 11.397058823529411
+          "percentage": 11.610486891385769
         },
         {
           "key": "W",
@@ -543,8 +543,8 @@
           "ink": "#ffffff",
           "index": 6,
           "bearing": 270,
-          "count": 63,
-          "percentage": 23.16176470588235
+          "count": 64,
+          "percentage": 23.970037453183522
         },
         {
           "key": "NW",
@@ -554,16 +554,16 @@
           "index": 7,
           "bearing": 315,
           "count": 22,
-          "percentage": 8.088235294117647
+          "percentage": 8.239700374531836
         }
       ],
-      "denominator": 272,
-      "directionCount": 272,
-      "inputSegments": 735,
-      "uniqueSegments": 735,
-      "validSegments": 734,
-      "orderedSegments": 272,
-      "unorderedSegments": 462,
+      "denominator": 267,
+      "directionCount": 267,
+      "inputSegments": 701,
+      "uniqueSegments": 701,
+      "validSegments": 700,
+      "orderedSegments": 267,
+      "unorderedSegments": 433,
       "bothDirectionSegments": 0,
       "excludedSegments": 1,
       "excludedCounts": {
@@ -588,9 +588,9 @@
     "newFilesLargerThan100MiB": [],
     "netGeneratedBytes": 262124
   },
-  "reviewVersion": "2026-12-14.1",
-  "reviewSha256": "c0b324767f703d92db7185efd66d9e552e72c43ca96f0fcd0cf7ceaeb0f01140",
-  "accountSha256": "84b714bbf18e4b3a7f0a6b84696ebfb12e7a13e48028fb531bd122fbfcbe3e6d",
+  "reviewVersion": "2026-12-14.2",
+  "reviewSha256": "c4f5a6f4b98c6c7dcaea52075f1ec39426bd8aaf3ad36a163355a3b1f66b8566",
+  "accountSha256": "4b20cee8e476a990da37ea5eba45eb5ba06695029ee05bea6a1346eefad92019",
   "initialLinks": [
     [
       2231050108063929,

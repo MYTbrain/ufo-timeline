@@ -20,7 +20,7 @@ ANALYSIS = "data/analysis_v2"
 CONVERGENCE = "data/trace_intersection_feasibility_v1"
 POINTS, PAIRS = "ufoSpatialPoints", "ufoPointNeighbors"
 CONFIG, CONFIG_PAIRS, CONTEXT = "ufoConfigurationPoints", "ufoConfigurationNeighbors", "contextUfoNeighbors"
-RELEASE = "catalog-integrity-20261214.1"
+RELEASE = "catalog-integrity-20261214.2"
 
 
 def require(value, msg):
@@ -327,7 +327,7 @@ def metadata(m, s, craft, pairs, config, neighbors, context):
     m["releaseId"] = RELEASE
     m["generatedAt"] = "2026-12-14"
     m["catalogReview"] = {k: v for k, v in s.items() if k not in ("craft", "formation")}
-    m["catalogReview"].update(indexed=595356, displayOnly=1, allSourceCoordinates=110351,
+    m["catalogReview"].update(indexed=595356, displayOnly=4677, reviewedPlaceReferences=4676, allSourceCoordinates=110351,
         baseManifestSha256="5a1eeca953ff378eb3aaaf46ad017b7500da00d1f3a7f416be48bc53216cfc83")
     m["delivery"]["reviewedArtifactsLocal"] = [POINTS, PAIRS, CONFIG, CONFIG_PAIRS, CONTEXT, CROPS]
     for key in ("mappingRecovery", "liveReadinessDenominatorDelta"):
@@ -350,7 +350,7 @@ def rebuild_crossings(args, m, files):
         if key != "manifest":
             source[label]["rows"] = m["artifacts"][key]["rowCount"]
     manifest.update(releaseId=RELEASE, source=source, artifactStatus="reviewed_projection",
-        review=m["catalogReview"], rebuildCommands=["See docs/qa/catalog-integrity/README.md"],
+        review=m["catalogReview"], rebuildCommands=["See docs/qa/source-adjudication/README.md"],
         retention=dict(purpose="Exploratory intersections of qualified report connections",
                        canonicalInputsRemain="data/analysis_v2", fullDatasetCopied=False,
                        decision="retain_with_matching_release"))
@@ -369,7 +369,7 @@ def rebuild_crossings(args, m, files):
                 old_dates += 1
         old_links = {tuple(r[1:3]) for r in before}
         new_links = {tuple(r[1:3]) for r in obj["connectorRecords"]}
-        require(len(new_links) == len(connectors) and new_links <= old_links and old_dates == 97,
+        require(len(new_links) == len(connectors) and new_links <= old_links and old_dates == 323,
                 "Crossing profile membership")
         obj["profile"] = dict(maximumDayLag=7, maximumDistanceKm=25.0, selection=selection)
         obj["provenance"] = source
@@ -395,9 +395,17 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
     require(args.output.resolve() != args.baseline.resolve(), "Output is protected baseline")
-    selection = pinned(args.selection, "6448a7baeb5eb31e357e8885e813fd60c0e756501fcdDedcac557040f6462bd2".lower())
+    selection = pinned(args.selection, "0eb5d12394899e210dc1214e2bfa817188daeac392e6fbfd6f937e507386f8fe")
     m = pinned(args.baseline / ANALYSIS / "manifest.json", "5a1eeca953ff378eb3aaaf46ad017b7500da00d1f3a7f416be48bc53216cfc83")
-    args.date_holds = {r[0] for r in json.loads(gzip.decompress((args.output / "catalog_dates.json.gz").read_bytes()))["decisions"] if r[6]}
+    source = gzip.decompress((args.output / "catalog_dates.json.gz").read_bytes())
+    require(sha(source) == selection["dateSha256"], "Catalog decisions changed")
+    require(sha(gzip.decompress((args.output / "catalog_accounts.json.gz").read_bytes())) ==
+            selection["accountSha256"], "Account selection changed")
+    decisions = json.loads(source)
+    args.date_holds = {r[0] for r in decisions["decisions"] if r[6]}
+    for table in ("groups", "chronology"):
+        args.date_holds.update(r[0] for r in decisions["review"][table]
+                               if r[7] in ("identity", "unknown", "hold", "alternatives", "range"))
     previous = json.loads(gzip.decompress((args.baseline / "occurrence_date_review_packet.json.gz").read_bytes()))
     args.date_holds.update(int(i) for i, v in previous["targets"].items()
                            if previous["reviews"][v["key"]]["date_precision"] != "exact_day")

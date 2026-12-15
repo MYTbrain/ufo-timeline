@@ -1717,6 +1717,7 @@
     const explicit = explicitCoarseRegion(row);
     if (explicit) return explicit;
     if (!mapped) return "unmapped";
+    if (row?.geographyDisplayOnly) return "mapped_unknown_region";
     let latitudeIndex = finiteInteger(row && row.analysisGridLatIndex);
     let longitudeIndex = finiteInteger(row && row.analysisGridLonIndex);
     if ((latitudeIndex == null || longitudeIndex == null) && gridCell) {
@@ -1941,6 +1942,7 @@
       name,
       total: 0,
       mapped: 0,
+      displayReferences: 0,
       sourceCoordinates: 0,
       generalizedCoordinates: 0,
       exactDate: 0,
@@ -2675,20 +2677,23 @@
     const countryKey = mapped ? countryGeographyKey(row, true, coordClass) : null;
     const ordinal = finiteInteger(row.sortOrdinal);
     const civil = supportedCalendar(row, datePrecision, ordinal);
-    const derivedGridKey = mapped ? String(row.analysisGridKey || "").trim() : "";
+    // A reviewed jurisdiction can be counted without treating its display
+    // marker as a position. Never recreate the excluded grid key from lat/lon.
+    const gridEligible = mapped && !row.geographyDisplayOnly;
+    const derivedGridKey = gridEligible ? String(row.analysisGridKey || "").trim() : "";
     let analysisGridKey = derivedGridKey || null;
     let gridCell = null;
     let analysisDecade = "unknown";
-    if (mapped && analysisGridKey) {
+    if (gridEligible && analysisGridKey) {
       if (!accumulator.gridMetadata.has(analysisGridKey)) {
         gridCell = equalAreaGridCellFromIndexes(row.analysisGridLatIndex, row.analysisGridLonIndex);
       }
-    } else if (mapped) {
+    } else if (gridEligible) {
       gridCell = equalAreaGridCell(row.lat, row.lon);
       analysisGridKey = gridCell ? coordClass + "|" + gridCell.key : null;
     }
-    let mapCell6 = mapped ? equalAreaMapCell6x12(row.lat, row.lon) : null;
-    if (!mapCell6 && mapped) {
+    let mapCell6 = gridEligible ? equalAreaMapCell6x12(row.lat, row.lon) : null;
+    if (!mapCell6 && gridEligible) {
       const fineLatIndex = finiteInteger(row.analysisGridLatIndex != null ? row.analysisGridLatIndex : (gridCell && gridCell.latIndex));
       const fineLonIndex = finiteInteger(row.analysisGridLonIndex != null ? row.analysisGridLonIndex : (gridCell && gridCell.lonIndex));
       if (fineLatIndex != null && fineLonIndex != null) {
@@ -2698,6 +2703,7 @@
     const mapGrid6Key = mapCell6 ? coordClass + "|" + mapCell6.key : null;
 
     if (mapped) accumulator.mapped += 1;
+    if (mapped && row.geographyDisplayOnly) accumulator.displayReferences += 1;
     if (coordClass === "source_coordinates") accumulator.sourceCoordinates += 1;
     if (coordClass === "generalized_coordinates") accumulator.generalizedCoordinates += 1;
     if (datePrecision === "exact_day") accumulator.exactDate += 1;
@@ -2716,7 +2722,8 @@
       row.duplicateLineage != null ? row.duplicateLineage : (row.duplicate_lineage || "")
     ).trim();
     if (
-      sourceCoordinateExactDay &&
+      sourceCoordinateExactDay && !row.locationDisputed && !row.geographyDisplayOnly &&
+      !row.sourceBoundaryWarning && !row.occurrenceDateWithheld &&
       !POINT_NEIGHBOR_EXCLUDED_CRAFTS.has(craft.toLowerCase()) &&
       POINT_NEIGHBOR_CRAFT_CONFIDENCE.has(craftConfidence.toLowerCase()) &&
       POINT_NEIGHBOR_SAME_DAY_SUITABILITY.has(sameDaySuitability) &&
@@ -2945,6 +2952,7 @@
     const civil = supportedCalendar(row, datePrecision, ordinal);
 
     if (mapped) accumulator.mapped += 1;
+    if (mapped && row.geographyDisplayOnly) accumulator.displayReferences += 1;
     if (coordClass === "source_coordinates") accumulator.sourceCoordinates += 1;
     if (coordClass === "generalized_coordinates") accumulator.generalizedCoordinates += 1;
     if (datePrecision === "exact_day") accumulator.exactDate += 1;
@@ -2963,7 +2971,8 @@
       row.duplicateLineage != null ? row.duplicateLineage : (row.duplicate_lineage || "")
     ).trim();
     if (
-      sourceCoordinateExactDay &&
+      sourceCoordinateExactDay && !row.locationDisputed && !row.geographyDisplayOnly &&
+      !row.sourceBoundaryWarning && !row.occurrenceDateWithheld &&
       !POINT_NEIGHBOR_EXCLUDED_CRAFTS.has(craft.toLowerCase()) &&
       POINT_NEIGHBOR_CRAFT_CONFIDENCE.has(craftConfidence.toLowerCase()) &&
       POINT_NEIGHBOR_SAME_DAY_SUITABILITY.has(sameDaySuitability) &&
@@ -3170,6 +3179,7 @@
       unmapped: accumulator.total - accumulator.mapped,
       sourceCoordinates: accumulator.sourceCoordinates,
       generalizedCoordinates: accumulator.generalizedCoordinates,
+      displayReferences: accumulator.displayReferences,
       exactDate: accumulator.exactDate,
       nonExactDate: accumulator.total - accumulator.exactDate,
       knownCraft: accumulator.knownCraft,
@@ -3218,7 +3228,7 @@
         id: "point_neighborhood_eligible",
         label: "Point-neighborhood eligible",
         count: active.pointNeighborhoodEligible,
-        criteria: "Recognized craft, medium/high craft confidence, medium/strong same-day suitability, no duplicate lineage, and coordinate-pile count below 10.",
+        criteria: "Recognized craft, sufficient classification and same-day support, no unresolved point or source-boundary warning, no duplicate lineage and fewer than ten uses of a source position.",
       },
     ];
     let previousCount = denominator;
@@ -4447,6 +4457,7 @@
         coordinateFacets: coordinateClasses.slice(),
         defaultMetric: internalStructure ? "source_balanced_report_share" : "adjusted_share_difference",
         alternateMetrics: internalStructure ? ["log_count", "counts"] : ["log2_enrichment", "counts"],
+        displayReferencesExcluded: active.displayReferences,
         sourceBalancedDenominator: sourceBalancedShares.sourceCount,
         sourceBalancedUnit: sourceBalancedShares.unit,
         unit: "report points",
@@ -4459,9 +4470,10 @@
       cells: allCells,
       comparisonMetadata: comparisonFamily.metadata,
       comparisonState,
-      policyWarning: internalStructure
-        ? "Whole-corpus geography shows source-balanced shares of mapped report points; it is report density, not incidence or risk. Generalized coordinates remain a separate facet."
-        : "Signed adjusted share differences compare reports, not incidence or risk. Generalized coordinates are a separate facet and never imply exact sites.",
+      policyWarning: (internalStructure
+        ? "Whole-corpus geography shows source-balanced shares of mapped report points. Reporting density cannot measure incidence or risk. Generalized coordinates remain a separate facet."
+        : "Adjusted differences compare report shares. Generalized markers occupy a separate facet and cannot establish exact sites.") +
+        (active.displayReferences ? " Grid counts exclude " + active.displayReferences + " display references." : ""),
     };
   }
 

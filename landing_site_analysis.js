@@ -97,7 +97,151 @@
     });
   }
 
-  function renderCatalog(element, catalog, cases, openReviewedCase, isPhillips) {
+  const findings = {
+    case_lead: "Related case to compare", dossier: "Same case dossier", varying: "Details differ",
+    shared_hatch: "Shared Hatch source", shared_nuforc: "Shared NUFORC source", one_issue: "Same issue cited",
+    clock_match: "Same reported time", clock_near: "Nearby times", time_diff: "Times differ",
+    feature_match: "Trace descriptions overlap", metadata: "Day and place only"
+  };
+
+  function sourceLabel(id) {
+    const [kind, key] = id.split(":");
+    if (kind === "hatch") return "Hatch #" + key.replace(/^Hatch_UDB_/, "");
+    if (kind === "ufocat") return "UFOCAT PRN " + key;
+    if (kind === "nuforc") return "NUFORC #" + key;
+    if (kind === "bluebook") return "Project Blue Book · " + key;
+    if (kind === "basterfield") return "Basterfield #" + key;
+    if (kind === "specialist") return key.replaceAll("_", " ");
+    return id;
+  }
+
+  function indexComparisons(data, phillips, inventories, cases) {
+    if (!data) return null;
+    const caseIds = new Set(cases.map(site => site.id)), records = new Map(), links = new Set();
+    const withReview = (row, id) => {
+      const meta = data.meta[id];
+      if (!meta) return row;
+      if (records.has(id) || (meta.page && (!Number.isInteger(meta.page) || meta.page < 1 ||
+          (row.page && row.page !== meta.page)))) throw new Error("Unmatched landing source " + id);
+      const record = {...row, page:meta.page || row.page, comparisonKey:id, scanReview:meta.review,
+        clock:meta.time || "", comparisons:[]};
+      records.set(id, record);
+      return record;
+    };
+    const book = phillips.map(row => withReview(row, "Phillips #" + row.id));
+    const other = inventories.map(row => withReview(row, row.id));
+    const pairs = data.pairs.map(([a,b,kind,caseId,note]) => {
+      const left = records.get(a), right = records.get(b);
+      const key = [a,b].sort().join("|");
+      if (!left || !right || a === b || links.has(key) || !findings[kind] || !data.descriptions[kind] ||
+          (caseId && !caseIds.has(caseId)) || !(left.audit?.possibleMatches?.includes(b) || right.audit?.possibleMatches?.includes(a))) {
+        throw new Error("Unmatched source comparison " + key);
+      }
+      links.add(key);
+      const label = findings[kind], reason = data.descriptions[kind];
+      const terms = [left,right].flatMap(r => [r.comparisonKey,sourceLabel(r.comparisonKey),r.date,r.location,r.clock,r.source?.locator,r.source?.label]);
+      const pair = {left,right,kind,caseId,label,note,reason,text:searchText([...terms,caseId,label,note,reason].join(" "))};
+      left.comparisons.push(kind);
+      right.comparisons.push(kind);
+      return pair;
+    });
+    const expected = new Set(other.flatMap(r => (r.audit?.possibleMatches || []).map(v => [r.id,v].sort().join("|"))));
+    if (expected.size !== links.size || [...expected].some(k => !links.has(k)) ||
+        records.size !== Object.keys(data.meta).length) throw new Error("Incomplete source comparisons");
+    return {book, other, pairs, records};
+  }
+
+  function renderPairs(element, index, openCase) {
+    const panel = element("section", "analysis-card landing-catalog landing-pairs");
+    panel.append(element("h4", "", "Do these accounts describe the same event?"),
+      element("p", "landing-scope-note", number.format(index.pairs.length) + " pairs across " + number.format(index.records.size) +
+        " records. Each pair appears once. Times follow the individual sources and may use different conventions. A possible link leaves each source’s access and geometry ratings unchanged."));
+    const controls = element("div", "landing-catalog-filters");
+    const search = element("input");
+    search.type = "search";
+    search.placeholder = "e.g. Delphos, Phillips #494 or 1971";
+    const select = element("select");
+    for (const [key, name] of [["","All comparisons"], ...Object.entries(findings)]) {
+      const option = element("option", "", name + " (" + index.pairs.filter(p => !key || p.kind === key).length + ")");
+      option.value = key;
+      select.append(option);
+    }
+    for (const [text,field] of [["Search both sources", search], ["Finding", select]]) {
+      const label = element("label", "", text);
+      label.append(field);
+      controls.append(label);
+    }
+    const pager = element("div", "landing-catalog-pager");
+    const count = element("p");
+    count.setAttribute("role","status");
+    const button = (label, action, style = "secondary-button") => {
+      const b = element("button", style, label);
+      b.type = "button";
+      b.addEventListener("click", action);
+      return b;
+    };
+    const results = element("div","landing-pair-results");
+    let page = 0, selected = "", matches;
+    const limit = 10;
+    const previous = button("Previous", () => { page--; draw(); });
+    const next = button("Next", () => { page++; draw(); });
+    const clear = button("Clear", () => { select.value = search.value = ""; filter(""); search.focus(); });
+    pager.append(count, clear, previous, next);
+    panel.append(controls,pager,results);
+    function source(record) {
+      const box = element("div","landing-pair-source");
+      const time = record.clock ? " · " + record.clock.replace(/^(\d\d)(\d\d)$/, "$1:$2") : "";
+      const name = element("strong","",sourceLabel(record.comparisonKey));
+      name.title = record.comparisonKey;
+      box.append(name, element("p","",formatDate(record.date) + time),
+        element("p","",record.location || "Place unconfirmed"));
+      const access = record.audit;
+      if (access) box.append(element("p","landing-scope-note",[reviewAccess[access.access], reviewGeometry[access.geometry]].filter(Boolean).join(" · ")));
+      if (record.page || record.source?.url) {
+        const a = element("a","",record.page ? "Phillips · PDF p. " + record.page +
+          (record.scanReview === "ocr_heading" ? " (OCR heading)" : " (scan checked)") :
+          record.source.locator || record.source.label);
+        a.href = record.page ? "https://cufos.org/PDFs/books/Physical_Traces.pdf#page=" + record.page : record.source.url;
+        a.rel = "noopener noreferrer";
+        a.target = "_blank";
+        box.append(a);
+      }
+      return box;
+    }
+    function draw() {
+      const start = page * limit, rows = matches.slice(start,start+limit);
+      count.textContent = matches.length === 1 ? "1 matching pair" : matches.length ? "Showing " + (start+1) + "–" + (start+rows.length) + " of " + matches.length + " pairs" : "No pairs match these filters.";
+      previous.disabled = page === 0;
+      next.disabled = start+limit >= matches.length;
+      results.replaceChildren();
+      for (const pair of rows) {
+        const article = element("article","landing-pair");
+        article.append(element("h5","",pair.label),source(pair.left),source(pair.right));
+        const rationale = element("div","landing-pair-finding");
+        rationale.append(element("p","",pair.reason));
+        if (pair.note) rationale.append(element("p","",pair.note));
+        if (pair.caseId) rationale.append(button(pair.kind === "dossier" ? "Open case dossier" : "Compare with related case",
+          () => openCase(pair.caseId), "landing-catalog-case-link"));
+        article.append(rationale);
+        results.append(article);
+      }
+    }
+    function filter(key) {
+      if (typeof key === "string") selected = key;
+      const terms = searchText(search.value).split(" ").filter(Boolean);
+      matches = index.pairs.filter(pair => (!select.value || pair.kind === select.value) &&
+        (selected ? [pair.left,pair.right].some(r => r.comparisonKey === selected) :
+          terms.every(term => /^\d{1,3}$/.test(term) ? pair.text.split(" ").includes(term) : pair.text.includes(term))));
+      page = 0;
+      draw();
+    }
+    search.addEventListener("input", () => filter(""));
+    select.addEventListener("change", () => filter());
+    filter();
+    return {panel, focus(key) { select.value = ""; search.value = key; filter(key); search.focus(); }};
+  }
+
+  function renderCatalog(element, catalog, cases, openReviewedCase, isPhillips, compare) {
     const { source, rows } = catalog;
     const panel = element("section", "analysis-card landing-catalog");
     const title = element("h4", "", source.label);
@@ -108,8 +252,8 @@
     const linkedPages = rows.filter((row) => row.page).length;
     const citationOnly = rows.length - linkedPages;
     const coverage = element("p", "landing-scope-note", isPhillips ?
-      number.format(linkedPages) + " of the " + number.format(source.declaredCount) +
-      " reports in the 1975 edition have a recovered scan-page link. The book covers ground traces as well as other physical effects." :
+      "This index covers " + number.format(rows.length) + " of the " + number.format(source.declaredCount) +
+      " reports in the 1975 edition. " + number.format(linkedPages) + " have a scan-page link." :
       number.format(rows.length) + " source records. " + (source.methods ||
         "The underlying collections can contain separate accounts of the same event."));
     if (isPhillips && citationOnly) {
@@ -119,6 +263,9 @@
       concordance.rel = "noopener noreferrer";
       coverage.append(" Another " + number.format(citationOnly) + " case numbers come from direct ",
         concordance, " citations with scan pages still unconfirmed.");
+    }
+    if (isPhillips && source.declaredCount > rows.length) {
+      coverage.append(" The remaining " + number.format(source.declaredCount - rows.length) + " reports are outside this index.");
     }
     const counts = source.declaredCategories;
     const edition = counts && element("p", "landing-scope-note",
@@ -200,7 +347,7 @@
       body.replaceChildren();
       const start = pageIndex * pageSize;
       const page = matches.slice(start, start + pageSize);
-      status.textContent = matches.length ?
+      status.textContent = matches.length === 1 ? "1 matching record" : matches.length ?
         "Showing " + number.format(start + 1) + "–" + number.format(start + page.length) +
           " of " + number.format(matches.length) + " records" : "No catalog records match these filters.";
       scroll.hidden = !matches.length;
@@ -233,6 +380,15 @@
           details.addEventListener("click", () => openReviewedCase(dossierId));
           ref.append(details);
         }
+        if (record.scanReview === "ocr_heading") ref.append(element("div", "", "Page from OCR heading"));
+        if (record.scanReview === "scan_checked") ref.append(element("div", "", "Scan checked"));
+        if (record.comparisons?.length) {
+          const button = element("button", "landing-catalog-case-link",
+            record.comparisons.length === 1 ? "Compare sources" : "Compare " + record.comparisons.length + " pairs");
+          button.type = "button";
+          button.addEventListener("click", () => compare(record.comparisonKey));
+          ref.append(button);
+        }
         row.append(ref);
         const where = row.insertCell();
         where.append(element("strong", "", record.location || "Location unconfirmed"), element("div", "", formatDate(record.date)));
@@ -254,8 +410,10 @@
           if (audit.note) detail.append(element("p", "", audit.note));
           if (audit.sharedCaseRecords) detail.append(element("p", "",
             audit.sharedCaseRecords + " inventory records link to the same reviewed dossier."));
-          if (audit.possibleMatches?.length) detail.append(element("p", "",
-            "Same reported day and locality candidates: " + audit.possibleMatches.join(", ") + "."));
+          if (record.comparisons?.length) detail.append(element("p", "",
+            [...new Set(record.comparisons.map(kind => findings[kind]))].join(" · ")));
+          else if (audit.possibleMatches?.length) detail.append(element("p", "",
+            "Same reported day and locality · " + audit.possibleMatches.join(", ") + "."));
           screen.append(detail);
         }
         const leads = [...record.traces.map((id) => traceKinds.find((entry) => entry.id === id)?.short),
@@ -291,7 +449,7 @@
       const pairs = new Set(flagged.flatMap(r => r.audit.possibleMatches.map(id => [String(r.id), String(id)].sort().join("|"))));
       const originals = flagged.filter(r => r.audit.access === "original_reviewed").length;
       const note = element("p", "landing-scope-note", number.format(flagged.length) + " inventory records flag " +
-        number.format(pairs.size) + " distinct pairs for review. Original reports were checked for " + number.format(originals) +
+        number.format(pairs.size) + " distinct pairs. Original reports were checked for " + number.format(originals) +
         " flagged records. Shared names and dates alone cannot establish a match or measured geometry.");
       const focus = element("button", "secondary-button", "Review possible overlaps");
       focus.type = "button";
@@ -550,27 +708,34 @@
         document, cases, [catalog, ...otherCatalogs], openReviewedCase,
         { edgeSpread, spanMetrics }, root.UfoLandingSiteReviewAudit));
     }
-    if (catalog?.rows?.length) {
-      const reviews = root.UfoLandingSiteReviewAudit?.phillipsRecords || {};
-      const rows = catalog.rows.map((row) => ({ ...row, audit: reviews[row.id] }));
-      addView("phillips", "Phillips catalog (" + number.format(rows.length) + ")",
-        renderCatalog(element, { ...catalog, rows }, cases, openReviewedCase, true));
-    }
+    const reviews = root.UfoLandingSiteReviewAudit?.phillipsRecords || {};
     const sourceReviews = root.UfoLandingSiteReviewAudit?.records || {};
-    const otherRows = otherCatalogs.flatMap(({ rows }) => rows.map((row) => ({ ...row, audit: sourceReviews[row.id] })));
-    if (otherRows.length) {
-      const otherCatalog = { source: { label: "Other landing and trace inventories",
-        methods: "Browse the additional catalogs by source. Each record shows its own source and screening basis." }, rows: otherRows };
-      addView("other", "Other landing reports (" + number.format(otherRows.length) + ")",
-        renderCatalog(element, otherCatalog, cases, openReviewedCase, false));
+    const book = (catalog?.rows || []).map(row => ({ ...row, audit: reviews[row.id] }));
+    const others = otherCatalogs.flatMap(({ rows }) => rows.map(row => ({ ...row, audit: sourceReviews[row.id] })));
+    const index = indexComparisons(root.UfoLandingReview, book, others, cases);
+    const comparisons = index && renderPairs(element, index, openReviewedCase);
+    function compare(key) {
+      setMode("comparisons");
+      comparisons.focus(key);
     }
+    if (book.length) {
+      addView("phillips", "Phillips catalog (" + number.format(book.length) + ")",
+        renderCatalog(element, { ...catalog, rows:index?.book || book }, cases, openReviewedCase, true, compare));
+    }
+    if (others.length) {
+      const otherCatalog = { source: { label: "Other landing and trace inventories",
+        methods: "Browse the additional catalogs by source. Each record shows its own source and screening basis." }, rows:index?.other || others };
+      addView("other", "Other landing reports (" + number.format(others.length) + ")",
+        renderCatalog(element, otherCatalog, cases, openReviewedCase, false, compare));
+    }
+    if (comparisons) addView("comparisons", "Compare records (" + number.format(index.pairs.length) + " pairs)", comparisons.panel);
     addView("review", "Case details & diagrams (" + number.format(cases.length) + ")", reviewPanel);
     container.replaceChildren(modes, ...views.map((view) => view.panel));
     setMode(views[0].id);
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { spanMetrics, edgeSpread, casesWithTrace, filterCatalog };
+    module.exports = { spanMetrics, edgeSpread, casesWithTrace, filterCatalog, indexComparisons };
   }
   if (root.document) {
     const container = root.document.getElementById("analysis-landing-sites");

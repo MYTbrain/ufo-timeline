@@ -24,10 +24,10 @@
     if (!e?.has_coordinates) return "";
     const d = review.describe(e);
     const uses = last && !last.config.provisional ? locations.get(placeKey(e)) : null;
-    const text = e.geography_display_only ? "Proposed viewpoint for display only."
+    const text = review.placeFor(e.event_id)?.explanation || (e.geography_display_only ? "Proposed viewpoint for display only."
       : d.locationDisputed ? "Location under review. Distance withheld."
       : sourcePoint(e) ? "These coordinates were supplied with the record. Their accuracy can vary."
-      : "Place reference. The precise observation site is unknown.";
+      : "Place reference. The precise observation site is unknown.");
     return '<details class="review-location"><summary>Why here?</summary><p>' +
       clean(e.location_raw || e.location_display || "Source locality unavailable") + ' · ' +
       clean(String(e.coordinate_source || "unresolved").replaceAll("_", " ")) + '</p><p>' +
@@ -55,14 +55,89 @@
     const d = review.describe(e);
     const titles = [];
     if (d.account) titles.push(d.account + " · linked");
-    else if (d.pointer === "different_days") titles.push("Conflicting days");
+    else if (d.pointer === "different_days") titles.push("Conflicting source dates");
     else if (d.pointer) titles.push("Unconfirmed link");
     if (d.locationDisputed) titles.push("Location under review");
     if (d.dayFlag || d.reason) titles.push("Date caution");
     if (review.noteFor(e.event_id)?.merge) titles.push("Grouped source dates differ");
     if (d.boundary) titles.push("Joined source row");
-    if (e.geography_display_only) titles.push("Viewpoint only");
+    if (e.geography_display_only) titles.push(review.placeFor(e.event_id) ? "Place reference" : "Viewpoint only");
+    if (review.centerFor(e.event_id)) titles.push("Area center");
+    if (review.calendarFor(e.event_id)?.action === "alternatives") titles.push("Alternative days");
     return titles.map(t => '<span class="badge review-tag">' + clean(t) + "</span>").join("");
+  }
+
+  function groupEvidence(group, p) {
+    const members = group.members.map(([source, row, day, role, kind, prn, urn, irn, primary, possible, place, region]) => {
+      const sourceLabel = source === "phenomenainon_updb" ? "UPDB" : source.toUpperCase();
+      const locators = [prn && "PRN " + prn, urn && "URN " + urn, irn && "IRN " + irn].filter(Boolean).join(" · ");
+      const detail = [sourceLabel + " row " + row, primary ? "catalog primary" : kind === "primary" ? "primary flag with mismatched key" : kind, possible && "possible match",
+        [place, region].filter(Boolean).join(", "), locators].filter(Boolean);
+      return '<li><b>' + clean(day || "Incomplete day") + '</b> · ' + clean(role) +
+        '<br>' + clean(detail.join(" · ")) + '</li>';
+    });
+    const clues = [group.repeated && n(group.repeated) + " matching source-number pairs",
+      group.textOverlap && n(group.textOverlap) + " pairs with similar wording"].filter(Boolean);
+    const flags = group.flags.map(s => s.replaceAll("_", " "));
+    return (group.assessment ? p(review.explanation("merges", group.assessment)) : "") +
+      (clues.length ? p(clues.join(" · ")) : "") +
+      (flags.length ? p("Review flags · " + flags.join(" · ")) : "") +
+      (group.span >= 100 ? p("The recorded positions span about " + n(Math.round(group.span)) + " km.") : "") +
+      '<details class="review-members"><summary>Compare ' + n(members.length) + ' source rows</summary>' +
+      p("Roles follow the source catalog. A primary row identifies a catalog entry. Multiple rows can derive from one account.") +
+      (group.members.some(m => m[0] === "ufocat") ? '<a href="https://cufos.org/PDFs/UFOCAT%20Codebook%202023.pdf#page=12" target="_blank" rel="noopener noreferrer">UFOCAT fields and date flags</a>' : "") +
+      '<ol tabindex="0" aria-label="Source dates and identifiers">' + members.join("") + '</ol></details>';
+  }
+
+  // Offsets are in Unicode code points before escaping. Never modify testimony
+  // or insert a reading into a different edition, field or constituent row.
+  function readingExcerpt(e, item) {
+    if (!item.patch?.length || !item.primary || e.source !== "mufon" ||
+        Number(e.source_row_number) !== item.row || !e.raw_source_row) return "";
+    const pieces = [];
+    for (const field of [0, 1]) {
+      const data = item.patch.filter(v => v[0] === field);
+      if (!data.length) continue;
+      const key = field ? "Long Description" : "Short Description";
+      const text = Array.from(e.raw_source_row[key] || "");
+      let end = 0;
+      const snippets = [];
+      for (const [, start, size, glyph] of data) {
+        if (!Number.isInteger(start) || !Number.isInteger(size) || start < end || size < 1 ||
+            start + size > text.length || text.slice(start,start+size).join("") !== "\uFFFD".repeat(size)) return "";
+        if (start - end > 76) {
+          if (snippets.length) snippets.push(clean(text.slice(end,end+38).join("")));
+          snippets.push(" … ");
+          end = start - 38;
+        }
+        snippets.push(clean(text.slice(end,start).join("")), "<mark>", clean(glyph), "</mark>");
+        end = start + size;
+      }
+      snippets.push(clean(text.slice(end,end+38).join("")), end+38 < text.length ? " …" : "");
+      pieces.push("<p><b>" + key + "</b><br>" + snippets.join("") + "</p>");
+    }
+    return '<details class="review-members"><summary>Compare possible readings</summary>' +
+      '<p>Highlighted letters come from reversible decoding of a matching copy. Verify them before quoting. The imported description is preserved below.</p>' +
+      '<div class="review-excerpts" tabindex="0">' + pieces.join("") + "</div></details>";
+  }
+
+  function pairEvidence(pair, p) {
+    if (!pair) return "";
+    const labels = {
+      direct_place:"GeoNames and the Census place both favor the direct entry.",
+      copy_place:"GeoNames and the Census place both favor the UPDB entry.",
+      direct_gazetteer:"GeoNames favors the direct point. A second place check is inconclusive.",
+      copy_gazetteer:"GeoNames favors the UPDB point. A second place check is inconclusive.",
+      area_reference:"The UPDB point represents an administrative area.",
+      different_scope:"The entries describe places at different scales.",
+      different_labels:"The source place names differ.",
+      direct_region:"Only the direct entry is consistent with the recorded state.",
+      unresolved:"The available locality evidence does not settle the difference."
+    };
+    const ids = [pair.state, pair.country, pair.geo && "GeoNames " + pair.geo, pair.census && "Census " + pair.census].filter(Boolean);
+    return p(labels[pair.reason.replace(/_qualified$/, "")] +
+      (pair.reason.endsWith("_qualified") ? " A separate warning prevents a location preference." : "")) +
+      (ids.length ? p(ids.join(" · ")) : "");
   }
 
   function evidence(e, lookup, dateLabel) {
@@ -72,17 +147,42 @@
       clean(title) + "</h4>" + html + "</section>");
     const p = text => "<p>" + clean(text) + "</p>";
     const note = review.noteFor(e.event_id);
-    if (note?.merge) {
-      const group = note.merge;
-      block("Check the grouped sources", p(group.members + " rows were grouped automatically. The source date fields include " +
-        n(group.distinct) + " distinct days, from " + group.first + " to " + group.last + ".") +
-        p("These days may describe different events or date roles. The map uses the representative record. The two dates above are comparison points, not an occurrence interval."));
+    const calendar = review.calendarFor(e.event_id);
+    const reference = review.placeFor(e.event_id), center = review.centerFor(e.event_id);
+    if (calendar) {
+      const dates = calendar.action === "alternatives"
+        ? p("Possible days · " + calendar.days.join(" or ")) +
+          p("Only these days match the overlap filter. Each selection counts this entry once. Exact-day views exclude it.")
+        : calendar.action === "range"
+          ? p("Reported period · " + calendar.days.join(" through ") + ". Exact-day views exclude it.")
+          : e.date_precision === "exact_day" ? p("Retained occurrence day · " + e.sort_date_iso)
+          : e.sort_date_iso ? p("The previous " + e.date_precision + " precision is retained.")
+          : p("Day withheld. Find this entry in All Time with the known-day filter off.");
+      const original = calendar.original && calendar.original !== e.sort_date_iso && !calendar.original.startsWith("0000-")
+        ? p("Previous sort date · " + calendar.original) : "";
+      const copy = !calendar.grouped && calendar.source !== Number(e.event_id)
+        ? p("Evaluated with the original entry " + calendar.source + ".") : "";
+      block(calendar.grouped ? "Grouped source dates" : "Occurrence date review", dates +
+        p(calendar.explanation) + original + copy +
+        (calendar.action === "retain" && d.sourceCode ? p("Prior date flag · " + d.sourceCode) : "") +
+        (calendar.grouped && calendar.source.length ? p("Primary source days · " + calendar.source.join(" · ")) : "") +
+        (e.linked_date_review?.label ? p("Earlier assessment · " + e.linked_date_review.label) : ""));
+    }
+    if (note?.group) {
+      block("Check the grouped sources", (note.merge ?
+        p(n(note.merge.distinct) + " distinct source days were recorded across this group.") : "") + groupEvidence(note.group, p));
     }
     if (note?.damaged) {
       const fields = ["short description", "long description", "location"];
-      block("Incomplete source text", note.damaged.map(item => p("MUFON row " + item.row + " contains unreadable characters in the " +
-        fields.filter((name, i) => item.fields & (1 << i)).join(", ") + "." + (item.lead ?
-        " A copy matches the surrounding passage. Check the original before restoring text." : " The original wording is unresolved."))).join(""));
+      block("Incomplete source text", note.damaged.map(item => {
+        const label = fields.filter((name, i) => item.fields & (1 << i)).join(", ");
+        return p("MUFON row " + item.row + " · " + label + " · " + n(item.total) +
+          (item.total === 1 ? " damaged span." : " damaged spans.")) +
+          (item.readable ? p("Possible readings for " + n(item.readable) + " of " + n(item.total) +
+            " from UPDB row " + item.copy + ". The original text is unchanged.") + readingExcerpt(e, item) :
+            p("No reliable reading from a matching copy.")) +
+          (item.placeholders ? p("Copy placeholders rejected · " + n(item.placeholders)) : "");
+      }).join(""));
     }
     if (d.boundary) {
       block("Two report headers in one source row", p("NUFORC row 144555 contains 34 fields instead of 18. " +
@@ -91,30 +191,38 @@
         p("The embedded 176121 header points to Redwood City, California on May 30, 2022. " +
         "This possible second report has no separate catalog identity or map point. The original records still need verification."));
     }
-    if (d.reason) {
+    if (d.reason && !calendar) {
       const raw = [d.sourceStart, d.sourceEnd].filter(Boolean).join(" – ") || d.sourceDay;
       block("Occurrence date caution", p(d.reason + (d.sourceCode ? " · source flag " + d.sourceCode : "") +
         (raw ? " · recorded " + raw : "")) +
         p(e.sort_date_iso ? "The date is approximate. The overlap filter can find this entry. Exact-day counts, playback and timed comparisons exclude it."
           : "No occurrence day is established. This entry remains available in All Time with the known-day filter off.") +
         (e.linked_date_review ? p("A contributing source has its own date assessment. " + e.linked_date_review.label) : ""));
-    } else if (d.sourceStart) {
+    } else if (d.sourceStart && !calendar) {
       block("Date bounds", p("The occurrence may overlap " + d.sourceStart + " through " + d.sourceEnd +
         ". The sorting date " + d.sourceDay + " is a catalog convention. This entry contributes once to an overlapping selection."));
     }
     if (d.dayFlag) block("Check the report date", p("The submitted date " + d.dayFlag +
-      " precedes the listed occurrence by more than one calendar day. The source dates are unchanged. No reporting delay is inferred."));
+      " precedes the original catalog occurrence by more than one calendar day. No reporting delay is inferred."));
     if (d.counterpart) {
       const partner = lookup(Number(d.counterpart));
-      const link = d.account ? d.account + " · matching native ID, day and substantial narrative." :
-        d.pointer === "different_days" ? "The source pointer and text agree, but the exact dates differ. These records stay separate." :
+      const referencePair = reference?.ref || review.placeFor(d.counterpart)?.ref;
+      const link = d.account ? d.account + (calendar?.action === "text"
+        ? " · matching native ID and substantial narrative. The account supports a shared occurrence day despite different source dates."
+        : " · matching native ID, day and substantial narrative.") :
+        d.pointer === "different_days" ? "The source pointer and text agree. The source date fields conflict, so both records still count." :
           "A source pointer connects these records. Date and narrative checks did not establish a match. Both records still count.";
       const label = partner ? [partner.source, partner.location_raw || partner.location_display || "Location unknown",
         dateLabel(partner), partner.craft_type_inferred].filter(Boolean).join(" · ") : "";
       block(d.account ? "Linked account" : "Source pointer under review", p(link) +
-        (d.account ? p("Account mode keeps one matching record. The mapped record takes priority, followed by the direct source. The match does not establish an independent incident.") : "") +
+        (d.account ? p("When both entries match, account mode uses " +
+          (review.preferred(review.link(e.event_id)) === review.link(e.event_id)[1] ? "the UPDB copy." : "the direct entry.") +
+          " This link does not establish an independent incident.") : "") +
+        pairEvidence(note?.pair, p) +
         (d.typeDisagreement ? p("The two craft classifications differ.") : "") +
-        (d.locationGapKm ? p("The catalog points disagree by about " + n(d.locationGapKm) + " km. Both are withheld from fine-distance comparisons.") : "") +
+        (d.locationGapKm ? p("The catalog markers are about " + n(d.locationGapKm) + " km apart. " +
+          (referencePair ? "One marks a place or area. The distance between the actual observation sites is unknown. " : "") +
+          "Both are withheld from fine-distance comparisons.") : "") +
         (label ? p(label) + '<button type="button" class="secondary-button" data-review-partner="' +
           clean(d.counterpart) + '">Open linked record ' + clean(d.counterpart) + "</button>" : p("Linked record " + d.counterpart + " is loading with the full catalog.")));
     }
@@ -125,7 +233,12 @@
       place += p("Method · " + String(e.coordinate_source || "unresolved").replaceAll("_", " ") + " · " + grade);
       if (count && last && !last.config.provisional) place += p(n(count) +
         (count === 1 ? " entry uses" : " entries use") + " this position in the full catalog.");
-      if (e.geography_display_only) place += p("A proposed photographer viewpoint, shown for context only. Country and distance comparisons are unassigned.");
+      if (reference?.ref) place += p(reference.explanation) + p(reference.ref.label + " · " + reference.country +
+        " · " + reference.ref.authority_ids.join(" · ")) +
+        p("This marker is excluded from connections, analysis grids and fine-distance comparisons.");
+      else if (center) place += p("This point is the area center for " + center.name + " (GeoNames " + center.authority +
+        "). The precision was broadened from city to " + center.precision + ".");
+      else if (e.geography_display_only) place += p("A proposed photographer viewpoint, shown for context only. Country and distance comparisons are unassigned.");
       else if (d.countryFlag) place += p("The point falls outside broad review bounds for " + d.countryFlag +
         ". A border, offshore location or transcription issue may explain this. The point is unchanged and withheld from fine-distance comparisons.");
       else if (!sourcePoint(e)) place += p("This is a place reference. A marker cannot establish the exact observation site.");
@@ -134,9 +247,9 @@
         place += p(n(uses || 0) + " source-coordinate entries share the position at six decimals. " +
           "Spatial comparisons exclude positions with 10 or more uses, counted before any filters.");
       }
-    } else place += p("No supported map point is available.");
+    } else place += p(reference?.explanation || "No supported map point is available.");
     block("Why here?", place);
-    if (/\uFFFD/.test([e.description, e.location_raw, e.summary].join(" "))) {
+    if (!note?.damaged && /\uFFFD/.test([e.description, e.location_raw, e.summary].join(" "))) {
       block("Source transcription", p("This copy contains damaged characters. Check the original before quoting. Missing text has not been inferred."));
     }
     return lines.join("");
@@ -205,11 +318,16 @@
     "latitude","longitude","method","place_grade","reuse_all","source_reuse_6dp","location_flag",
     "country_screen","display_only","boundary_warning","type","craft","chunk","detail_index",
     "position_rule","position_pass","date_role","location_difference_km","craft_disagreement",
-    "grouped_source_day_count","earliest_member_day","latest_member_day","damaged_source_rows"];
+    "grouped_source_day_count","earliest_member_day","latest_member_day","damaged_source_rows",
+    "date_decision","candidate_days","original_sort_day","group_flags","member_dates_roles","group_identity_check",
+    "place_decision","place_authorities","place_evidence","reference_country","reference_region","pair_check",
+    "preferred_when_both","damaged_spans","copy_readings"];
 
   function csvRow(e, byAccount) {
     const d = review.describe(e);
     const note = review.noteFor(e.event_id);
+    const when = review.calendarFor(e.event_id);
+    const where = review.placeFor(e.event_id), center = review.centerFor(e.event_id);
     const bounds = e.date_review?.intervals || (e.date_recovery_contract && e.date_iso
       ? [[e.date_iso, e.end_date_iso || e.date_iso]] : e.date_precision === "exact_day" && e.sort_date_iso
         ? [[e.sort_date_iso, e.sort_date_iso]] : []);
@@ -225,7 +343,18 @@
         sourceLocations.has(sourceKey(e)) && sourceLocations.get(sourceKey(e)) < 10),
       d.reason || e.date_review?.status || (e.date_precision === "exact_day" ? "known_occurrence_day" : "partial_or_unknown"),
       d.locationGapKm, d.typeDisagreement, note?.merge?.distinct, note?.merge && "day:" + note.merge.first,
-      note?.merge && "day:" + note.merge.last, note?.damaged?.length].map(csvCell).join(",");
+      note?.merge && "day:" + note?.merge.last, note?.damaged?.length,
+      when?.rule, when?.action === "alternatives" ? when.days.join("|") : "",
+      when?.original && "day:" + when.original, note?.group?.flags.join("|"),
+      note?.group?.members.map(([s,r,date,role,kind]) => [s,r,date,role,kind].join(":")).join("|"),
+      note?.group?.assessment, where?.rule || (center ? "area_center" : ""),
+      where?.ref?.authority_ids.join("|") || (center ? "geonames:" + center.authority : ""),
+      e.location_reference?.evidence_id, where?.country, where?.region, note?.pair?.reason ||
+        (d.locationGapKm && note?.gap ? "unconfirmed_reference_gap" :
+          d.locationGapKm && (where?.ref || review.placeFor(d.counterpart)?.ref) ? "linked_reference_gap" : ""),
+      d.account && "event:" + review.preferred(review.link(e.event_id)),
+      note?.damaged?.reduce((sum,item) => sum + item.total, 0),
+      note?.damaged?.reduce((sum,item) => sum + item.readable, 0)].map(csvCell).join(",");
   }
 
   async function downloadSelection() {

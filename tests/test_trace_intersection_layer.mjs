@@ -19,7 +19,7 @@ const all = layer.aggregateProfile(fiveKm, baseOptions);
 assert.equal(layer.cellAreaLabel(all.actualCellAreaKm2), "10 mi²");
 assert.equal(all.totalCrossings, fiveKm.intersectionMetrics.proper_interior_crossings);
 assert.equal(fiveKm.catalogReview?.priorCrossings ?? fiveKm.review?.priorCrossings, 363);
-assert.equal(all.totalCrossings, 276);
+assert.equal(all.totalCrossings, 274);
 assert.equal(all.cells.length, fiveKm.grids.equal_area_26_km2.crossingCells);
 
 const crossCraft = layer.aggregateProfile(fiveKm, { ...baseOptions, craftScope: "cross_craft" });

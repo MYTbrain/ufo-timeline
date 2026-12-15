@@ -13635,6 +13635,24 @@ button[data-analysis-unavailable="true"]:disabled {
   font-size: 0.85rem;
 }
 
+.landing-catalog, .landing-catalog :is(input, select, button, a) {
+  scroll-margin-block-start: calc(var(--analysis-sticky-offset, 0px) + 12px);
+}
+.landing-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(210px, 50% - .5rem)), 1fr));
+  gap: .65rem 1rem;
+  padding-block: 1rem;
+  border-block-start: 1px solid var(--panel-border);
+  overflow-wrap: anywhere;
+}
+.landing-pair h5, .landing-pair-finding { grid-column: 1 / -1; }
+.landing-pair h5 { font-size: 1rem; margin: 0; }
+.landing-pair p { margin: .2rem 0; }
+.landing-pair-source { font-size: .86rem; }
+.landing-pair-finding { border-inline-start: 3px solid var(--focus-ring); padding-inline-start: .75rem; }
+.landing-pairs .landing-catalog-pager { margin-block-end: .75rem; }
+
 .landing-catalog-scroll {
   overflow-x: auto;
 }
@@ -13744,6 +13762,21 @@ button[data-analysis-unavailable="true"]:disabled {
 .review-population p, .review-about p { margin: .5rem 0; }
 .review-evidence { border-inline-start: 3px solid var(--focus-ring); padding-inline-start: .85rem; }
 .review-evidence p { margin: .3rem 0 .55rem; }
+.review-evidence { overflow-wrap: anywhere; }
+.review-members { padding-block: .35rem; }
+.review-members summary { cursor: pointer; font-weight: 700; }
+.review-members ol, .review-excerpts {
+  margin-block: .55rem;
+  max-height: min(26rem, 50vh);
+  overflow: auto;
+  font-size: .9rem;
+  line-height: 1.45;
+  padding-inline: 1.7rem .6rem;
+}
+.review-members li { padding: .4rem 0; }
+.review-members li + li { border-block-start: 1px solid var(--warn-border); }
+.review-excerpts { padding-inline: .4rem; white-space: pre-wrap; }
+.review-excerpts mark { background: var(--warn-bg); color: var(--warn-text); font-weight: 750; text-decoration: underline; }
 .review-evidence button, .review-population button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .badge.review-tag { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
 @media (min-width: 1024px) {

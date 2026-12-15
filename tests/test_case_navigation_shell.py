@@ -80,8 +80,8 @@ def test_case_direction_and_legend_dependencies_ship_before_the_app():
         "famous_case_presets.js": "2026-11-29-famous-five",
         "famous_case_availability.js": "2026-10-30-case-availability-v11",
         "share_view.js": "2026-12-14.1",
-        "catalog_integrity.js": "2026-12-14.1",
-        "integrity_view.js": "2026-12-14.1",
+        "catalog_integrity.js": "2026-12-14.2",
+        "integrity_view.js": "2026-12-14.2",
     }
     for filename, token in expected.items():
         assert (ROOT / filename).is_file()
@@ -93,5 +93,5 @@ def test_case_direction_and_legend_dependencies_ship_before_the_app():
     worker_source = (ROOT / "catalog_filter_worker.js").read_text(encoding="utf-8")
     worker_version = re.search(r'ANALYSIS_RUNTIME_CACHE_KEY\s*=\s*"([^"]+)"', worker_source)
     assert worker_version, "The worker declares its runtime cache version"
-    assert worker_version.group(1) == "2026-12-14.1"
+    assert worker_version.group(1) == "2026-12-14.2"
     assert parse_qs(app_urls[0].query).get("v") == [worker_version.group(1)]

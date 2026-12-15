@@ -63,7 +63,8 @@ def test_reviewed_projection_and_crossings_share_a_population():
     manifest = json.loads((V2 / "manifest.json").read_bytes())
     review = manifest["catalogReview"]
     assert review["rule"] == "all_source_coordinates_6dp_lt10_v1"
-    assert review["indexed"] == 595356 and review["displayOnly"] == 1
+    assert review["indexed"] == 595356 and review["displayOnly"] == 4677
+    assert review["reviewedPlaceReferences"] == 4676
     for name, key in [("catalog_dates", "dateSha256"), ("catalog_accounts", "accountSha256")]:
         decoded = gzip.decompress((ROOT / (name + ".json.gz")).read_bytes())
         assert hashlib.sha256(decoded).hexdigest() == review[key]
@@ -71,18 +72,22 @@ def test_reviewed_projection_and_crossings_share_a_population():
     assert len(subset) == 6
     craft = {r[0]: r for r in subset["ufoSpatialPoints"]}
     formation = {r[0]: r for r in subset["ufoConfigurationPoints"]}
-    assert len(craft) == 29279 and len(formation) == 912 and not craft.keys() & formation.keys()
+    assert len(craft) == 28885 and len(formation) == 908 and not craft.keys() & formation.keys()
     points = {**craft, **formation}
     assert 2681305045272129 not in points
     assert all(1 <= row[11] < 10 for row in craft.values())
     assert all(1 <= row[12] < 10 for row in formation.values())
     dates = json.loads(gzip.decompress((ROOT / "catalog_dates.json.gz").read_bytes()))
     assert not set(points).intersection(r[0] for r in dates["decisions"] + dates["countries"])
+    review_ids = set(dates["review"]["disputed"]) | {r[0] for r in dates["review"]["places"]}
+    for rule in ("groups", "chronology"):
+        review_ids.update(r[0] for r in dates["review"][rule] if r[7] not in ("", "preserve", "retain"))
+    assert not set(points).intersection(review_ids)
     accounts = json.loads(gzip.decompress((ROOT / "catalog_accounts.json.gz").read_bytes()))
     assert not set(points).intersection(i for a in accounts["pairs"] if a[2] & 1 for i in a[:2])
     craft_pairs = subset["ufoPointNeighbors"]
-    assert len(craft_pairs) == 36113
-    assert sum(r[2] <= 2500 and abs(r[3]) <= 7 for r in craft_pairs) == 5724
+    assert len(craft_pairs) == 34808
+    assert sum(r[2] <= 2500 and abs(r[3]) <= 7 for r in craft_pairs) == 5534
     for a, b, *_ in craft_pairs:
         assert a in craft and b in craft and a != b
     for a, b, *_ in subset["ufoConfigurationNeighbors"]:
@@ -96,14 +101,15 @@ def test_reviewed_projection_and_crossings_share_a_population():
         raw = (CROSS / item["file"]).read_bytes()
         assert len(raw) == item["bytes"] and hashlib.sha256(raw).hexdigest() == item["sha256"]
         payload = json.loads(raw)
-        assert payload["review"]["priorDateExclusions"] == 97
+        assert payload["review"]["priorDateExclusions"] == 323
+        assert payload["review"]["priorConnectorsRemoved"] == 969
         assert payload["review"]["version"] == review["version"]
         connectors = payload["connectorRecords"]
-        assert len(connectors) == 5199
+        assert len(connectors) == 5023
         for i, (index, a, b, start, end, *_) in enumerate(connectors):
             assert index == i and sorted((craft[a][3], craft[b][3])) == [start, end]
         crossings = payload["crossingRecords"]
-        assert len(crossings) == {"buffer1": 1714, "buffer5": 276}[name]
+        assert len(crossings) == {"buffer1": 1679, "buffer5": 274}[name]
         for _, _, a, b, *_ in crossings:
             assert 0 <= a < len(connectors) and 0 <= b < len(connectors) and a != b
 

@@ -100,11 +100,11 @@ for (const [file, digest, load] of [["dates", review.dateDigest, review.installD
 }
 const selected = payload.events.map(row => review.apply(mu.apply(nu.apply(row))))
   .filter(row => row.date_precision === "exact_day" && craftTypes.has(String(row.type || "").trim().toLowerCase()));
-assert.equal(selected.length, 746);
+assert.equal(selected.length, 711);
 assert.equal(manifest.counts.defaultFilteredEvents, selected.length);
 const reviewedIds = new Set(selected.map(row => row.event_id));
-const defaultRows = globalScopedRows.filter(([id]) => reviewedIds.has(id) && !review.disputed(id) && !nu.staleChronology(id));
-assert.equal(defaultRows.length, 736);
+const defaultRows = globalScopedRows.filter(([id]) => reviewedIds.has(id) && !review.disputed(id) && !review.staleChronology(id) && !nu.staleChronology(id));
+assert.equal(defaultRows.length, 702);
 assert.equal(manifest.traceParity.defaultTraceEvents, defaultRows.length);
 function chain(index, rows = defaultRows) {
   const result = [];
@@ -120,11 +120,11 @@ function chain(index, rows = defaultRows) {
 const initialTraces = chain(scopedIndex), completeTraces = chain(globalIndex);
 assert.deepEqual(initialTraces, completeTraces, "Initial and complete views retain identical endpoints, gap bucket, orientation, and chronology basis");
 assert.equal(chain(scopedIndex, rawRows).length, 769, "721 observed render segments are a viewport count, not the raw window population");
-assert.equal(initialTraces.length, 735);
+assert.equal(initialTraces.length, 701);
 assert.equal(hash(JSON.stringify(initialTraces.map(t => [t.fromEventId, t.toEventId, t.gapDays, t.chronology.status]))), manifest.traceParity.endpointsSha256);
 assert.deepEqual(directions.summarizeDirections(initialTraces), manifest.traceParity.directions);
 assert.deepEqual(directions.summarizeDirections(initialTraces), directions.summarizeDirections(completeTraces), "Radar counts and all eight direction sectors match the complete source");
-assert.equal(manifest.traceParity.directions.orderedSegments, 272);
-assert.equal(manifest.traceParity.directions.unorderedSegments, 462);
+assert.equal(manifest.traceParity.directions.orderedSegments, 267);
+assert.equal(manifest.traceParity.directions.unorderedSegments, 433);
 assert.equal(manifest.traceParity.directions.excludedCounts.zeroDistance, 1);
 console.log("Progressive profile pins, current effective catalog scope, all encounter annotations, packed endpoint order, source-backed chronology and radar parity pass.");

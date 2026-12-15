@@ -10,15 +10,15 @@
   }
 })(globalThis, function () {
   "use strict";
-  const version = "2026-12-14.1";
-  const dateDigest = "c0b324767f703d92db7185efd66d9e552e72c43ca96f0fcd0cf7ceaeb0f01140";
-  const accountDigest = "84b714bbf18e4b3a7f0a6b84696ebfb12e7a13e48028fb531bd122fbfcbe3e6d";
+  const version = "2026-12-14.2";
+  const dateDigest = "c4f5a6f4b98c6c7dcaea52075f1ec39426bd8aaf3ad36a163355a3b1f66b8566";
+  const accountDigest = "4b20cee8e476a990da37ea5eba45eb5ba06695029ee05bea6a1346eefad92019";
   const reasons = ["", "Approximate source date", "Date flagged as erroneous",
     "Publication date", "Unresolved source date or time flag"];
   const peoria = 4071424741316162;
   let dates = new Map(), countries = new Map(), reported = new Map(), links = new Map();
   let datesReady, accountsReady;
-  const notesDigest = "d6ca6e21922ac5e6b8acba47cfcb7be1000375fc70be1e61e7fbbb1c815407a8";
+  const notesDigest = "e0147029f22aaac23e09c6949e4e98677931f90fff47cd203af5b152ca5eb9d8";
   let notes = new Map();
   function installNotes(data) {
     check(data.version === version && data.merged.length === 2762 && data.encoding.length === 7970, "source annotations");
@@ -35,6 +35,29 @@
     for (const [id, row, fields, lead] of data.encoding) {
       const item = entry(id);
       (item.damaged ||= []).push({row, fields, lead});
+    }
+    const source = data.decisions;
+    check(source?.groups?.length === 2956 && source.pairs?.length === 3229 &&
+      source.readings?.length === 7970 && source.pointerGaps?.length === 280, "decision notes");
+    for (const [i,j,reason,state,country,geo,census,sample] of source.pairs) {
+      const pair = {i,j,reason,state,country,geo,census,sample};
+      check(!entry(i).pair && !entry(j).pair, "comparison IDs");
+      entry(i).pair = entry(j).pair = pair;
+    }
+    for (const [i,j,km] of source.pointerGaps) {
+      check(i !== j && !entry(i).gap && !entry(j).gap && Number.isInteger(km) && km >= 100 &&
+        km <= 20016, "reference separation");
+      entry(i).gap = entry(j).gap = {i,j,km};
+    }
+    for (const [id,choice,flags,span,offset,assessment,repeated,textOverlap,members] of source.groups) {
+      check(!entry(id).group && Array.isArray(members) && members.length >= 2, "group identity");
+      entry(id).group = {choice,flags,span,offset,assessment,repeated,textOverlap,members};
+    }
+    for (const [id,row,mode,total,placeholders,readable,copy,primary,patch] of source.readings) {
+      const detail = entry(id).damaged?.find(x => x.row === row);
+      check(detail && !detail.mode && total > 0 && readable <= total &&
+        (!patch || (primary && patch.length === readable)), "text comparison");
+      Object.assign(detail,{mode,total,placeholders,readable,copy,primary,patch});
     }
     notes = next;
   }
@@ -70,18 +93,136 @@
     }
   }
 
+  // Keep every overlay joined by the same immutable source locator. A date ruling
+  // is applied after the earlier corrections. Place decisions cannot undo them.
+  let placeReview = new Map(), centerReview = new Map(), calendar = new Map();
+  let spatialCautions = new Set(), vocabulary = {};
+  const calendarFor = id => calendar.get(Number(id));
+  const placeFor = id => placeReview.get(Number(id));
+  const centerFor = id => centerReview.get(Number(id));
+  const staleChronology = id => {
+    const c = calendarFor(id);
+    return !!c && c.action !== "" && c.action !== "preserve" && c.action !== "retain" &&
+      (c.action !== "text" || c.days[0] !== c.original);
+  };
+  const dayString = day => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    !day.startsWith("0000-") && Number.isFinite(Date.parse(day)) &&
+    new Date(day).toISOString().slice(0,10) === day;
+
+  function installReview(value) {
+    check(value?.places?.length === 4720 && value.centers?.length === 981 &&
+      value.groups?.length === 2762 && value.chronology?.length === 455, "queue coverage");
+    const places = new Map(), centers = new Map(), time = new Map();
+    const cautions = new Set(value.disputed);
+    const key = value.key;
+    const locator = ([id,s,k,j,day,precision]) => Number.isSafeInteger(id) && id > 0 &&
+      typeof s === "string" && s && Number.isSafeInteger(k) && k >= 0 && Number.isSafeInteger(j) &&
+      j >= 0 && typeof day === "string" && typeof precision === "string";
+    check(cautions.size === 1279 && [...cautions].every(i => Number.isSafeInteger(i) && i>0), "spatial cautions");
+    let mapped = 0;
+    for (const r of value.places) {
+      const [id,,,,,,rule,lat,lon,precision,method,ref,country,region] = r;
+      check(locator(r) && !places.has(id) && Object.hasOwn(key.location,rule), "place " + id);
+      if (r.length === 14) {
+        check(Number.isFinite(lat) && Math.abs(lat)<=90 && Number.isFinite(lon) && Math.abs(lon)<=180 &&
+          ["city","approximate","province","state"].includes(precision) && ref?.label && ref.evidence_id &&
+          ref.authority_ids?.length && method && country && region, "place reference " + id);
+        mapped++;
+      } else check(r.length === 7, "place hold");
+      places.set(id, {guard:r,rule,explanation:key.location[rule],lat,lon,precision,method,ref,country,region});
+    }
+    check(mapped === 4676, "mapped references");
+    for (const r of value.centers) {
+      const [id,,,,,,lat,lon,precision,name,authority] = r;
+      check(locator(r) && !centers.has(id) && !places.has(id) && Number.isFinite(lat) && Number.isFinite(lon) &&
+        name && authority && ["country","state","province"].includes(precision), "area marker");
+      centers.set(id,{guard:r,lat,lon,precision,name,authority});
+    }
+    for (const [family,list] of [["groups",value.groups],["clocks",value.chronology]]) {
+      for (const r of list) {
+        const [id,,,,original,,rule,action,days,source] = r;
+        check(locator(r) && !time.has(id) && Object.hasOwn(key[family],rule) &&
+          Array.isArray(days) && days.every((v,k)=>dayString(v) && (!k || v>days[k-1])), "day candidates " + id);
+        const grouped = family === "groups";
+        check(grouped ? Array.isArray(source) && source.every(dayString) &&
+          ["","retain","identity","alternatives","unknown"].includes(action) :
+          Number.isSafeInteger(source) && ["preserve","text","hold","alternatives","range"].includes(action), "date decision");
+        if (action === "alternatives") check(days.length > 1, "single alternative");
+        if (action === "range") check(days.length === 2, "incomplete interval");
+        if (action === "text") check(days.length === 1, "witness day");
+        time.set(id,{guard:r,grouped,original,rule,action,days,source,explanation:key[family][rule]});
+      }
+    }
+    placeReview = places;
+    centerReview = centers;
+    calendar = time;
+    spatialCautions = cautions;
+    vocabulary = key;
+  }
+
+  function applyReview(e, id, place, center, decision) {
+    for (const item of [place, center, decision]) {
+      if (!item) continue;
+      guard(item.guard, e);
+      check((e.sort_date_iso || "") === item.guard[4] && e.date_precision === item.guard[5],
+        "reviewed day " + id);
+    }
+    if (place?.ref) {
+      check(e.lat == null && e.lon == null && !e.has_coordinates && !e.location_reference, "unmapped place " + id);
+      Object.assign(e, {lat:place.lat, lon:place.lon, has_coordinates:true, location_precision:place.precision,
+        coordinate_source:place.method, location_reference:place.ref, geography_display_only:place.ref.evidence_id});
+    }
+    if (center) {
+      check(e.has_coordinates && e.coordinate_source === "geocoded" && e.location_precision === "city" &&
+        Math.abs(e.lat-center.lat)<1e-6 && Math.abs(e.lon-center.lon)<1e-6, "area centroid " + id);
+      e.location_precision = center.precision;
+    }
+    if (!decision || !decision.action || ["preserve","retain"].includes(decision.action)) return e;
+    const {action,days,original} = decision;
+    const exact = action === "text", alternatives = action === "alternatives";
+    const partial = action === "range" || alternatives;
+    const first = exact || partial ? days[0] : null;
+    const last = partial ? days[days.length-1] : null;
+    if (e.date_review) e.linked_date_review = e.date_review;
+    const intervals = alternatives ? days.map(day => [day,day]) : partial ? [[first,last]] : null;
+    e.date_review = partial ? {status:"source_candidates", reason:decision.explanation,intervals} : null;
+    Object.assign(e, {
+      sort_date_iso:first, date_iso:first, end_date_iso:last,
+      sort_date_key:first ? Number(first.replaceAll("-","")) : null,
+      sort_ordinal:first ? Date.parse(first) / 86400000 : null,
+      date_precision:exact ? "exact_day" : partial ? "range" : "unknown",
+      date_recovery_contract:partial ? "catalog_interval_v1" : null,
+      date_interval_semantics:partial ? "inclusive" : null,
+      exact_day_eligible:exact, occurrence_warning:exact ? "" : decision.explanation,
+      encounterOccurrenceDateExcluded:!exact, same_day_match_strength:"none",
+      sort_time_ms:null, playback_sort_key:null, playback_sort_confidence:"none",
+      estimated_utc_timestamp_ms:null, estimated_utc_range_start_ms:null, estimated_utc_range_end_ms:null,
+    });
+    // A reassigned occurrence day never transfers a clock from the old header.
+    if (!exact || first !== original) {
+      e.time_display = "";
+      e.time_bucket_label = null;
+      e.parsed_time_local_minutes = e.parsed_time_local_range_start_minutes = e.parsed_time_local_range_end_minutes = null;
+      e.time_sort_kind = null;
+      e.time_sort_confidence = "none";
+    }
+    return e;
+  }
+
+
   function installDates(data) {
     check(data.version === version, "date release");
     const keyed = list => new Map(list.map(row => [row[0], row]));
     const d = keyed(data.decisions), c = keyed(data.countries), r = keyed(data.reported);
     check(d.size === 27689 && c.size === 297 && r.size === 49, "date and location counts");
+    installReview(data.review);
     dates = d;
     countries = c;
     reported = r;
   }
 
   function installAccounts(data) {
-    check(data.version === version && data.pairs.length === 38441 && data.pointers.length === 75098, "link release");
+    check(data.version === version && data.pairs.length === 38444 && data.pointers.length === 75095, "link release");
     const next = new Map();
     for (const list of [data.pairs, data.pointers]) for (const pair of list) {
       next.set(pair[0], pair);
@@ -126,7 +267,8 @@
     if (!event) return event;
     const id = Number(event.event_id);
     const d = dates.get(id), country = countries.get(id), report = reported.get(id);
-    if (!d && !country && !report && id !== peoria) return event;
+    const place = placeReview.get(id), center = centerReview.get(id), decision = calendar.get(id);
+    if (!d && !country && !report && id !== peoria && !place && !center && !decision) return event;
     if (event.integrity_version === version) return event;
     const e = Object.assign({}, event, { integrity_version: version });
     if (d) {
@@ -187,7 +329,7 @@
       e.description_short = e.description && e.description !== '"176121'
         ? e.description.slice(0, 240) : "Peoria report 176120. Two report headers share one imported row. Open details for the source evidence.";
     }
-    return e;
+    return applyReview(e, id, place, center, decision);
   }
 
   const dateFor = id => dates.get(Number(id));
@@ -198,7 +340,7 @@
   const accountId = pair => strong(pair) ? (pair[6] ? "NUFORC-" : "MUFON-") + pair[3] : "";
   const disputed = id => {
     const p = link(id);
-    return countries.has(Number(id)) || (strong(p) && !!(p[2] & 1));
+    return spatialCautions.has(Number(id)) || countries.has(Number(id)) || (strong(p) && !!(p[2] & 1));
   };
   const sameAccount = (a, b) => {
     const p = link(a);
@@ -206,6 +348,14 @@
   };
 
   function label(e) {
+    const decision = calendarFor(e?.event_id);
+    if (decision) {
+      const {action,days} = decision;
+      if (action === "text") return days[0];
+      if (action === "alternatives") return days.join(" or ") + " (disputed)";
+      if (action === "range") return days.join(" through ") + " (reported period)";
+      if (["identity","hold","unknown"].includes(action)) return "Occurrence day withheld";
+    }
     const d = dateFor(e?.event_id);
     if (!d) return "";
     const [, , , , , day, hold, lower, upper] = d;
@@ -216,11 +366,19 @@
 
   function workerFields(event) {
     const id = Number(event.event_id), p = link(id), d = dates.get(id);
-    if (!p && !d && !countries.has(id) && id !== peoria && !reported.has(id)) return null;
+    const decision = calendar.get(id);
+    if (!p && !d && !countries.has(id) && id !== peoria && !reported.has(id) &&
+        !decision && !spatialCautions.has(id) && !placeReview.has(id)) return null;
     const row = {};
     if (d) {
       row.nonExactOccurrence = true;
       if (d[6]) row.occurrenceDateWithheld = true;
+    }
+    if (decision && decision.action && !["preserve","retain"].includes(decision.action)) {
+      if (decision.action !== "text") {
+        row.nonExactOccurrence = true;
+        row.occurrenceDateWithheld = true;
+      } else if (decision.days[0] !== decision.original) row.occurrenceDayMoved = true;
     }
     if (reported.has(id)) row.reportDayWarning = true;
     if (disputed(id)) row.locationDisputed = true;
@@ -260,15 +418,17 @@
 
   function describe(e) {
     const id = Number(e.event_id);
-    const p = link(id), d = dateFor(id);
+    const p = link(id), d = dateFor(id), chosen = calendar.get(id);
+    const gap = p?.length === 2 && notes.get(id)?.gap;
     return {
       account: accountId(p), counterpart: p ? String(other(p, id)) : "",
       pointer: strong(p) ? "linked" : p?.length === 4 ? "different_days" : p ? "unresolved" : "",
       locationDisputed: disputed(id), countryFlag: countries.get(id)?.[4] || "",
       dayFlag: reported.get(id)?.[2] || "", boundary: id === peoria,
-      locationGapKm: strong(p) && p[5] ? p[5] : null,
+      locationGapKm: strong(p) && p[5] ? p[5] : gap && gap.i === p[0] && gap.j === p[1] ? gap.km : null,
       typeDisagreement: strong(p) && !!(p[2] & 2),
-      reason: d && reasons[d[6]] || "", sourceDay: d?.[5] || "", sourceCode: d?.[9] || "",
+      reason: chosen?.explanation || (d && reasons[d[6]]) || "",
+      sourceDay: d?.[5] || chosen?.original || "", sourceCode: d?.[9] || "",
       sourceStart: d?.[7] || "", sourceEnd: d?.[8] || "",
     };
   }
@@ -276,7 +436,8 @@
   return Object.freeze({
     version, dateDigest, accountDigest, notesDigest, installNotes, noteFor, loadDates, loadAccounts, installDates, installAccounts, installPreview,
     apply, label, dateFor, link, strong, preferred, other, accountId, disputed, sameAccount,
-    workerFields, select, describe,
+    workerFields, select, describe, placeFor, calendarFor, centerFor, staleChronology,
+    explanation: (scope, code) => vocabulary[scope]?.[code] || "",
     get accountsLoaded() { return links.size === 227078; },
   });
 });
