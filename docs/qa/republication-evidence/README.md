@@ -90,3 +90,13 @@ The [verification record](verification.json) identifies the prior Git revision, 
 ### Check on the comparison population
 
 For the January 7, 2018 exact-day example in account mode, 55 entries pass the ordinary filters, 14 copies are withheld and 41 reports remain. Their reference population contains 535,549 entries. We independently traversed the exported analysis and matched all 16,547 supporting rows and 104 CSV columns to the JSON package. A controlled local test restored the earlier exact-day treatment for 1,212 entries. The same 41 reports then had a reference population of 536,197, with three additional geographic rows and one additional time row. This accounts for the four-row difference between test builds.
+
+## Production verification
+
+[Open the map](https://ufo-timeline.pages.dev/) · [Versioned release](https://32bbc6e7.ufo-timeline.pages.dev/) · [Deployment receipt](release.json) · [Retained rollback](https://36febaa4.ufo-timeline.pages.dev/)
+
+Cloudflare served the package from [9022d98](https://github.com/MYTbrain/ufo-timeline/commit/9022d98825fc89093371c434025d7a1b3e0a6942) on December 14, 2026, Pacific time. The deployment uploaded 15 files, reused 255 and applied the response headers. We verified 316 public responses, including every public path on the main site, the changed files on the versioned deployment and the rollback. Two checks needed a retry as the new version became available. A second pass over all 30 changed requests at the main site matched on the first attempt.
+
+The live browser checks covered 42 report details, map and spatial selections, touch navigation and exports. All nine share links restored the selected report. The four examples above also matched the local account settings, record counts and evidence checks.
+
+The current release is 32bbc6e7. The designated rollback is 36febaa4. The earlier 33044e75 rollback is superseded. The stage shares 256 unchanged files with the previous local version and takes 12.4 MiB of new space. The review and release added approximately 174.5 MiB across both drives at verification, including analysis material and Git objects. No new file exceeded 100 MiB. The local retention record proposes 30.6 MiB of superseded intermediate files for cleanup. The source archives and retained releases are protected.

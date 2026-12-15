@@ -1,0 +1,647 @@
+{
+  "release": "catalog-integrity-20261214.4",
+  "datePacific": "2026-12-14",
+  "production": "https://ufo-timeline.pages.dev",
+  "versioned": "https://32bbc6e7.ufo-timeline.pages.dev",
+  "deployment": "32bbc6e7-c4d6-4541-bb78-26537f1f9fed",
+  "retainedRollback": "https://36febaa4.ufo-timeline.pages.dev",
+  "priorRollbackSuperseded": "33044e75",
+  "sourceCommit": "9022d98825fc89093371c434025d7a1b3e0a6942",
+  "sourceBaseline": "4fd7a7fb9ca36282376ba23d34c5da3818e0e619",
+  "priorTreeSha256": "8b16892fb69d50ae2e6584de04ca6baa478e00b216489c2ae73ac3493d4ee131",
+  "treeSha256": "8c20045849e6d7652c0985abb119e07f9ff9035fcb76e11dc47931ff2c1c6320",
+  "fileCount": 271,
+  "bytes": 58419366,
+  "uploadedChanges": 15,
+  "existingAssets": 255,
+  "headersUploaded": true,
+  "verificationSha256": "5e63a352f38c9e580c5f149255e5e97f2ccc91268e0911a2281e4f445cb85b53",
+  "delivery": {
+    "requests": 316,
+    "perHost": {
+      "https://ufo-timeline.pages.dev": 284,
+      "https://32bbc6e7.ufo-timeline.pages.dev": 16,
+      "https://36febaa4.ufo-timeline.pages.dev": 16
+    },
+    "publicPaths": 269,
+    "changedAssets": 15,
+    "rollbackChangesChecked": 15,
+    "unexpectedBytes": 0,
+    "retries": 2,
+    "retriedDuringPromotion": [
+      "https://ufo-timeline.pages.dev/catalog_filter_worker.js?v=2026-12-14-integrity-v4",
+      "https://ufo-timeline.pages.dev/catalog_dates.json.gz?v=24d187de062799a19f9d6b79a51c7a4c5262fecf6932f8e28b4ec09f8bdafd63"
+    ],
+    "freshOriginChecks": 30,
+    "freshOriginRetries": 0,
+    "responsesWithAnalyticsRemoved": 8,
+    "normalizedGzip": 0,
+    "normalization": "Remove the injected Cloudflare Pages Analytics comment block from HTML before hashing. Compare all 269 public files and the root, plus versioned changes. The host consumes _headers and .nojekyll is a repository marker.",
+    "hashes": {
+      "app.js": "80154cb292200f636e608bbec572d6a8258501153ccbf003872627a7a0e449ce",
+      "catalog_accounts.json.gz": "fb0078173b61717df1a9e7ab8dd86019ceb30f802e39f765fddcc8dab6ea1351",
+      "catalog_dates.json.gz": "4424a2212a2a49afc7ff000b223af8f64802049cc6bae0ccb2d5db2bce22e3e5",
+      "catalog_filter_worker.js": "044a90a3fd7084350cae5a8b64bc5fb97a265656d857111e5176258c8587d508",
+      "catalog_integrity.js": "cb5ec9fc2771fe7a287c378756b41e4569cb7768dffec5c28d6e03b169683a20",
+      "catalog_notes.json.gz": "e65798df505f89348cd7ffc45f5f6481c4392ea28e269800bdcbdc9087376e38",
+      "data/analysis_v2/manifest.json": "ecfccf075d9080f205e374a255aa77165e83a2eb6591740219d3be76e84b240d",
+      "data/app_config.json": "6d0d5b13b1b3ea6c65855a23a86feb922f9cb511b614861b37045bcd9c5106a3",
+      "data/startup_profiles/france_1954_flap/progressive_manifest.json": "6ab256aee627ace0f085b9e29be539708621331310b7dd7d173d7c7e593b8744",
+      "data/trace_intersection_feasibility_v1/manifest.json": "d6145be6e32eca6bdf5f0ee80b2c1269296f1aa9bbe243d9f2fc3d4c095a3225",
+      "data/trace_intersection_feasibility_v1/strict_25km_7d_buffer1.json": "5a6727efd6f896e0ffece4fc376671b7a8f0349fc38a3de496ec45f7ad2f494c",
+      "data/trace_intersection_feasibility_v1/strict_25km_7d_buffer5.json": "b100ae6ee27c8318210ce4af4226ce8d93a22c8dff43702be44984e24b4c099b",
+      "index.html": "d0fc0355f719901a56b0e796e0ce742127568de879c642df18373b64f1a88805",
+      "integrity_view.js": "0d57ea9ca083a87c5e996eacf3e6a91892fe7cf44d5ae0030bd51ca3f1485dcb",
+      "source_reference_index.js": "1f6e4f8a20436b1f61d4c9cc079cd81075df85fb7962387520410d1a3e134c4a"
+    }
+  },
+  "browser": {
+    "chromium": "159.0.8154.59",
+    "start": {
+      "v": "2026-12-14.4",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        760,
+        711
+      ],
+      "ready": 21873,
+      "terms": "4 linked accounts · 711 mapped (93.6%)",
+      "active": true,
+      "retained": 760,
+      "cal": false,
+      "calPacked": false,
+      "status": "Analysis available",
+      "act": "—",
+      "locked": true,
+      "spatial": "Spatial evidence loads only when this section is requested."
+    },
+    "geography": {
+      "v": "2026-12-14.4",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        760,
+        711
+      ],
+      "ready": 21873,
+      "terms": "4 linked accounts · 711 mapped (93.6%)",
+      "active": true,
+      "retained": 760,
+      "cal": false,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis ready",
+      "act": "760",
+      "locked": false,
+      "spatial": "Spatial evidence loads only when this section is requested."
+    },
+    "spatial": {
+      "v": "2026-12-14.4",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        760,
+        711
+      ],
+      "ready": 21873,
+      "terms": "4 linked accounts · 711 mapped (93.6%)",
+      "active": true,
+      "retained": 760,
+      "cal": false,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis ready",
+      "act": "760",
+      "locked": false,
+      "spatial": "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates."
+    },
+    "calvine": {
+      "v": "2026-12-14.4",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        1,
+        1
+      ],
+      "ready": 21873,
+      "terms": "0 linked accounts · 1 mapped (100.0%)",
+      "active": true,
+      "retained": 1,
+      "cal": true,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis available",
+      "act": "760",
+      "locked": false,
+      "spatial": "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates."
+    },
+    "marker": {
+      "id": "2681305045272129",
+      "lat": 56.76,
+      "lon": -3.99
+    },
+    "single": {
+      "v": "2026-12-14.4",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        1,
+        1
+      ],
+      "ready": 21873,
+      "terms": "0 linked accounts · 1 mapped (100.0%)",
+      "active": true,
+      "retained": 1,
+      "cal": true,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis ready",
+      "act": "1",
+      "locked": false,
+      "spatial": "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates."
+    },
+    "evidence": [
+      {
+        "id": "4071424741316162",
+        "checked": true
+      },
+      {
+        "id": "3671913596564318",
+        "checked": true
+      },
+      {
+        "id": "3000270046644380",
+        "checked": true
+      },
+      {
+        "id": "1983703296560020",
+        "checked": true
+      }
+    ],
+    "pass": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "responses": {
+      "secondaryFailures": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "missing": 0,
+      "assets": {
+        "shell": 121,
+        "dataset": 90,
+        "tiles": 19
+      }
+    }
+  },
+  "sourceEvidence": {
+    "checks": {
+      "details": {
+        "2200549666963266": {
+          "matches": true,
+          "len": 633,
+          "glyphs": 0
+        },
+        "1223812732477553": {
+          "matches": true,
+          "len": 1113,
+          "glyphs": 0
+        },
+        "2632446399501747": {
+          "matches": true,
+          "len": 1073,
+          "glyphs": 0
+        },
+        "904082373606489": {
+          "matches": true,
+          "len": 738,
+          "glyphs": 0
+        },
+        "4865703690253": {
+          "matches": true,
+          "len": 773,
+          "glyphs": 0
+        },
+        "2513837095136115": {
+          "matches": true,
+          "len": 995,
+          "glyphs": 0
+        },
+        "1983703296560020": {
+          "matches": true,
+          "len": 1639,
+          "glyphs": 0
+        },
+        "62381870251361": {
+          "matches": true,
+          "len": 583,
+          "glyphs": 0
+        },
+        "13512799801835": {
+          "matches": true,
+          "len": 2314,
+          "glyphs": 0
+        },
+        "744080179435003": {
+          "matches": true,
+          "len": 615,
+          "glyphs": 0
+        },
+        "2599300055177483": {
+          "matches": true,
+          "len": 985,
+          "glyphs": 0
+        },
+        "20439535722004": {
+          "matches": true,
+          "len": 1131,
+          "glyphs": 0
+        },
+        "847335882708785": {
+          "matches": true,
+          "len": 963,
+          "glyphs": 0
+        },
+        "2418493782558048": {
+          "matches": true,
+          "len": 771,
+          "glyphs": 0
+        },
+        "2877488105523664": {
+          "matches": true,
+          "len": 945,
+          "glyphs": 0
+        },
+        "1042997429711029": {
+          "matches": true,
+          "len": 958,
+          "glyphs": 0
+        },
+        "2359682337665976": {
+          "matches": true,
+          "len": 947,
+          "glyphs": 0
+        },
+        "2974612921407651": {
+          "matches": true,
+          "len": 975,
+          "glyphs": 0
+        },
+        "954216315449009": {
+          "matches": true,
+          "len": 1019,
+          "glyphs": 0
+        },
+        "897008293054219": {
+          "matches": true,
+          "len": 1148,
+          "glyphs": 0
+        },
+        "2596452530551097": {
+          "matches": true,
+          "len": 1069,
+          "glyphs": 0
+        },
+        "2064014802532794": {
+          "matches": true,
+          "len": 883,
+          "glyphs": 0
+        },
+        "2203062363697575": {
+          "matches": true,
+          "len": 880,
+          "glyphs": 0
+        },
+        "17938917998570": {
+          "matches": true,
+          "len": 825,
+          "glyphs": 0
+        },
+        "32592546669253": {
+          "matches": true,
+          "len": 812,
+          "glyphs": 0
+        },
+        "1080203786140185": {
+          "matches": true,
+          "len": 744,
+          "glyphs": 0
+        },
+        "833092757820094": {
+          "matches": true,
+          "len": 688,
+          "glyphs": 0
+        },
+        "13630376839087": {
+          "matches": true,
+          "len": 445,
+          "glyphs": 0
+        },
+        "2331837829598": {
+          "matches": true,
+          "len": 750,
+          "glyphs": 0
+        },
+        "2591722599140028": {
+          "matches": true,
+          "len": 941,
+          "glyphs": 0
+        },
+        "61991108174054": {
+          "matches": true,
+          "len": 894,
+          "glyphs": 0
+        },
+        "83849703065972": {
+          "matches": true,
+          "len": 1080,
+          "glyphs": 0
+        },
+        "1927797191622142": {
+          "matches": true,
+          "len": 1050,
+          "glyphs": 0
+        },
+        "51333669384986": {
+          "matches": true,
+          "len": 770,
+          "glyphs": 0
+        },
+        "570599935717452": {
+          "matches": true,
+          "len": 787,
+          "glyphs": 0
+        },
+        "1025089339847888": {
+          "matches": true,
+          "len": 925,
+          "glyphs": 0
+        },
+        "1662073924951418": {
+          "matches": true,
+          "len": 944,
+          "glyphs": 0
+        },
+        "1903526318040534": {
+          "matches": true,
+          "len": 735,
+          "glyphs": 0
+        },
+        "3242928446881613": {
+          "matches": true,
+          "len": 1057,
+          "glyphs": 0
+        },
+        "122734665732271": {
+          "matches": true,
+          "len": 778,
+          "glyphs": 0
+        },
+        "1808666303512170": {
+          "matches": true,
+          "len": 1375,
+          "glyphs": 0
+        },
+        "4797293666630": {
+          "matches": true,
+          "len": 769,
+          "glyphs": 4
+        }
+      },
+      "all": "Showing 1–10 of 210 pairs",
+      "related": "Showing 1–10 of 12 pairs",
+      "caseFocus": {
+        "tag": "SELECT",
+        "id": "orange_nsw"
+      },
+      "page": "https://cufos.org/PDFs/books/Physical_Traces.pdf#page=97",
+      "reverse": "Phillips #494",
+      "wide": [
+        1440,
+        1440,
+        1146,
+        1146
+      ],
+      "narrow": [
+        390,
+        390,
+        316,
+        316
+      ]
+    },
+    "responses": {
+      "secondaryFailures": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "missing": 0,
+      "assets": {
+        "shell": 128,
+        "dataset": 124,
+        "tiles": 12
+      }
+    }
+  },
+  "touchEmulation": {
+    "viewport": [
+      390,
+      844
+    ],
+    "browser": "159.0.8154.59",
+    "checks": [
+      {
+        "name": "records",
+        "day": "2018-01-07",
+        "n": 55,
+        "mapped": 48,
+        "once": false,
+        "known": true,
+        "caption": "14 linked accounts · 48 mapped (87.3%)",
+        "csvIDs": 55,
+        "includes": [
+          "3000270046644380",
+          "524943159280604"
+        ],
+        "excludes": []
+      },
+      {
+        "name": "switch",
+        "day": "2018-01-07",
+        "n": 41,
+        "mapped": 36,
+        "once": true,
+        "known": true,
+        "caption": "14 copies hidden · 36 mapped (87.8%)",
+        "csvIDs": 41,
+        "includes": [
+          "3000270046644380",
+          "493820308968436"
+        ],
+        "excludes": [
+          "524943159280604",
+          "47494526947058"
+        ]
+      },
+      {
+        "name": "overlap",
+        "day": "1962-07-01",
+        "n": 200,
+        "mapped": 149,
+        "once": false,
+        "known": false,
+        "caption": "11 linked accounts · 149 mapped (74.5%)",
+        "csvIDs": 200,
+        "includes": [
+          "2408788119233009"
+        ],
+        "excludes": []
+      },
+      {
+        "name": "restored",
+        "day": "2018-01-07",
+        "n": 41,
+        "mapped": 36,
+        "once": true,
+        "known": true,
+        "caption": "14 copies hidden · 36 mapped (87.8%)",
+        "csvIDs": 41,
+        "includes": [
+          "3000270046644380",
+          "493820308968436"
+        ],
+        "excludes": [
+          "524943159280604",
+          "47494526947058"
+        ]
+      }
+    ],
+    "monthExcludedWhenExact": true,
+    "responses": {
+      "secondaryFailures": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "missing": 0,
+      "assets": {
+        "shell": 105,
+        "dataset": 81,
+        "tiles": 4
+      }
+    }
+  },
+  "exampleLinks": {
+    "allRecords": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrEMAxF76K1JliylTi5QzfdGi-M4ykhnnhIHGgpvXvxtJQWutJD-uhJzhHSINp6dPxDGiGeRy038OgMvsPKCSYahC3CyvbBxn54dNKm9ArTZeyoZz0SKW15EMstqmC6qI7F6pFYj0JWyCCsJsJEHQvC2sMEsWzX5eXc0wxtKWmEkHOzk0HnPToH1yXXtB-AEGIs51afypzA4zXkI3l0vULVKWlEqLoHaBypVfP7oV4Q7mk_lqOmrbbOwCgeSfVIbJorh7cvVdzLvdU51PRccvN9X0bmbzJsyy3kf7P-E_1vcc9mAQAA",
+    "linkedOnce": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrEMAxF76K1JliylTi5QzfdGi-M4ykhnnhIHGgpvXvxtJQWutJD-uhJzhHSINp6dPxDGiGeRy038OgMvsPKCSYahC3CyvbBxn54dNKm9ArTZeyoZz0SKW15EMstqmC6qI7F6pFYj0JWyCCsJsJEHQvC2sMEsWzX5eXc0wxtKWmEkHOzk0HnPToH1yXXtB-AEGIs51afypzAY93P5NH1ClWnpBGh6h6gcaRWze9_ekG4p_1Yjpq22joDo3gk1SOxaaoc3r5McS_3VudQ03PJTfd9GJm_ybAtt5D_zfpP6IUa6WUBAAA",
+    "july": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PS2rFMAxF96KxEiz5k88eOunUeGAcp4T4xY_YgZbSvRe_ltJCRzpIFx3JWsKOB0UOLf-QRAhXqfkGDq3Cd9g5wtzxoAlh5_HBkj4cWt2m9ApzN_VkWE5EQo486JFbVMDciZ71KCdiOWkaNSmEXQWYqWeNsBuYIeRj3V6uMy7QlpJE8Ck1Oym0ziELtBbWLdV4FkDwIeTrqE95ieBw9alEh9YIFL3QjQhF_wCJU3vJqN8_GY1wj2fZSo1HbZ2BUTskYZBYNVfyb1-qcOZ7q4uv8Tmn5vs-jtTfpD-2m0__Zt0n-P0Ea2kBAAA"
+  },
+  "sharedSelections": [
+    {
+      "key": "Rankin Inlet",
+      "id": "2513837095136115",
+      "day": "2020-07-11",
+      "onMap": true,
+      "active": 95,
+      "exact": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PwWrEMAxE_0VnNVi27HXyD3vp1fhgEqeE9cYhcaCl9N-LtqW00JMGaYY3CoGQPFuOGPSPMgjjebR6h4iB8R1uOsNAnpkRbto_tOOPiMHKlV5hcLrzqldODAqGp153ylsjAR5h8Ag3BwOMdZ2Xl3PPE0icDEIqRTjEGGLEEGBeSsv7AQhpHOu5tmudMkScUzmyFGWErS5rOyTnFKpOWVGEqnsIgz3J5N-POIuw5f1YjpbXJpuLRhuRlEPSLOSS3r7A4143mVNq-bkWoX_3JP7rTOtyT-V_byDrUVsy3lxUb8k4IhvjJzOwXPp1AQAA"
+    },
+    {
+      "key": "Alternative dates",
+      "id": "13512799801835",
+      "day": "1954-03-13",
+      "onMap": true,
+      "active": 296,
+      "exact": false,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2Py2rEMAxF_0VrJVh-5PUP3XRrvDCOU0I8cYgdaBnm34umpbTQ1T1IurqStYSN6Xvl0MofUgjhKjXfwKHVeIdNRpga0w8KYZPDkzv1cGgNd-kdpkYJ7gmYSBmETQeYVCsZO5gg5H1Z364zzsA2Ugg-Jd5PGq1zKAVaC8uaajwLIPgQ8rXXlzxHcLj4VCLfqBGOvO61sLUTKFphmAhF-wSFI7Hq3z90BuGIZ1lLjXvlSi_ROCTRIUnNycl_fAWHMx-ss6_xNSdO_z6V9N9Jv683n_6ftWQGJGVI9uM4CBqUce4T9Ecjmm4BAAA"
+    },
+    {
+      "key": "Portland filing date",
+      "id": "2984417931600991",
+      "day": "2012-05-05",
+      "onMap": true,
+      "active": 151,
+      "exact": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrFMAxE76K1GixHcn5yh7_p1nhhEqeE-MchdqCl9O7FaSktdKVBmuGNrCUkYSMOrf5RLcJ45pIe4NAyvsOqAwwkLIKw6tulO_lwaKVe6RUGlkZ0y5dBwfBEWjemM5oQVh5h6BBWAwOMaZuXl_MIE9Q8tQg-xgoiRuscWgvzEks4MiD4cUznVu5pCuBw9jGH2pQR9rRsJdecUagaVXsbQtVcosWe6uTfnxhB2MORl1zCVuqm0ygOSRkkzZUc_dsXeDzSXufkS3hOsdK_exL_dfptefj4v9eS3FD3N2bq-paMUn1Pzn0Cspt-sXYBAAA"
+    },
+    {
+      "key": "Anchorage source comparison",
+      "id": "3000270046644380",
+      "day": "2018-01-07",
+      "onMap": true,
+      "active": 55,
+      "exact": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PTU7EMAyF7-K1qez8tKF3YMM2yiJKM6iaTFM1qQRC3B15QAgkVv5sv6dne8_Ik9UuoFc_pBHS2Xq9QUBv8B2uKsPMk1UO4arcnY37COitbPkVZmtlRTA_MLtBGpNg1oMSHGGGVLfL-nIeeQExskaIpUgCG_QhoPdwWUvPRwOEmFI9t_5UlwwBL7G0LCcahL2uW2_iGwlpICvESMMdND6yVPP7hdEi7Ploa-t56zKZFNqATCOyMpJc4ttXcDrqLnWJPT_XIunfd7L5q4zbeovlf61n61ATkZqIzDgaox2F8AkD8IUSbwEAAA"
+    },
+    {
+      "key": "Possible readings",
+      "id": "4797293666630",
+      "day": "2018-09-08",
+      "onMap": false,
+      "active": 77,
+      "exact": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2OS2rGMAyE76K1CJbjR5I7dNOt8cI4TgnxH4fYgZbSuxelpbTQ1XxIGs04R0jWDtKjkz_UI8SrtvIAj07hO2wywUTWWomwyeHmUX54dJq39AqTMt3ASwET3aQiTAphMzBBLPuyvlxnmoFN1COEnPk7KXTeo3OwrLmlswJCiLFce3sqcwKPS8g1cT2FcJR1b5V9RqDohGYiFN0NPY7Eqn7XNxrhSGdda0t744mVqD2SMEhScXIOb1_B8SwH6xxaei6Z0797kvp7Gfb1EfL_t470gMqOVo69Mcb0wvtPiNdEnmgBAAA"
+    },
+    {
+      "key": "Two complete reports",
+      "id": "3242928446881613",
+      "day": "2015-04-13",
+      "onMap": true,
+      "active": 32,
+      "exact": true,
+      "once": true,
+      "proof": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm1PQWrEMBD7y5ynwWOPvd78YS-9Gh-M11tCvHFIHGgp_XuZbSkt9CQxkpAmBEJy1viIQf8wg5CPvbc7RAyM7zDrAiM5qz3CrP2Ds_-IGKyo9Aojq8GdRFUwPnk7eI0wc4bRIcwORshtuU0vx1auIEEyCKlWaSDGECOGALep9rLtgJBybsfSL-1aIGLfjiILGWFt09J3iTmFalBWGKEaHsTgmQT59wfOIqxl26e9l6XL5aTRRiTlkDRLcU1vX715a6vgNfXy3KqUf88k_utMy3RP9X9vIOvRaNZn7Zmd9-TIxPgJA1499W4BAAA"
+    },
+    {
+      "key": "Different group members",
+      "id": "954216315449009",
+      "day": "2013-06-27",
+      "onMap": true,
+      "active": 37,
+      "exact": true,
+      "once": true,
+      "proof": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm1Py2rEMBD7lzlPg8ceO49_2EuvxgfjeEtYbxwSB1pK_73MtpQWepIYSUjjPSHZYTABvf5hBiGdR6t3COgZ3-GmM0xkh94g3PTw4KP5COitqPQKE_edI1EVTE-kdWfEywkmh3BzMEGq63V5Ofc8gyTJIMRSpIIYfQjoPVyX0vJ-AEJMqZ5ru9Q5Q8C2n1kmMsJWl7UdEnMKVaesMELVPYjBkQT59wvOImx5P5aj5bXJpddoA5JySJqluMS3r960101wji0_1yLl3zOJ_zrjutxj-d_ryQ44WtbkDFnmUakxhE-SUiZ2bgEAAA"
+    },
+    {
+      "key": "Reported month",
+      "id": "1042997429711029",
+      "day": "1977-12-15",
+      "onMap": true,
+      "active": 209,
+      "exact": false,
+      "once": false,
+      "proof": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm1PwWrFIBD8lz1vg7tRE_MP79KreBBjSogvhmigpfTfi68ttNDTDDs7O7PWErIRyqHlH9IjhKvUfAeHVuI7bBxh4tEohI1HmNiQ-nBoVdPoFaZeddw3UcD0NIpulAibDDBphE3DBCHvy_pynXGGZqQewafU7pNE6xyyQGthWVONZwEEH0K-9nrLcwSHi08ltooS4cjrXkuzaoGiezTWhKJ7kB4NNZS_f9AK4YhnWUuNe22TgVE5JKGRWLbk5N--gsOZj4azr_E5p5b-XZXk302_r3ef_t-1pEYkIdmYQbIZiAQb5z4BYbxNam4BAAA"
+    },
+    {
+      "key": "Archive evidence",
+      "id": "51333669384986",
+      "day": "2020-03-14",
+      "onMap": true,
+      "active": 58,
+      "exact": true,
+      "once": false,
+      "proof": true,
+      "link": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm1Py2rEMBD7lzlPg8ev9eYf9tKr8cE4TgnxxiF2oKX038tsS2mhJ4mRhDTeE5JTygT08ocphHS2Xu8Q0Gt8h1VmGMkpaRBW6R5cm4-A3rBKrzAqO1wUqwLGJxJukBJh1QlGi7BaGCHVbV5eziNPwElSCLEUriCNPgT0Hual9Hw0QIgp1XPrtzplCDjH0jJv1Ah7XbbeOGcFikHwYksohgdReCVG_fsHaxD2fLSl9bx1vlwkmoAkLJLU3Fzi21dxOurOOMWen2vh9u-dpP8647bcY_nf68k4NKSUsvaqnL46G8In1cZ4QG4BAAA"
+    }
+  ],
+  "storageAtVerification": {
+    "stageTree": "8c20045849e6d7652c0985abb119e07f9ff9035fcb76e11dc47931ff2c1c6320",
+    "stageNewBytes": 12960819,
+    "unchangedHardLinks": 256,
+    "retainedRollbackNewBytes": 0,
+    "approximateGitObjectBytesC": 8213332,
+    "estimatedCheckoutGrowth": 2299947,
+    "republicationSupportBytes": 157378232,
+    "sharedFixtureDeltaBytes": 2151538,
+    "estimatedDBytes": 174790536,
+    "estimatedCombinedBytes": 183003868,
+    "retainedNewOver100MiB": [],
+    "r2NewBytes": 0
+  }
+}
