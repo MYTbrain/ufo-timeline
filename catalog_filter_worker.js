@@ -5,7 +5,7 @@
   const MISSING_ANALYSIS_INDEX = 255;
   const PYTHON_ORDINAL_UNIX_EPOCH = 719163;
   const ANALYSIS_CACHE_LIMIT = 12;
-  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.2";
+  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.3";
   const ANALYSIS_SPATIAL_RUNTIME_CACHE_KEY = "2026-12-14.1";
   const SOURCE_COORDINATE_VALUES = new Set([
     "raw_latlong", "location_coordinates", "source_coordinates", "source-provided", "source_provided",
@@ -16,7 +16,7 @@
   // Reviewed exceptions are sparse; do not allocate another all-catalog array.
   const occurrenceDateWithheldIds = new Set();
   const accountRepresentatives = new Map();
-  const REVIEW = Object.freeze({ disputed: 1, boundary: 2, delayed: 4, interval: 8, unresolved: 16 });
+  const REVIEW = Object.freeze({ disputed: 1, boundary: 2, delayed: 4, interval: 8, unresolved: 16, areaCenter: 32 });
   const occurrenceDayMovedIds = new Set();
   let encounterEvidenceReady = false;
   let encounterApi = self.UFOEncounterEvidence || null;
@@ -543,10 +543,10 @@
         row.mapped === true && row.lat === 56.76 && row.lon === -3.99) return null;
     if (!referenceIndex) {
       if (!self.UfoReferenceIndex && typeof importScripts === "function") {
-        importScripts("./source_reference_index.js?v=2026-12-14.2");
+        importScripts("./source_reference_index.js?v=2026-12-14.3");
       }
       const data = self.UfoReferenceIndex;
-      if (data?.version !== "2026-12-14.2" || data.records?.length !== 4676) {
+      if (data?.version !== "2026-12-14.3" || data.records?.length !== 4676) {
         throw new Error("Unrecognized or missing display-only geography index.");
       }
       const byId = new Map();
@@ -682,7 +682,8 @@
       }
       const reviewFlags = (row.locationDisputed ? REVIEW.disputed : 0) |
         (row.sourceBoundaryWarning ? REVIEW.boundary : 0) | (row.reportDayWarning ? REVIEW.delayed : 0) |
-        (row.nonExactOccurrence ? REVIEW.interval : 0) | (row.unresolvedPointer ? REVIEW.unresolved : 0);
+        (row.nonExactOccurrence ? REVIEW.interval : 0) | (row.unresolvedPointer ? REVIEW.unresolved : 0) |
+        (row.indexedAreaCenter ? REVIEW.areaCenter : 0);
       if (reviewFlags) (chunk.reviewFlags ||= new Uint8Array(chunk.length))[index] = reviewFlags;
       if (row.geographyDisplayOnly) {
         const area = displayRegion(row);
@@ -738,7 +739,7 @@
         ? row.mapped
         : (typeof row.mappedState === "boolean" ? row.mappedState : coordinatesValid);
       chunk.mappedStates[index] = mappedValue ? 2 : 1;
-      const analysisGrid = mappedValue && coordinatesValid && !row.geographyDisplayOnly ? analysisGridIndexes(latitude, longitude) : null;
+      const analysisGrid = mappedValue && coordinatesValid && !row.geographyDisplayOnly && !row.indexedAreaCenter ? analysisGridIndexes(latitude, longitude) : null;
       chunk.analysisGridLatIndexes[index] = analysisGrid ? analysisGrid.latIndex : MISSING_ANALYSIS_INDEX;
       chunk.analysisGridLonIndexes[index] = analysisGrid ? analysisGrid.lonIndex : MISSING_ANALYSIS_INDEX;
       const analysisCoordinateClass = analysisCoordinateClassForRow(row, mappedValue && coordinatesValid);
@@ -982,7 +983,7 @@
     values.secondaryAccountRecord = !!link && link[0] !== values.eventId;
     const flags = chunk.reviewFlags ? chunk.reviewFlags[index] : 0;
     values.locationDisputed = !!(flags & REVIEW.disputed);
-    values.geographyDisplayOnly = !!chunk.displayOnlyGeography?.has(index);
+    values.geographyDisplayOnly = !!chunk.displayOnlyGeography?.has(index) || !!(flags & REVIEW.areaCenter);
     values.unresolvedPointer = !!(flags & REVIEW.unresolved);
     values.sourceBoundaryWarning = !!(flags & REVIEW.boundary);
     values.reportDayWarning = !!(flags & REVIEW.delayed);

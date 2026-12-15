@@ -20,7 +20,7 @@ ANALYSIS = "data/analysis_v2"
 CONVERGENCE = "data/trace_intersection_feasibility_v1"
 POINTS, PAIRS = "ufoSpatialPoints", "ufoPointNeighbors"
 CONFIG, CONFIG_PAIRS, CONTEXT = "ufoConfigurationPoints", "ufoConfigurationNeighbors", "contextUfoNeighbors"
-RELEASE = "catalog-integrity-20261214.2"
+RELEASE = "catalog-integrity-20261214.3"
 
 
 def require(value, msg):
@@ -395,7 +395,7 @@ def main():
         parser.add_argument("--" + name, type=Path, required=True)
     args = parser.parse_args()
     require(args.output.resolve() != args.baseline.resolve(), "Output is protected baseline")
-    selection = pinned(args.selection, "0eb5d12394899e210dc1214e2bfa817188daeac392e6fbfd6f937e507386f8fe")
+    selection = pinned(args.selection, "ab735d7c9c7d2ba4c30b70b45ba72434924cc370472114f9d693f93837323fd8")
     m = pinned(args.baseline / ANALYSIS / "manifest.json", "5a1eeca953ff378eb3aaaf46ad017b7500da00d1f3a7f416be48bc53216cfc83")
     source = gzip.decompress((args.output / "catalog_dates.json.gz").read_bytes())
     require(sha(source) == selection["dateSha256"], "Catalog decisions changed")

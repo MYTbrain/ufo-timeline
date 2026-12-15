@@ -10,16 +10,16 @@
   }
 })(globalThis, function () {
   "use strict";
-  const version = "2026-12-14.2";
-  const dateDigest = "c4f5a6f4b98c6c7dcaea52075f1ec39426bd8aaf3ad36a163355a3b1f66b8566";
-  const accountDigest = "4b20cee8e476a990da37ea5eba45eb5ba06695029ee05bea6a1346eefad92019";
+  const version = "2026-12-14.3";
+  const dateDigest = "22200882aa01b9267982acd1f9ddad04ac07130a2a63de26092e92b89df841f9";
+  const accountDigest = "92b44c3bdc1fa412d16cf9723983481b161b7ee48d66f390621b01223565e498";
   const reasons = ["", "Approximate source date", "Date flagged as erroneous",
     "Publication date", "Unresolved source date or time flag"];
   const peoria = 4071424741316162;
   let dates = new Map(), countries = new Map(), reported = new Map(), links = new Map();
   let datesReady, accountsReady;
-  const notesDigest = "e0147029f22aaac23e09c6949e4e98677931f90fff47cd203af5b152ca5eb9d8";
-  let notes = new Map();
+  const notesDigest = "12d543239b077826a5748aa7707cd4b103c28606af8b660a380f14021582e573";
+  let notes = new Map(), transcripts = new Map();
   function installNotes(data) {
     check(data.version === version && data.merged.length === 2762 && data.encoding.length === 7970, "source annotations");
     const next = new Map();
@@ -37,8 +37,8 @@
       (item.damaged ||= []).push({row, fields, lead});
     }
     const source = data.decisions;
-    check(source?.groups?.length === 2956 && source.pairs?.length === 3229 &&
-      source.readings?.length === 7970 && source.pointerGaps?.length === 280, "decision notes");
+    check(source?.groups?.length === 2956 && source.pairs?.length === 4136 &&
+      source.readings?.length === 7970 && source.pointerGaps?.length === 118, "decision notes");
     for (const [i,j,reason,state,country,geo,census,sample] of source.pairs) {
       const pair = {i,j,reason,state,country,geo,census,sample};
       check(!entry(i).pair && !entry(j).pair, "comparison IDs");
@@ -110,15 +110,15 @@
     new Date(day).toISOString().slice(0,10) === day;
 
   function installReview(value) {
-    check(value?.places?.length === 4720 && value.centers?.length === 981 &&
-      value.groups?.length === 2762 && value.chronology?.length === 455, "queue coverage");
+    check(value?.places?.length === 4720 && value.centers?.length === 1604 &&
+      value.groups?.length === 2762 && value.chronology?.length === 457, "queue coverage");
     const places = new Map(), centers = new Map(), time = new Map();
     const cautions = new Set(value.disputed);
     const key = value.key;
     const locator = ([id,s,k,j,day,precision]) => Number.isSafeInteger(id) && id > 0 &&
       typeof s === "string" && s && Number.isSafeInteger(k) && k >= 0 && Number.isSafeInteger(j) &&
       j >= 0 && typeof day === "string" && typeof precision === "string";
-    check(cautions.size === 1279 && [...cautions].every(i => Number.isSafeInteger(i) && i>0), "spatial cautions");
+    check(cautions.size === 1281 && [...cautions].every(i => Number.isSafeInteger(i) && i>0), "spatial cautions");
     let mapped = 0;
     for (const r of value.places) {
       const [id,,,,,,rule,lat,lon,precision,method,ref,country,region] = r;
@@ -146,8 +146,11 @@
         const grouped = family === "groups";
         check(grouped ? Array.isArray(source) && source.every(dayString) &&
           ["","retain","identity","alternatives","unknown"].includes(action) :
-          Number.isSafeInteger(source) && ["preserve","text","hold","alternatives","range"].includes(action), "date decision");
+          Number.isSafeInteger(source) && ["preserve","text","hold","alternatives","range","month"].includes(action), "date decision");
         if (action === "alternatives") check(days.length > 1, "single alternative");
+        if (action === "month") check(days.length === 2 && days[0].endsWith("-01") &&
+          days[0].slice(0,7) === days[1].slice(0,7) && new Date(Date.parse(days[1])+86400000).getUTCDate() === 1,
+          "incomplete month");
         if (action === "range") check(days.length === 2, "incomplete interval");
         if (action === "text") check(days.length === 1, "witness day");
         time.set(id,{guard:r,grouped,original,rule,action,days,source,explanation:key[family][rule]});
@@ -180,7 +183,7 @@
     if (!decision || !decision.action || ["preserve","retain"].includes(decision.action)) return e;
     const {action,days,original} = decision;
     const exact = action === "text", alternatives = action === "alternatives";
-    const partial = action === "range" || alternatives;
+    const partial = action === "range" || action === "month" || alternatives;
     const first = exact || partial ? days[0] : null;
     const last = partial ? days[days.length-1] : null;
     if (e.date_review) e.linked_date_review = e.date_review;
@@ -190,7 +193,7 @@
       sort_date_iso:first, date_iso:first, end_date_iso:last,
       sort_date_key:first ? Number(first.replaceAll("-","")) : null,
       sort_ordinal:first ? Date.parse(first) / 86400000 : null,
-      date_precision:exact ? "exact_day" : partial ? "range" : "unknown",
+      date_precision:exact ? "exact_day" : action === "month" ? "month" : partial ? "range" : "unknown",
       date_recovery_contract:partial ? "catalog_interval_v1" : null,
       date_interval_semantics:partial ? "inclusive" : null,
       exact_day_eligible:exact, occurrence_warning:exact ? "" : decision.explanation,
@@ -222,19 +225,42 @@
   }
 
   function installAccounts(data) {
-    check(data.version === version && data.pairs.length === 38444 && data.pointers.length === 75095, "link release");
+    check(data.version === version && data.pairs.length === 63253 && data.pointers.length === 50286, "link release");
     const next = new Map();
     for (const list of [data.pairs, data.pointers]) for (const pair of list) {
       next.set(pair[0], pair);
       next.set(pair[1], pair);
     }
     check(next.size === 227078, "one-to-one links");
+    const numbers = new Set(data.pairs.filter(p => p[6] === 1).map(p => p[3]));
+    check(numbers.size === 24849 && data.transcripts?.length === 24809 &&
+      data.relatedNumbers?.length === 3, "NUFORC account counts");
+    const evidence = new Map();
+    for (const [native,sourceRow,copyRow,characters,distinct,separator,suffix] of data.transcripts) {
+      check(numbers.has(native) && !evidence.has(native) && [sourceRow,copyRow,characters,distinct,separator].every(Number.isSafeInteger)
+        && sourceRow > 1 && copyRow > 1 && characters >= 180 && distinct >= 25 &&
+        (separator === -1 || (separator >= 1 && separator <= 150)) &&
+        ["none","shape","duration","characteristics","nuforc note","nuforc notes"].includes(suffix), "NUFORC evidence");
+      evidence.set(native, {sourceRow,copyRow,characters,distinct,separator,suffix});
+    }
+    for (const [first,second,kind] of data.relatedNumbers) {
+      check(first !== second && evidence.has(first) && evidence.has(second) && !evidence.get(first).otherNumber &&
+        !evidence.get(second).otherNumber && ["resubmission","days","shared"].includes(kind), "NUFORC text overlap");
+      Object.assign(evidence.get(first), {otherNumber:second,kind});
+      Object.assign(evidence.get(second), {otherNumber:first,kind});
+    }
     links = next;
+    transcripts = evidence;
+  }
+
+  function transcriptFor(id) {
+    const pair = link(id);
+    return strong(pair) && pair[6] ? transcripts.get(pair[3]) : undefined;
   }
 
   function installPreview(manifest) {
     if (links.size === 227078) return;
-    check(manifest.accountSha256 === accountDigest && manifest.initialLinks?.length === 2, "initial account subset");
+    check(manifest.accountSha256 === accountDigest && manifest.initialLinks?.length === 3, "initial account subset");
     const next = new Map();
     for (const p of manifest.initialLinks) {
       check(strong(p) && p.slice(0, 2).every(Number.isSafeInteger), "initial account ID");
@@ -340,7 +366,7 @@
   const accountId = pair => strong(pair) ? (pair[6] ? "NUFORC-" : "MUFON-") + pair[3] : "";
   const disputed = id => {
     const p = link(id);
-    return spatialCautions.has(Number(id)) || countries.has(Number(id)) || (strong(p) && !!(p[2] & 1));
+    return centerReview.has(Number(id)) || spatialCautions.has(Number(id)) || countries.has(Number(id)) || (strong(p) && !!(p[2] & 1));
   };
   const sameAccount = (a, b) => {
     const p = link(a);
@@ -353,6 +379,7 @@
       const {action,days} = decision;
       if (action === "text") return days[0];
       if (action === "alternatives") return days.join(" or ") + " (disputed)";
+      if (action === "month") return days[0].slice(0,7) + " (month only)";
       if (action === "range") return days.join(" through ") + " (reported period)";
       if (["identity","hold","unknown"].includes(action)) return "Occurrence day withheld";
     }
@@ -368,7 +395,7 @@
     const id = Number(event.event_id), p = link(id), d = dates.get(id);
     const decision = calendar.get(id);
     if (!p && !d && !countries.has(id) && id !== peoria && !reported.has(id) &&
-        !decision && !spatialCautions.has(id) && !placeReview.has(id)) return null;
+        !decision && !centerReview.has(id) && !spatialCautions.has(id) && !placeReview.has(id)) return null;
     const row = {};
     if (d) {
       row.nonExactOccurrence = true;
@@ -382,6 +409,7 @@
     }
     if (reported.has(id)) row.reportDayWarning = true;
     if (disputed(id)) row.locationDisputed = true;
+    if (centerReview.has(id)) row.indexedAreaCenter = true;
     if (id === peoria) row.sourceBoundaryWarning = true;
     if (strong(p)) {
       check(event.source === (id === p[1] ? "phenomenainon_updb" : p[6] ? "nuforc" : "mufon") &&
@@ -436,7 +464,7 @@
   return Object.freeze({
     version, dateDigest, accountDigest, notesDigest, installNotes, noteFor, loadDates, loadAccounts, installDates, installAccounts, installPreview,
     apply, label, dateFor, link, strong, preferred, other, accountId, disputed, sameAccount,
-    workerFields, select, describe, placeFor, calendarFor, centerFor, staleChronology,
+    workerFields, select, describe, transcriptFor, placeFor, calendarFor, centerFor, staleChronology,
     explanation: (scope, code) => vocabulary[scope]?.[code] || "",
     get accountsLoaded() { return links.size === 227078; },
   });

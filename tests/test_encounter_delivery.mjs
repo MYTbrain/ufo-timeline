@@ -11,7 +11,7 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const BASE_URL = process.env.UFO_ENCOUNTER_DELIVERY_BASE_URL || "http://127.0.0.1:8168/";
 assert.equal(new URL(BASE_URL).hostname, "127.0.0.1", "Delivery QA remains loopback-only");
 assert.equal(new URL(BASE_URL).protocol, "http:");
-const VERSION = "2026-12-14.2";
+const VERSION = "2026-12-14.3";
 const pins = {
   "app.js": VERSION,
   "analysis_view.js": VERSION,
@@ -136,11 +136,11 @@ assert.ok(html.indexOf("encounter_evidence.js?") < html.indexOf("app.js?"), "Enc
 const resourcePaths = [...changedHtmlAssets, "catalog_filter_worker.js", "analysis_stats.js", "analysis_encounter_context.js", "trace_neighborhood.js", "styles.css",
   "ui/accepted-workspace/analysis-navigation.js", "ui/accepted-workspace/analysis-view-groups.js", "encounter_atlas_query.js", "source_reference_index.js"];
 const resources = await Promise.all(resourcePaths.map((path) => getLocal(path + "?v=" +
-  (path === "catalog_filter_worker.js" ? "2026-12-14-integrity-v2" : pins[path] || VERSION))));
+  (path === "catalog_filter_worker.js" ? "2026-12-14-integrity-v3" : pins[path] || VERSION))));
 const workerText = resources[resourcePaths.indexOf("catalog_filter_worker.js")].bytes.toString("utf8");
 assert.ok(workerText.includes('ANALYSIS_RUNTIME_CACHE_KEY = "' + VERSION + '"'), "Worker import cache token must match this encounter release");
 const appText = resources[resourcePaths.indexOf("app.js")].bytes.toString("utf8");
-assert.ok(appText.includes("catalog_filter_worker.js?v=2026-12-14-integrity-v2"));
+assert.ok(appText.includes("catalog_filter_worker.js?v=2026-12-14-integrity-v3"));
 assert.ok(workerText.includes("source_reference_index.js?v=" + VERSION));
 assert.ok(appText.includes("loadEncounterEvidence") && appText.includes("encounterEvidenceReady"));
 const traceText = resources[resourcePaths.indexOf("trace_neighborhood.js")].bytes.toString("utf8");
@@ -163,7 +163,7 @@ const receipt = {
   limitation: "HTTP delivery and source-contract checks do not confirm interactive browser behavior or visual layout.",
   newFilesOver100MiB: [], canonicalCorpusCopied: false,
 };
-const output = new URL("../docs/qa/source-adjudication/encounter-delivery.json", import.meta.url);
+const output = new URL("../docs/qa/account-boundary-review/encounter-delivery.json", import.meta.url);
 await fs.mkdir(new URL(".", output), { recursive: true });
 await fs.writeFile(output, JSON.stringify(receipt, null, 2) + "\n", "utf8");
 console.log(JSON.stringify({ status: "passed", rowCount: index.rowCount, catalogCount: index.catalogCount,

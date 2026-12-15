@@ -1,13 +1,20 @@
 """Compile the eight review queues against the retained catalog. Text stays local.
 
 Run with --input pointing at the adjudication directory, --base at the 55fd6283
-package and --out at the release source. Emits sparse, guarded facts only.
+package and --out at the release source. The extra NUFORC checks live in
+--boundaries, defaulting to the adjacent account-boundary-review directory.
+Emits sparse, guarded facts only.
 """
 from pathlib import Path
 import argparse, json, gzip, hashlib, re, os, datetime, math
 from collections import Counter
 
-VERSION = '2026-12-14.2'
+if __package__:
+    from . import apply_account_boundaries
+else:
+    import apply_account_boundaries
+
+VERSION = '2026-12-14.3'
 INPUTS = {
     'effective.json.gz': 'b159c2c38f15693a474fd3a5983226aa02a6df4551da6e44bba1db36818e61f8',
     'groups.json.gz': 'af32c93f5aef86c7c69185ba8255ecfb6d50a5342fc8b5dab78286efef470161',
@@ -46,7 +53,7 @@ def emit(f, blob):
         fp.write(blob)
     os.replace(temp, f)
 
-def build(src, base, out):
+def build(src, base, out, boundaries):
     require(out.resolve() not in [src.resolve(), base.resolve()], 'protected paths')
     for name, expected in INPUTS.items():
         raw = (src/name).read_bytes()
@@ -210,6 +217,7 @@ def build(src, base, out):
     land = json.loads((src/'landdec.json').read_bytes())
     land['meta'] = {k:{f:v[f] for f in ('time','page','review') if v.get(f)} for k,v in land['meta'].items()}
     require(len(land['pairs'])==210 and len(land['meta'])==372, 'landing inventory')
+    additions = apply_account_boundaries.apply(src, boundaries, sources, accounts, more, locations, disputes)
     receipt = {}
     for name,obj in old.items():
         value = data(obj)+b'\n'
@@ -226,11 +234,12 @@ def build(src, base, out):
         emit(out/f,script)
         receipt[f]=sha(script)
     print(json.dumps(dict(hashes=receipt,disputed=len(disputes),linked=len(accounts['pairs']),
-                          distant=sum(bool(p[2]&1) for p in accounts['pairs']),promoted=promote),indent=2))
+                          distant=sum(bool(p[2]&1) for p in accounts['pairs']),promoted=promote,accountReview=additions),indent=2))
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for arg in ('input','base','out'):
         parser.add_argument('--'+arg,type=Path,required=True)
+    parser.add_argument('--boundaries',type=Path,help='Supplemental account and location evidence')
     args=parser.parse_args()
-    build(args.input,args.base,args.out)
+    build(args.input, args.base, args.out, args.boundaries or args.input.parent/'account-boundary-review')

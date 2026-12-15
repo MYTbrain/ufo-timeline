@@ -24,7 +24,10 @@
     if (!e?.has_coordinates) return "";
     const d = review.describe(e);
     const uses = last && !last.config.provisional ? locations.get(placeKey(e)) : null;
-    const text = review.placeFor(e.event_id)?.explanation || (e.geography_display_only ? "Proposed viewpoint for display only."
+    const area = review.centerFor(e.event_id);
+    const text = review.placeFor(e.event_id)?.explanation || (area
+      ? "Area center for " + area.name + ". Distances and connections are withheld."
+      : e.geography_display_only ? "Proposed viewpoint for display only."
       : d.locationDisputed ? "Location under review. Distance withheld."
       : sourcePoint(e) ? "These coordinates were supplied with the record. Their accuracy can vary."
       : "Place reference. The precise observation site is unknown.");
@@ -121,6 +124,19 @@
       '<div class="review-excerpts" tabindex="0">' + pieces.join("") + "</div></details>";
   }
 
+  function textEvidence(t, p) {
+    if (!t) return "";
+    const split = t.separator === -1 ? "" : " One missing space was restored at character " + t.separator + ".";
+    const note = t.suffix.startsWith("nuforc") ? " The copy also contains a NUFORC note." : "";
+    const overlap = !t.otherNumber ? "" : p("NUFORC-" + t.otherNumber + " shares a substantial passage. " +
+      (t.kind === "resubmission" ? "The later submission mentions a previous report." :
+        t.kind === "days" ? "The two numbers have different dates." : "The two numbers share a date and time.") +
+      " Different report numbers still count separately.");
+    return p("NUFORC row " + t.sourceRow + " and UPDB row " + t.copyRow +
+      " have the same recorded minute. After removing the export heading, the complete normalized report matches (" +
+      n(t.characters) + " characters, " + n(t.distinct) + " distinct words)." + split + note) + overlap;
+  }
+
   function pairEvidence(pair, p) {
     if (!pair) return "";
     const labels = {
@@ -155,7 +171,9 @@
           p("Only these days match the overlap filter. Each selection counts this entry once. Exact-day views exclude it.")
         : calendar.action === "range"
           ? p("Reported period · " + calendar.days.join(" through ") + ". Exact-day views exclude it.")
-          : e.date_precision === "exact_day" ? p("Retained occurrence day · " + e.sort_date_iso)
+          : calendar.action === "month"
+          ? p("Reported month · " + calendar.days[0].slice(0,7) + ". Exact-day views exclude it.")
+          : e.date_precision === "exact_day" ? p("Reviewed occurrence day · " + e.sort_date_iso)
           : e.sort_date_iso ? p("The previous " + e.date_precision + " precision is retained.")
           : p("Day withheld. Find this entry in All Time with the known-day filter off.");
       const original = calendar.original && calendar.original !== e.sort_date_iso && !calendar.original.startsWith("0000-")
@@ -206,7 +224,7 @@
       " precedes the original catalog occurrence by more than one calendar day. No reporting delay is inferred."));
     if (d.counterpart) {
       const partner = lookup(Number(d.counterpart));
-      const referencePair = reference?.ref || review.placeFor(d.counterpart)?.ref;
+      const referencePair = reference?.ref || center || review.placeFor(d.counterpart)?.ref || review.centerFor(d.counterpart);
       const link = d.account ? d.account + (calendar?.action === "text"
         ? " · matching native ID and substantial narrative. The account supports a shared occurrence day despite different source dates."
         : " · matching native ID, day and substantial narrative.") :
@@ -218,6 +236,7 @@
         (d.account ? p("When both entries match, account mode uses " +
           (review.preferred(review.link(e.event_id)) === review.link(e.event_id)[1] ? "the UPDB copy." : "the direct entry.") +
           " This link does not establish an independent incident.") : "") +
+        textEvidence(review.transcriptFor(e.event_id), p) +
         pairEvidence(note?.pair, p) +
         (d.typeDisagreement ? p("The two craft classifications differ.") : "") +
         (d.locationGapKm ? p("The catalog markers are about " + n(d.locationGapKm) + " km apart. " +
@@ -237,7 +256,8 @@
         " · " + reference.ref.authority_ids.join(" · ")) +
         p("This marker is excluded from connections, analysis grids and fine-distance comparisons.");
       else if (center) place += p("This point is the area center for " + center.name + " (GeoNames " + center.authority +
-        "). The precision was broadened from city to " + center.precision + ".");
+        "). The precision was broadened from city to " + center.precision +
+        ". This marker is excluded from connections, analysis grids and fine-distance comparisons.");
       else if (e.geography_display_only) place += p("A proposed photographer viewpoint, shown for context only. Country and distance comparisons are unassigned.");
       else if (d.countryFlag) place += p("The point falls outside broad review bounds for " + d.countryFlag +
         ". A border, offshore location or transcription issue may explain this. The point is unchanged and withheld from fine-distance comparisons.");
@@ -321,12 +341,13 @@
     "grouped_source_day_count","earliest_member_day","latest_member_day","damaged_source_rows",
     "date_decision","candidate_days","original_sort_day","group_flags","member_dates_roles","group_identity_check",
     "place_decision","place_authorities","place_evidence","reference_country","reference_region","pair_check",
-    "preferred_when_both","damaged_spans","copy_readings"];
+    "preferred_when_both","damaged_spans","copy_readings","nuforc_row","updb_row","matching_characters",
+    "distinct_words","restored_space_offset","copy_suffix","minute_matches","other_number","shared_text_note","reference_gap"];
 
   function csvRow(e, byAccount) {
     const d = review.describe(e);
     const note = review.noteFor(e.event_id);
-    const when = review.calendarFor(e.event_id);
+    const when = review.calendarFor(e.event_id), proof = review.transcriptFor(e.event_id);
     const where = review.placeFor(e.event_id), center = review.centerFor(e.event_id);
     const bounds = e.date_review?.intervals || (e.date_recovery_contract && e.date_iso
       ? [[e.date_iso, e.end_date_iso || e.date_iso]] : e.date_precision === "exact_day" && e.sort_date_iso
@@ -337,7 +358,7 @@
       bounds.map(pair => pair.join("/")).join("|"), d.reason || e.date_review?.reason || "",
       d.dayFlag && "day:" + d.dayFlag, e.location_raw, e.lat, e.lon, e.coordinate_source, e.location_precision,
       e.has_coordinates ? locations.get(placeKey(e)) : null, sourcePoint(e) ? sourceLocations.get(sourceKey(e)) : null,
-      d.locationDisputed, d.countryFlag, !!e.geography_display_only, d.boundary, e.type, e.craft_type_inferred,
+      d.locationDisputed, d.countryFlag, !!(e.geography_display_only || center), d.boundary, e.type, e.craft_type_inferred,
       e.chunk_id, e.detail_index, "all_source_coordinates_6dp_lt10_v1",
       !!(e.has_coordinates && sourcePoint(e) && !d.locationDisputed && !d.boundary &&
         sourceLocations.has(sourceKey(e)) && sourceLocations.get(sourceKey(e)) < 10),
@@ -354,7 +375,12 @@
           d.locationGapKm && (where?.ref || review.placeFor(d.counterpart)?.ref) ? "linked_reference_gap" : ""),
       d.account && "event:" + review.preferred(review.link(e.event_id)),
       note?.damaged?.reduce((sum,item) => sum + item.total, 0),
-      note?.damaged?.reduce((sum,item) => sum + item.readable, 0)].map(csvCell).join(",");
+      note?.damaged?.reduce((sum,item) => sum + item.readable, 0),
+      proof?.sourceRow, proof?.copyRow, proof?.characters, proof?.distinct,
+      proof?.separator > 0 ? proof.separator : "", proof?.suffix, proof && true,
+      proof?.otherNumber && "NUFORC-" + proof.otherNumber, proof?.kind,
+      d.locationGapKm && (where?.ref || review.placeFor(d.counterpart)?.ref || center || review.centerFor(d.counterpart))
+        ? (d.account ? "linked_reference_gap" : "unconfirmed_reference_gap") : ""].map(csvCell).join(",");
   }
 
   async function downloadSelection() {

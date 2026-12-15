@@ -9863,7 +9863,7 @@
   }
 
   function catalogFacetWorkerUrl() {
-    return resolveAssetPath("./catalog_filter_worker.js?v=2026-12-14-integrity-v2");
+    return resolveAssetPath("./catalog_filter_worker.js?v=2026-12-14-integrity-v3");
   }
 
   function catalogFacetWorkerEnabled() {
