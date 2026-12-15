@@ -1,0 +1,402 @@
+{
+  "release": "catalog-integrity-20261214.2",
+  "datePacific": "2026-12-14",
+  "production": "https://ufo-timeline.pages.dev",
+  "versioned": "https://33044e75.ufo-timeline.pages.dev",
+  "deployment": "33044e75-423c-4dc6-9632-132bc5e8d7d9",
+  "retainedRollback": "https://55fd6283.ufo-timeline.pages.dev",
+  "priorRollbackSuperseded": "5d6ad242",
+  "sourceCommit": "97526744299c3b90b95054ce3e262dab90ec2a5e",
+  "sourceBaseline": "2d69860b5afa3396297978f3cb2596309c71f48e",
+  "priorTreeSha256": "7170aa3aac027377aacbe2cd79bf808f86faa44d44dc6ce9f6ea60806923f951",
+  "treeSha256": "46180a5e786962781acfd3b91dfab2a9a7fade3acc9b20893840bd6d520e278e",
+  "fileCount": 271,
+  "bytes": 55790119,
+  "uploadedChanges": 26,
+  "existingAssets": 244,
+  "headersUploaded": true,
+  "verificationSha256": "c7cb1469e17fefece2ca53fd7919572da751b42f0a261fba2f62617e0fddd779",
+  "delivery": {
+    "requests": 347,
+    "perHost": {
+      "https://ufo-timeline.pages.dev": 295,
+      "https://33044e75.ufo-timeline.pages.dev": 27,
+      "https://55fd6283.ufo-timeline.pages.dev": 25
+    },
+    "publicPaths": 269,
+    "changedAssets": 26,
+    "rollbackChangesChecked": 24,
+    "unexpectedBytes": 0,
+    "retries": 0,
+    "responsesWithAnalyticsRemoved": 8,
+    "normalizedGzip": 0,
+    "normalization": "Remove the injected Cloudflare Pages Analytics comment block from HTML before hashing. Compare all 269 public files and the root, plus versioned changes. The host consumes _headers and .nojekyll is a repository marker.",
+    "hashes": {
+      "analysis_stats.js": "e601377f4739a26c5fe4329ac12279395f7932a9ba386a1737f3cba138b4a427",
+      "analysis_view.js": "a22b42ae5eb8f4555b0b9db3ee1a29c3f80764e4454d67633cf4a11148edf3a1",
+      "app.js": "27610404555bacd9202d0bf6d655e3d170f6bb674d1584bff00f004086d55129",
+      "catalog_accounts.json.gz": "dfe1585559f730d6da41b7a090b2710e4630e327f97cd862b3f2edb89892d03a",
+      "catalog_dates.json.gz": "c0359ad2d8f8c9bd3816210dc18d7003c271745891a3a1d81341979f8c2fe8b6",
+      "catalog_filter_worker.js": "494b6ddf1d37801c366f3d2ecf3ffae9c6b5eb2800ddfd3b97f394556ec6d7e2",
+      "catalog_integrity.js": "05061284d92bed309887f57e8f4403df375416a9cc6e18802b88e9bd39591ef1",
+      "catalog_notes.json.gz": "095c797fa67c61fa496b0f0bc73b5b2ba0991d1239bad1c6511d54a3f6ed7542",
+      "data/analysis_v2/context_ufo_neighbors_v1.json.gz": "586c7543d3ea1ab9ffce7d06a5f27059656ab4502a2ad8611f9dae4995f73748",
+      "data/analysis_v2/manifest.json": "1f1a335592538f872fb9715f3138924e520512b487d39a118c45849c2a7cf296",
+      "data/analysis_v2/ufo_configuration_neighbors_v1.json.gz": "9f0b2fb5e4418f66a6f6b20c2c30559ce16eec4567ede23102ba4558a20f70c9",
+      "data/analysis_v2/ufo_configuration_points_v1.json.gz": "966fe7ce2b7b0524be86a4481f35a08ca2e83e95963106709d96ec783d959bee",
+      "data/analysis_v2/ufo_point_neighbors_v1.json.gz": "e0246e09116bd365c181ef92b2a91cd1da881504be119b6cafef660330d66b49",
+      "data/analysis_v2/ufo_spatial_points_v2.json.gz": "10ddd7b89aca063cf609bf8a727a4c357c60164c548988f84c0eb525d3f1a68d",
+      "data/app_config.json": "ca36e0346d5247a02d067daa3935f24371636861f700875637ddd501c9fe40d9",
+      "data/startup_profiles/france_1954_flap/progressive_manifest.json": "cd627c64f3b0f4c72f0b7572784e1d4a998ca15f692361e6e7b12f91f7eadbda",
+      "data/trace_intersection_feasibility_v1/manifest.json": "ba87fd8675b3f1ebedd395c5cb9ae1576db6cf490ba363d895721a0d791e4d1c",
+      "data/trace_intersection_feasibility_v1/strict_25km_7d_buffer1.json": "95d3095523d212c307fd946828347ff0fcbfa55df1e3a4e9fd3a8a7815a6be48",
+      "data/trace_intersection_feasibility_v1/strict_25km_7d_buffer5.json": "9e658c707d8c7de498bf3199780ec68127a28a6cc6da6336c26eec7e4107abec",
+      "index.html": "2a0ad03bd148b50eeedb606aa8d57d60eec7b17973f7ed9137e33f0544310c3c",
+      "integrity_view.js": "3048410027050256915c5bc7ba4fa45855f61d41a4df473267b77dca60cd57ae",
+      "landing_site_analysis.js": "81434987d8724047967720ea6acd9b3cf74dfe185b5ede4ed9c357b78b7af8c1",
+      "landing_source_review.js": "4f4240b9341430c33ae059e2abe1fa4fb6ecc4a648419fbf6f92d488cffe03bb",
+      "quality_detail_overlay.js": "f6cfd065c1343deaae5fa9a9c2685f214ed9eeb75bb87d703a97c2cd1c528294",
+      "source_reference_index.js": "e97f93e43bcaeba5dcce904e4c49ab4439259c47e59312e9dda0fa134ffdd68a",
+      "styles.css": "24cea050ff97dbd9fe666ab763d0fe18e3120ffa8cd9cebea35d0d087b361eb2"
+    }
+  },
+  "browser": {
+    "chromium": "159.0.8154.59",
+    "start": {
+      "v": "2026-12-14.2",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        760,
+        711
+      ],
+      "ready": 25280,
+      "terms": "1 linked account · 711 mapped (93.6%)",
+      "active": true,
+      "retained": 760,
+      "cal": false,
+      "calPacked": false,
+      "status": "Analysis available",
+      "act": "—",
+      "locked": true,
+      "spatial": "Spatial evidence loads only when this section is requested."
+    },
+    "geography": {
+      "v": "2026-12-14.2",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        760,
+        711
+      ],
+      "ready": 25280,
+      "terms": "1 linked account · 711 mapped (93.6%)",
+      "active": true,
+      "retained": 760,
+      "cal": false,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis ready",
+      "act": "760",
+      "locked": false,
+      "spatial": "Spatial evidence loads only when this section is requested."
+    },
+    "spatial": {
+      "v": "2026-12-14.2",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        760,
+        711
+      ],
+      "ready": 25280,
+      "terms": "1 linked account · 711 mapped (93.6%)",
+      "active": true,
+      "retained": 760,
+      "cal": false,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis ready",
+      "act": "760",
+      "locked": false,
+      "spatial": "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates."
+    },
+    "calvine": {
+      "v": "2026-12-14.2",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        1,
+        1
+      ],
+      "ready": 25280,
+      "terms": "0 linked accounts · 1 mapped (100.0%)",
+      "active": true,
+      "retained": 1,
+      "cal": true,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis available",
+      "act": "760",
+      "locked": false,
+      "spatial": "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates."
+    },
+    "marker": {
+      "id": "2681305045272129",
+      "lat": 56.76,
+      "lon": -3.99
+    },
+    "single": {
+      "v": "2026-12-14.2",
+      "accountsReady": true,
+      "counts": [
+        702893,
+        600033,
+        1,
+        1
+      ],
+      "ready": 25280,
+      "terms": "0 linked accounts · 1 mapped (100.0%)",
+      "active": true,
+      "retained": 1,
+      "cal": true,
+      "calPacked": false,
+      "geo": "Country assignments loaded. Reviewed place references use the source region and stay outside analysis grids. Unknown countries remain unassigned.",
+      "status": "Analysis ready",
+      "act": "1",
+      "locked": false,
+      "spatial": "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates."
+    },
+    "evidence": [
+      {
+        "id": "4071424741316162",
+        "checked": true
+      },
+      {
+        "id": "3671913596564318",
+        "checked": true
+      },
+      {
+        "id": "3000270046644380",
+        "checked": true
+      },
+      {
+        "id": "1983703296560020",
+        "checked": true
+      }
+    ],
+    "pass": true,
+    "viewport": [
+      1440,
+      900
+    ],
+    "responses": {
+      "secondaryFailures": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "missing": 0,
+      "assets": {
+        "shell": 121,
+        "dataset": 90,
+        "tiles": 19
+      }
+    }
+  },
+  "sourceEvidence": {
+    "checks": {
+      "details": {
+        "2513837095136115": {
+          "matches": true,
+          "len": 722,
+          "glyphs": 0
+        },
+        "1983703296560020": {
+          "matches": true,
+          "len": 1639,
+          "glyphs": 0
+        },
+        "62381870251361": {
+          "matches": true,
+          "len": 354,
+          "glyphs": 0
+        },
+        "13512799801835": {
+          "matches": true,
+          "len": 2314,
+          "glyphs": 0
+        },
+        "744080179435003": {
+          "matches": true,
+          "len": 615,
+          "glyphs": 0
+        },
+        "2599300055177483": {
+          "matches": true,
+          "len": 732,
+          "glyphs": 0
+        },
+        "20439535722004": {
+          "matches": true,
+          "len": 777,
+          "glyphs": 0
+        },
+        "847335882708785": {
+          "matches": true,
+          "len": 609,
+          "glyphs": 0
+        },
+        "2418493782558048": {
+          "matches": true,
+          "len": 771,
+          "glyphs": 0
+        },
+        "2877488105523664": {
+          "matches": true,
+          "len": 629,
+          "glyphs": 0
+        },
+        "4797293666630": {
+          "matches": true,
+          "len": 769,
+          "glyphs": 4
+        }
+      },
+      "all": "Showing 1–10 of 210 pairs",
+      "related": "Showing 1–10 of 12 pairs",
+      "caseFocus": {
+        "tag": "SELECT",
+        "id": "orange_nsw"
+      },
+      "page": "https://cufos.org/PDFs/books/Physical_Traces.pdf#page=97",
+      "reverse": "Phillips #494",
+      "wide": [
+        1440,
+        1440,
+        1146,
+        1146
+      ],
+      "narrow": [
+        390,
+        390,
+        316,
+        316
+      ]
+    },
+    "responses": {
+      "secondaryFailures": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "missing": 0,
+      "assets": {
+        "shell": 128,
+        "dataset": 93,
+        "tiles": 12
+      }
+    }
+  },
+  "touchEmulation": {
+    "viewport": [
+      390,
+      844
+    ],
+    "browser": "159.0.8154.59",
+    "checks": [
+      {
+        "name": "records",
+        "day": "2018-01-07",
+        "n": 55,
+        "mapped": 48,
+        "once": false,
+        "known": true,
+        "caption": "7 linked accounts · 48 mapped (87.3%)",
+        "csvIDs": 55,
+        "includes": [
+          "3000270046644380",
+          "524943159280604"
+        ],
+        "excludes": []
+      },
+      {
+        "name": "switch",
+        "day": "2018-01-07",
+        "n": 48,
+        "mapped": 41,
+        "once": true,
+        "known": true,
+        "caption": "7 copies hidden · 41 mapped (85.4%)",
+        "csvIDs": 48,
+        "includes": [
+          "3000270046644380"
+        ],
+        "excludes": [
+          "524943159280604"
+        ]
+      },
+      {
+        "name": "overlap",
+        "day": "1962-07-01",
+        "n": 200,
+        "mapped": 149,
+        "once": false,
+        "known": false,
+        "caption": "0 linked accounts · 149 mapped (74.5%)",
+        "csvIDs": 200,
+        "includes": [
+          "2408788119233009"
+        ],
+        "excludes": []
+      },
+      {
+        "name": "restored",
+        "day": "2018-01-07",
+        "n": 48,
+        "mapped": 41,
+        "once": true,
+        "known": true,
+        "caption": "7 copies hidden · 41 mapped (85.4%)",
+        "csvIDs": 48,
+        "includes": [
+          "3000270046644380"
+        ],
+        "excludes": [
+          "524943159280604"
+        ]
+      }
+    ],
+    "monthExcludedWhenExact": true,
+    "responses": {
+      "secondaryFailures": 0,
+      "failedRequests": 0,
+      "pageErrors": 0,
+      "missing": 0,
+      "assets": {
+        "shell": 105,
+        "dataset": 81,
+        "tiles": 4
+      }
+    }
+  },
+  "exampleLinks": {
+    "allRecords": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrEMAxF76K1JliylTi5QzfdGi-M4ykhnnhIHGgpvXvxtJQWutJD-uhJzhHSINp6dPxDGiGeRy038OgMvsPKCSYahC3CyvbBxn54dNKm9ArTZeyoZz0SKW15EMstqmC6qI7F6pFYj0JWyCCsJsJEHQvC2sMEsWzX5eXc0wxtKWmEkHOzk0HnPToH1yXXtB-AEGIs51afypzA4zXkI3l0vULVKWlEqLoHaBypVfP7oV4Q7mk_lqOmrbbOwCgeSfVIbJorh7cvVdzLvdU51PRccvN9X0bmbzJsyy3kf7P-E_1vcc9mAQAA",
+    "linkedOnce": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PQWrEMAxF76K1JliylTi5QzfdGi-M4ykhnnhIHGgpvXvxtJQWutJD-uhJzhHSINp6dPxDGiGeRy038OgMvsPKCSYahC3CyvbBxn54dNKm9ArTZeyoZz0SKW15EMstqmC6qI7F6pFYj0JWyCCsJsJEHQvC2sMEsWzX5eXc0wxtKWmEkHOzk0HnPToH1yXXtB-AEGIs51afypzAY93P5NH1ClWnpBGh6h6gcaRWze9_ekG4p_1Yjpq22joDo3gk1SOxaaoc3r5McS_3VudQ03PJTfd9GJm_ybAtt5D_zfpP6IUa6WUBAAA",
+    "july": "https://ufo-timeline.pages.dev/#view=3.g.H4sIAAAAAAAACm2PS2rFMAxF96KxEiz5k88eOunUeGAcp4T4xY_YgZbSvRe_ltJCRzpIFx3JWsKOB0UOLf-QRAhXqfkGDq3Cd9g5wtzxoAlh5_HBkj4cWt2m9ApzN_VkWE5EQo486JFbVMDciZ71KCdiOWkaNSmEXQWYqWeNsBuYIeRj3V6uMy7QlpJE8Ck1Oym0ziELtBbWLdV4FkDwIeTrqE95ieBw9alEh9YIFL3QjQhF_wCJU3vJqN8_GY1wj2fZSo1HbZ2BUTskYZBYNVfyb1-qcOZ7q4uv8Tmn5vs-jtTfpD-2m0__Zt0n-P0Ea2kBAAA"
+  },
+  "storageAtVerification": {
+    "stageTree": "46180a5e786962781acfd3b91dfab2a9a7fade3acc9b20893840bd6d520e278e",
+    "stageNewBytes": 14232123,
+    "unchangedHardLinks": 245,
+    "approximateGitObjectBytesC": 8461945,
+    "estimatedCheckoutGrowth": 1712294,
+    "supportBytes": 187833017,
+    "estimatedDBytes": 203777434,
+    "estimatedCombinedBytes": 212239379,
+    "reproducibleUnitFixtures": 92569514,
+    "retainedNewOver100MiB": [],
+    "temporaryOver100MiB": [],
+    "r2NewBytes": 0
+  }
+}
