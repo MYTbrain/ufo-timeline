@@ -1,3 +1,5 @@
+import analysisDeadline from "../analysis_deadline.js";
+import CatalogReview from "../catalog_integrity.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -18,7 +20,10 @@ function workerFixture(withEncounters = false) {
     self.UFOEncounterEvidence = context.UFOEncounterEvidence;
   }
   for (const name of ["analysis_stats.js", "catalog_filter_worker.js"]) vm.runInContext(fs.readFileSync(name, "utf8"), context);
-  const send = message => { messages.length = 0; self.onmessage({ data: message }); assert.equal(messages.length, 1); return messages[0]; };
+  const send = message => { messages.length = 0; self.onmessage({ data: message }); const replies = messages.filter(m => m.type !== "analysisRequestStarted");
+    assert.equal(replies.length, 1);
+    if (messages.length > 1) assert.equal(messages[0].requestId, message.requestId);
+    return replies[0]; };
   const base = { source: "fixture", type: "Disk", craftType: "disc_saucer", mapped: true, precision: "city",
     datePrecision: "exact_day", lat: 40, lon: -75, craftConfidence: "high" };
   const rows = [
@@ -101,9 +106,13 @@ const context = vm.createContext({ runtime, state, startup: { fullCatalogReady: 
   analysisWitnessCountArtifactHashes: hashes, analysisColorArtifactHashes: hashes, analysisCoordinateEvidenceArtifactHashes: hashes,
   LOW_PRECISION_VALUES: new Set(["country", "unknown"]), ensureCatalogFacetWorker: () => worker,
   scheduleAnalysisCompute: (...args) => scheduled.push(args),
-  setTimeout(fn, delay) { assert.ok([30000, 8000, 15000, 45000].includes(delay)); const id = ++nextTimer; timers.set(id, fn); return id; },
+  setTimeout(fn, delay) { assert.ok([30000, 60000, 120000, 45000].includes(delay)); const id = ++nextTimer; timers.set(id, fn); return id; },
   clearTimeout(id) { timers.delete(id); } });
 context.window = context;
+context.CATALOG_REVIEW = CatalogReview;
+context.window.UfoAnalysisDeadline = (worker, id, callback, duration) =>
+  analysisDeadline(worker, id, callback, duration, context.window);
+
 const projectionLoaders = ["ensureAnalysisGeographyArtifact", "ensureAnalysisDurationArtifact", "ensureAnalysisTimeOfDayArtifact", "ensureAnalysisWitnessCountArtifact", "ensureAnalysisColorArtifact"];
 for (const name of projectionLoaders) context[name] = () => Promise.resolve(true);
 const flushPreparation = () => new Promise(resolve => setImmediate(resolve));

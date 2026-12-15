@@ -37,7 +37,7 @@ def test_case_picker_and_direction_controls_have_accessible_unique_targets():
     assert not [element_id for element_id, count in parser.ids.items() if count != 1]
     for element_id in (
         "filter-famous-cases", "famous-case-search", "famous-case-search-status",
-        "famous-case-details", "area-direction-summary", "area-direction-summary-body",
+        "famous-case-availability-help", "area-direction-summary", "area-direction-summary-body",
         "results-famous-case-summary", "results-case-context",
     ):
         assert parser.ids[element_id] == 1
@@ -54,7 +54,13 @@ def test_full_case_context_has_a_dedicated_results_location():
     assert summary[0] == "section"
     assert summary[1]["aria-label"] == "Selected famous case"
     assert "hidden" in summary[1]
-    assert "hidden" in parser.elements["famous-case-details"][1]
+    # The picker and results share one expandable details section, mounted
+    # dynamically in the results pane so the case cannot appear twice.
+    assert parser.ids["famous-case-details"] == 0
+    app = (ROOT / "app.js").read_text(encoding="utf-8")
+    assert "<details data-case-results-details>" in app
+    assert "els.resultsFamousCaseSummary.hidden = !activeCase" in app
+    assert "bindFamousCaseActions(els.resultsFamousCaseSummary)" in app
     assert (
         markup.index('id="results-pane-shell"')
         < markup.index('id="results-famous-case-summary"')
@@ -71,9 +77,11 @@ def test_case_direction_and_legend_dependencies_ship_before_the_app():
         "trace_neighborhood.js": "2026-10-08-corpus-timing-v3",
         "trace_direction_summary.js": "2026-10-30-compact-legend-v13",
         "legend_controls.js": "2026-10-06-legend-case-labels-v3",
-        "famous_case_presets.js": "2026-10-30-case-availability-v11",
+        "famous_case_presets.js": "2026-11-29-famous-five",
         "famous_case_availability.js": "2026-10-30-case-availability-v11",
-        "share_view.js": "2026-10-31-share-view-v3",
+        "share_view.js": "2026-12-14.1",
+        "catalog_integrity.js": "2026-12-14.1",
+        "integrity_view.js": "2026-12-14.1",
     }
     for filename, token in expected.items():
         assert (ROOT / filename).is_file()
@@ -85,6 +93,5 @@ def test_case_direction_and_legend_dependencies_ship_before_the_app():
     worker_source = (ROOT / "catalog_filter_worker.js").read_text(encoding="utf-8")
     worker_version = re.search(r'ANALYSIS_RUNTIME_CACHE_KEY\s*=\s*"([^"]+)"', worker_source)
     assert worker_version, "The worker declares its runtime cache version"
-    # This shell-only change has its own cache key; unchanged worker dependencies
-    # retain their existing version.
-    assert parse_qs(app_urls[0].query).get("v") == ["2026-10-31-share-view-v3"]
+    assert worker_version.group(1) == "2026-12-14.1"
+    assert parse_qs(app_urls[0].query).get("v") == [worker_version.group(1)]

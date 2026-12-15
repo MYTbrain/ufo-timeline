@@ -1,3 +1,5 @@
+import analysisDeadline from "../analysis_deadline.js";
+import CatalogReview from "../catalog_integrity.js";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -24,7 +26,7 @@ const worker = {
 const runtime = {catalogFacetWorkerRowsQueued:1,analysisRequestId:0,analysisCancellationGeneration:0,
   analysisComputeScheduleGeneration:0,analysisWorkerFlight:null,analysisCache:new Map(),
   analysisComparisonDirtyComponents:new Set(),analysisComparisonPerformanceSamples:[],analysisComparisonRequestId:0,
-  analysisPerformanceSamples:[],analysisV2OverviewManifestRequested:true,discardedWorkerResults:0,
+  analysisPerformanceSamples:[],analysisInitialProjectionsSettled:true,analysisV2OverviewManifestRequested:true,discardedWorkerResults:0,
   analysisViewController:{setAnalysisState(){},setComputationPhase(){},setSectionState(){},renderAnalysisResult(result){rendered.push(result);}}};
 const state = {activeView:"analysis",filterGeneration:1};
 let artifactVersion = 0;
@@ -47,10 +49,13 @@ const context = vm.createContext({console,Promise,Date,URL,Object,Number,String,
     pending.signature===cacheKey(snapshot()) && pending.generation===state.filterGeneration &&
     pending.cancellationGeneration===message.cancellationGeneration);},
   setAnalysisMapOnlyControlsAvailable:noop,restoreMapAfterAnalysis:()=>{mapRestores+=1;},pausePlayback:noop});
+context.CATALOG_REVIEW = CatalogReview;
+context.window.UfoAnalysisDeadline = (worker, id, callback, duration) =>
+  analysisDeadline(worker, id, callback, duration, context.window);
 context.document = {baseURI:"http://127.0.0.1:8168/",getElementById:()=>null};
 context.resolveAssetPath = value => value;
 context.fetch = url => new Promise(resolve=>artifactLoads.set(url,resolve));
-context.ensureAnalysisV2Manifest = url => new Promise(resolve=>artifactLoads.set(url,manifest=>resolve(manifest)));
+context.ensureAnalysisV2Manifest = url => new Promise(resolve=>artifactLoads.set(new URL(url, context.document.baseURI).toString(),manifest=>resolve(manifest)));
 context.ensureWorldReferenceData = ()=>Promise.resolve({});
 for(const [setter,flag] of [["setAnalysisDurationArtifactInWorker","analysisDurationWorkerReady"],
   ["setAnalysisTimeOfDayArtifactInWorker","analysisTimeOfDayWorkerReady"],
@@ -84,7 +89,8 @@ assert.equal(posted.length,1);assert.equal(posted[0].analysisPhase,"quick");
 const loaders = [context.ensureAnalysisTimeOfDayArtifact(),context.ensureAnalysisDurationArtifact(),context.ensureAnalysisGeographyArtifact()];
 for(const [index,path] of ["analysis_time_of_day_v1","analysis_duration_v1","analysis_v2"].entries()){
   const manifest = {releaseId:path,artifacts:{}};
-  const resolver = artifactLoads.get("http://127.0.0.1:8168/data/"+path+"/manifest.json");
+  const suffix = path === "analysis_v2" ? "?v=" + CatalogReview.version : "";
+  const resolver = artifactLoads.get("http://127.0.0.1:8168/data/"+path+"/manifest.json"+suffix);
   assert.equal(typeof resolver,"function");
   resolver(path==="analysis_v2"?manifest:{ok:true,json:()=>Promise.resolve(manifest)});
   await loaders[index];await runImmediateTimers();

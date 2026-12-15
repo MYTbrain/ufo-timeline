@@ -11,7 +11,15 @@ if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const BASE_URL = process.env.UFO_ENCOUNTER_DELIVERY_BASE_URL || "http://127.0.0.1:8168/";
 assert.equal(new URL(BASE_URL).hostname, "127.0.0.1", "Delivery QA remains loopback-only");
 assert.equal(new URL(BASE_URL).protocol, "http:");
-const VERSION = "2026-10-13-encounter-map-v6";
+const VERSION = "2026-12-14.1";
+const pins = {
+  "app.js": VERSION,
+  "analysis_view.js": VERSION,
+  "encounter_map.js": VERSION,
+  "analysis_comparisons_view.js": "2026-10-18-encounter-quality-v1",
+  "encounter_evidence.js": "2026-10-18-startup-performance-v1",
+  "encounter_analysis.css": "2026-10-18-encounter-quality-v1"
+};
 const MAX_RESPONSE_BYTES = 24 * 1024 * 1024;
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const statuses = [];
@@ -54,7 +62,7 @@ function idsInHtml(html, ids) {
 }
 
 const [configResponse, htmlResponse] = await Promise.all([
-  getLocal("data/app_config.json"), getLocal("whole-site.html"),
+  getLocal("data/app_config.json"), getLocal("index.html"),
 ]);
 const config = jsonOf(configResponse);
 assert.equal(config.encounterEvidence?.enabled, true, "Final encounter delivery must be enabled explicitly");
@@ -117,12 +125,12 @@ const controlIds = ["encounter-filter-panel", "encounter-abduction-filter", "enc
   "analysis-abduction-craft-chart", "analysis-encounter-time-chart", "analysis-encounter-coverage-chart", "analysis-encounter-source-chart"];
 idsInHtml(html, controlIds);
 idsInHtml(html, ["map-legend-panel", "map-control-cluster", "map-control-section-sightings", "map-control-section-traces"]);
-const changedHtmlAssets = ["app.js", "analysis_view.js", "analysis_comparisons_view.js", "encounter_evidence.js", "encounter_analysis.css"];
-for (const path of changedHtmlAssets) assert.ok(html.includes(path + "?v=" + VERSION), "Changed runtime has a stale served cache token: " + path);
+const changedHtmlAssets = Object.keys(pins);
+for (const path of changedHtmlAssets) assert.ok(html.includes(path + "?v=" + pins[path]), "Changed runtime has a stale served cache token: " + path);
 assert.ok(html.indexOf("encounter_evidence.js?") < html.indexOf("app.js?"), "Encounter module must load before the app");
 const resourcePaths = [...changedHtmlAssets, "catalog_filter_worker.js", "analysis_stats.js", "analysis_encounter_context.js", "trace_neighborhood.js", "styles.css",
   "ui/accepted-workspace/analysis-navigation.js", "ui/accepted-workspace/analysis-view-groups.js", "encounter_atlas_query.js"];
-const resources = await Promise.all(resourcePaths.map((path) => getLocal(path + "?v=" + VERSION)));
+const resources = await Promise.all(resourcePaths.map((path) => getLocal(path + "?v=" + (pins[path] || VERSION))));
 const workerText = resources[resourcePaths.indexOf("catalog_filter_worker.js")].bytes.toString("utf8");
 assert.ok(workerText.includes('ANALYSIS_RUNTIME_CACHE_KEY = "' + VERSION + '"'), "Worker import cache token must match this encounter release");
 const appText = resources[resourcePaths.indexOf("app.js")].bytes.toString("utf8");
@@ -132,7 +140,7 @@ assert.ok(traceText.includes('"Disc / saucer"') && appText.includes("CRAFT_TYPE_
   appText.includes('"Close encounter / occupant / abduction"'), "Native craft and encounter legend definitions must be preserved");
 const receipt = {
   schemaId: "ufo-encounter-local-delivery-check-v1", checkedAtUtc: new Date().toISOString(),
-  previewUrl: BASE_URL + "whole-site.html", releaseId: manifest.releaseId, catalogCount: manifest.catalogCount,
+  previewUrl: BASE_URL + "index.html", releaseId: manifest.releaseId, catalogCount: manifest.catalogCount,
   rowCount: index.rowCount, manifestHttpSha256: hash(manifestResponse.bytes),
   gzipSha256: artifact.gzipSha256, observedGzipSha256: isGzip ? hash(payloadResponse.bytes) : null,
   decodedSha256: hash(decodedBytes), gzipBytes: artifact.gzipBytes, decodedBytes: decodedBytes.length,
@@ -141,13 +149,13 @@ const receipt = {
   beingReportCount: snapshot.beingReportCount, abductionReportedCount: snapshot.abductionReportedCount,
   ambiguousAbductionCount: snapshot.ambiguousAbductionCount, taxonomyKeys: index.taxonomy.map((entry) => entry.key),
   staticChecks: { uniqueControlAndChartIds: controlIds, preservedNativeLegend: true, preservedMapControls: true,
-    changedRuntimeCacheTokens: VERSION, moduleBeforeApp: true },
+    changedRuntimeCacheTokens: pins, moduleBeforeApp: true },
   resources: statuses,
   browserValidation: "not_performed_by_this_check", visualValidation: "pending_browser_review",
   limitation: "HTTP delivery and source-contract checks do not confirm interactive browser behavior or visual layout.",
   newFilesOver100MiB: [], canonicalCorpusCopied: false,
 };
-const output = new URL("../docs/qa/encounter-complete-20261013/delivery.json", import.meta.url);
+const output = new URL("../docs/qa/catalog-integrity/encounter-delivery.json", import.meta.url);
 await fs.mkdir(new URL(".", output), { recursive: true });
 await fs.writeFile(output, JSON.stringify(receipt, null, 2) + "\n", "utf8");
 console.log(JSON.stringify({ status: "passed", rowCount: index.rowCount, catalogCount: index.catalogCount,

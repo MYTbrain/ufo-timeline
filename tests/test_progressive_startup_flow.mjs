@@ -34,10 +34,12 @@ function fixture() {
     canonicalWebArtifacts: { summaryManifest: [{}, {}] } };
   const payload = { events: initial, traceEventOrder: [7], traceChronology: {}, scope: "Mapped initial window",
     dateRange: { start: "1954-09-01", end: "1954-11-30" }, filterValues: {} };
-  const context = vm.createContext({ startup, runtime, state, catalog, console, Promise, Map, Object, Error,
+  const context = vm.createContext({ els: { traceEndpointsOnly: {checked:false} }, startup, runtime, state, catalog, console, Promise, Map, Object, Error,
     OVERLAY_DEFINITIONS: { air: {} }, STARTUP_PROGRESS: { ready: 100 }, MAP_DEFAULT_INITIAL_ZOOM: 4,
     PACKED_TRACE_ARTIFACT_KINDS: { eventIndex: "event_index" },
-    document: {}, window: { location: { search: "?progressiveStartup=1" },
+    document: {}, window: { location: { search: "?progressiveStartup=1", href: "https://example.test/?progressiveStartup=1" },
+      UfoShareView: { hasViewUrl() { return false; } },
+      addEventListener(type) { calls.push("bound " + type); },
       UFOStartupCatalogUI: { create() { return { update(value) { uiStates.push({ ...value }); }, dispose() {} }; } },
       UfoProgressiveCatalogRuntime: {},
       CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
@@ -81,9 +83,12 @@ function fixture() {
   for (const name of ["ensureWorldReferenceData", "loadCanonicalWebArtifactsRuntime", "loadDetailQualityOverlayRuntime",
     "loadAnalysisRepairDetailOverlayRuntime", "populateBasemapOptions", "attachEventHandlers", "setBasemap",
     "syncOverlayVisibility", "ensureOverlayLayer"]) context[name] = async () => {};
+  context.ensureMappingRecoveryDetailOverlayLoaded = async () => {};
+  context.applyOccurrenceDateReview = event => event;
+  context.applyLocationLabelOverlay = event => event;
   context.ensureDetailQualityOverlayLoaded = context.loadDetailQualityOverlayRuntime;
   context.ensureAnalysisRepairDetailOverlayLoaded = context.loadAnalysisRepairDetailOverlayRuntime;
-  for (const name of ["progressiveStartupRequested", "progressiveInitialMapActive", "updateProgressiveCatalogUi",
+  for (const name of ["initializeSharedNavigation", "restoreInitialSharedView", "progressiveStartupRequested", "progressiveInitialMapActive", "updateProgressiveCatalogUi",
     "initializeProgressiveStartup", "promoteProgressiveCatalog", "startProgressiveCatalogBackground", "applyStartupFitBeforeReady",
     "traceLinkedVisibilityAffectsRendering"])
     vm.runInContext(actualFunction(name), context);
@@ -121,11 +126,14 @@ ready.state.timeRangeStartOrdinal = 110; ready.state.timeRangeEndOrdinal = 190;
 ready.background.resolve(); await sameLoading;
 assert.equal(ready.startup.fullCatalogReady, true);
 assert.equal(ready.analysisEnabled, true);
-assert.equal(ready.context.traceLinkedVisibilityAffectsRendering(), true,
-  "Changing to Ready activates final trace-linked visibility");
+assert.equal(ready.calls.filter(k=>k==="bound hashchange").length, 1);
+assert.equal(ready.context.traceLinkedVisibilityAffectsRendering(), false, "Links alone do not hide unrelated reports");
+ready.context.els.traceEndpointsOnly.checked = true;
+assert.equal(ready.context.traceLinkedVisibilityAffectsRendering(), true, "Explicit endpoint filtering is available");
+ready.context.els.traceEndpointsOnly.checked = false;
 for (const render of ["stats", "results"]) {
   const finalRender = ready.calls.filter(call => call && call.render === render).at(-1);
-  assert.deepEqual(finalRender, { render, phase: "Ready", traceLinked: true },
+  assert.deepEqual(finalRender, { render, phase: "Ready", traceLinked: false },
     "Final " + render + " must refresh after Ready, so its displayed population uses final visibility rules");
 }
 assert.deepEqual(ready.viewport, { center: [51, -1], zoom: 6 }, "Catalog promotion preserves the visitor's map view");
@@ -193,6 +201,7 @@ traceGate.resolve({ ready: true }); await tracePending.runtime.progressiveBackgr
 assert.equal(tracePending.startup.fullCatalogReady, true);
 
 const startupRoute = fixture();
+startupRoute.context.window.UfoShareView = {hasViewUrl: () => false};
 for (const search of ["", "?progressiveStartup=1", "?theme=dark"]) {
   startupRoute.context.window.location.search = search;
   assert.equal(startupRoute.context.progressiveStartupRequested(), true,
@@ -294,7 +303,9 @@ dateContext.reconcileTimeRangeWithExtent();
 assert.equal(dateState.timeRangeStartOrdinal, initialStart);
 assert.equal(dateState.timeRangeEndOrdinal, initialEnd);
 dateContext.setTimeRange(expandedExtent.minOrdinal, expandedExtent.maxOrdinal, { mode: "custom", autofitVisible: false });
-assert.equal(dateState.timeRangeMode, "full", "The existing full-extent shortcut still works after the global catalog is ready");
+assert.equal(dateState.timeRangeMode, "custom", "A bounded range spanning all known dates still excludes undated records");
+dateContext.setTimeRange(expandedExtent.minOrdinal, expandedExtent.maxOrdinal, { mode: "full", autofitVisible: false });
+assert.equal(dateState.timeRangeMode, "full", "An explicit All Time request includes undated records");
 const unsortedProfile = [
   { event_id: "late", sort_ordinal: 3, date_precision: "exact_day", has_coordinates: true },
   { event_id: "early", sort_ordinal: 1, date_precision: "exact_day", has_coordinates: true },
@@ -302,7 +313,10 @@ const unsortedProfile = [
 const orderRuntime = { progressivePromotion: false, progressiveEvents: unsortedProfile, catalogExactDayAscending: true };
 const orderStartup = { progressiveEnabled: true, fullCatalogReady: false };
 const orderState = { timelineDataVersion: 0, filterGeneration: 0, fullCatalogExtent: { minOrdinal: 1, maxOrdinal: 3 } };
-const orderContext = vm.createContext({ runtime: orderRuntime, startup: orderStartup, state: orderState,
+const {default: review} = await import("../catalog_integrity.js");
+const orderContext = vm.createContext({ els: {}, CATALOG_REVIEW: review,
+  regionSelectionShapesSignature: () => "", regionSelectionHasActiveShapes: () => false,
+  runtime: orderRuntime, startup: orderStartup, state: orderState,
   catalog: unsortedProfile.slice().reverse(), Map,
   currentFilterSelections: () => ({ keyword: "", legendColorMode: "craft_type" }),
   filtersWithoutMapLegendEventSelection: value => value,
@@ -311,7 +325,7 @@ const orderContext = vm.createContext({ runtime: orderRuntime, startup: orderSta
   sortFilteredCatalog: rows => rows.slice().sort((left, right) => left.sort_ordinal - right.sort_ordinal),
   ordinalToIso: value => String(value), reconcileTimeRangeWithExtent() {}, ensureVisibleTimelineExtentContainsSelection() {},
 });
-for (const name of ["progressiveInitialMapActive", "buildFilteredCatalogState", "applyFilteredCatalogState"])
+for (const name of ["nullableCatalogNumber", "eventHasExactDateEvidence", "eventHasSourceCoordinateEvidence", "progressiveInitialMapActive", "buildFilteredCatalogState", "applyFilteredCatalogState"])
   vm.runInContext(actualFunction(name), orderContext);
 const scopedFilter = orderContext.buildFilteredCatalogState(null);
 assert.equal(scopedFilter.preserveDateAscending, false, "Unsorted scoped rows cannot borrow the global catalog's sorted flag");

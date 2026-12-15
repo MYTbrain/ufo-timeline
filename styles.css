@@ -7734,18 +7734,19 @@ html.faithful-polish-preview #map {
   margin-bottom: 8px;
 }
 
-.results-heading-row {
+.results-panel-section .results-heading-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: 10px;
+  gap: 6px;
   margin-bottom: 6px;
 }
 
 .results-heading-inline {
-  display: grid;
-  justify-items: start;
-  gap: 3px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -7755,7 +7756,8 @@ html.faithful-polish-preview #map {
 
 .results-heading-controls {
   display: grid;
-  grid-template-columns: minmax(0, 118px) auto;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 5px;
   margin-left: auto;
@@ -7764,7 +7766,7 @@ html.faithful-polish-preview #map {
 
 .results-sort-field {
   min-width: 0;
-  width: 118px;
+  width: auto;
   margin: 0;
 }
 
@@ -9602,8 +9604,19 @@ html[data-active-primary-view="analysis"] .timeline-panel {
   font-weight: 700;
 }
 
+.analysis-export-option:not([hidden]), .analysis-export-feedback:not([hidden]) {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .4rem;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.analysis-export-option input { width: 1rem; height: 1rem; margin: 0; }
 .analysis-export-controls {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
 }
@@ -13707,3 +13720,85 @@ button[data-analysis-unavailable="true"]:disabled {
 }
 
 .landing-report-audit p { margin: 4px 0; }
+
+/* Keep the map and results usable at narrow widths and larger font scales. */
+.review-help, .review-population, .review-evidence p, .review-about p {
+  font-size: .83rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.review-help { margin: 0 0 .5rem 1.65rem; }
+.review-population, .review-about {
+  margin: .25rem 0 .55rem;
+  border: 1px solid var(--status-border);
+  border-radius: 8px;
+  background: var(--status-bg);
+  padding: .35rem .55rem;
+}
+.review-population[open] { max-height: min(30vh, 17rem); overflow: auto; }
+.review-population summary, .review-about summary { cursor: pointer; font-weight: 650; }
+.review-population summary:focus-visible, .review-about summary:focus-visible,
+#map-control-cluster button:focus-visible, .result-card-actions button:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+.review-population p, .review-about p { margin: .5rem 0; }
+.review-evidence { border-inline-start: 3px solid var(--focus-ring); padding-inline-start: .85rem; }
+.review-evidence p { margin: .3rem 0 .55rem; }
+.review-evidence button, .review-population button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.badge.review-tag { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+@media (min-width: 1024px) {
+  #map-control-cluster.is-collapsed {
+    max-height: calc(100% - 26px); overflow-y: auto; scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  #map-control-cluster.is-collapsed .map-control-quick-row { gap: 3px; }
+  #map-control-cluster.is-collapsed .map-control-quick-row button {
+    height: 32px; width: 32px; min-height: 32px;
+  }
+}
+@media (max-width: 700px) {
+  .hero-copy, .hero-copy .hero-title-row { width: 100%; max-width: none; padding-right: 0; }
+  .hero-copy .hero-title-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+  }
+  .hero-title-row h1 {
+    min-width: 0; max-width: none; width: 100%; padding: 0; font-size: 1.125rem; line-height: 1.2;
+  }
+  .hero-title-row .mobile-appearance-controls {
+    position: static; inset: auto; transform: none; display: flex; gap: 4px; align-self: start; justify-self: end;
+  }
+}
+
+
+.review-location { margin-block: .35rem; overflow-wrap: anywhere; }
+.review-location summary { font-weight: 700; cursor: pointer; }
+.review-location p { margin: .35rem 0; }
+.review-grade-actions { flex-wrap: wrap; gap: .42rem; }
+#about-data { grid-column: 1/-1; overflow-wrap: anywhere; }
+#about-data a { color: inherit; text-decoration: underline; }
+#analysis-review { max-width: 100%; margin-bottom: .85rem; }
+.analysis-section-status button, .analysis-computation-status button,
+.analysis-readiness-summary button { margin: .4rem .6rem; }
+
+
+.review-roles { font-size: .84rem; line-height: 1.45; margin-block: .6rem; }
+.review-roles summary { cursor: pointer; font-weight: 650; }
+.review-context-select { display: grid; min-width: 0; gap: .28rem; margin-block: .65rem; font-size: .84rem; }
+.review-context-select select { max-width: 100%; width: min(100%, 24rem); min-width: 0; font-size: .84rem; text-overflow: ellipsis; }
+
+@media (max-width: 700px) {
+  .hero .hero-stats {
+    flex-flow: row wrap;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero .hero-stats .hero-guide-slot:has(#toggle-user-guide[aria-expanded="false"]) {
+    flex: 0 1 auto; width: auto; min-width: 0;
+  }
+  .hero .hero-stats .hero-guide-slot:has(#toggle-user-guide[aria-expanded="true"]) {
+    flex: 1 0 100%; max-width: 100%;
+  }
+  .hero .hero-title-row h1 { text-wrap: balance; }
+  .hero-stats .hero-actions > button, .hero-stats #toggle-user-guide { min-height: 40px; }
+}

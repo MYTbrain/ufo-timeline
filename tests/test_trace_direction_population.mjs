@@ -47,7 +47,7 @@ const evidence = chronology.createEvidenceIndex({
 const publications = [];
 const bucket = { key: "gap_le_1" };
 let staticMode = true;
-const context = vm.createContext({
+const context = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"),
   TRACE_DIRECTIONS: directions,
   TRACE_CHRONOLOGY: chronology,
   runtime: { traceChronologyEvidence: evidence, packedTraceRenderCacheKey: "", packedTraceRenderCacheValue: null },

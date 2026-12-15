@@ -156,63 +156,21 @@
     }));
   }
 
-  async function readJson(url, compressed, cacheMode) {
-    const response = await fetch(url, { cache: cacheMode || "force-cache" });
-    if (!response.ok) {
-      throw new Error("Crop-circle data request failed (" + response.status + ").");
-    }
-    if (!compressed) return response.json();
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length > 1 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-      if (typeof DecompressionStream !== "function") {
-        throw new Error("This browser cannot decode the compact crop-circle data.");
-      }
-      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-      return new Response(stream).json();
-    }
-    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
-  }
-
-  function assetBaseUrl() {
-    if (state.manifest && state.manifest.assetBaseUrl) {
-      return new URL(state.manifest.assetBaseUrl, document.baseURI);
-    }
-    return new URL("./data/crop_circles/", document.baseURI);
-  }
-
-  function localAssetBaseUrl() {
-    return new URL("./data/crop_circles/", document.baseURI);
-  }
-
-  function assetCandidates(pathValue) {
-    const path = String(pathValue || "");
-    const localPath = path.replace(/\.json\.gz$/i, ".json");
-    const candidates = [new URL(localPath, localAssetBaseUrl())];
-    const remote = new URL(path, assetBaseUrl());
-    if (remote.toString() !== candidates[0].toString()) candidates.push(remote);
-    return candidates;
-  }
-
-  async function readAssetJson(pathValue) {
-    let lastError = null;
-    for (const url of assetCandidates(pathValue)) {
-      try {
-        return await readJson(url, /\.gz(?:\?|$)/i.test(url.toString()));
-      } catch (error) {
-        lastError = error;
-      }
-    }
-    throw lastError || new Error("Crop-circle data is unavailable.");
+  async function readAssetJson(declaration) {
+    const path = new URL(declaration.path, new URL(state.manifest.assetBaseUrl || "./data/crop_circles/", document.baseURI));
+    return window.UfoContextReview.read(path, declaration);
   }
 
   async function ensureData() {
     if (state.manifest && state.points) return;
-    const manifest = await readJson(new URL(MANIFEST_URL, document.baseURI), false, "no-cache");
+    const response = await fetch(new URL(MANIFEST_URL, document.baseURI), { cache: "no-cache" });
+    if (!response.ok) throw new Error("Crop-circle manifest request failed (" + response.status + ").");
+    const manifest = await response.json();
     if (!manifest || manifest.schemaVersion !== 1 || !manifest.points) {
       throw new Error("Crop-circle manifest is incompatible with this app release.");
     }
     state.manifest = manifest;
-    const points = await readAssetJson(manifest.points.path);
+    const points = await readAssetJson(manifest.points);
     if (!Array.isArray(points) || points.length !== Number(manifest.counts.mapped)) {
       throw new Error("Crop-circle point index failed its record-count check.");
     }
@@ -277,6 +235,7 @@
   function viewKey(context) {
     return [
       state.dateScope,
+      window.UfoContextReview.current("crops"),
       state.dateScope === "all" ? "all" : context.timeRangeStartOrdinal,
       state.dateScope === "all" ? "all" : context.timeRangeEndOrdinal,
       context.hideLowPrecisionCoordinates ? 1 : 0,
@@ -285,8 +244,10 @@
   }
 
   function pointMatches(row, context) {
+    if (!window.UfoContextReview.matches("crops", row[ROW.id], window.UfoContextReview.current("crops"))) return false;
     if (context.hideNonExactDates && row[ROW.datePrecision] !== 0) return false;
     if (context.hideLowPrecisionCoordinates && row[ROW.coordinate] !== 0) return false;
+    if (row[ROW.start] == null || row[ROW.end] == null) return state.dateScope === "all" || Boolean(context.timeRangeIsAllTime);
     const start = Number(row[ROW.start]);
     const end = Number(row[ROW.end]);
     if (state.dateScope !== "all") {
@@ -1527,11 +1488,7 @@
       state.detailChunkCache.set(chunkNumber, cached);
       return cached;
     }
-    const pattern = state.manifest.details.chunkPattern;
-    const chunkText = String(chunkNumber).padStart(3, "0");
-    const path = pattern.replace("{chunk:03d}", chunkText).replace("{chunk}", String(chunkNumber));
-    const detailPath = String(state.manifest.details.basePath || "") + path;
-    const payload = await readAssetJson(detailPath);
+    const payload = await readAssetJson(state.manifest.details.files[Number(chunkNumber)]);
     state.detailChunkCache.set(chunkNumber, payload);
     while (state.detailChunkCache.size > MAX_DETAIL_CHUNKS) {
       state.detailChunkCache.delete(state.detailChunkCache.keys().next().value);
@@ -1682,6 +1639,11 @@
     }
   }
 
+  window.addEventListener("ufo:context-role", function (event) {
+    if (event.detail.domain !== "crops") return;
+    state.chronology.graphKey = "";
+    renderPoints(true);
+  });
   window.UfoCropCircleLayer = Object.freeze({
     setEnabled,
     setDateScope,

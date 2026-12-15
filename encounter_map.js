@@ -313,7 +313,7 @@
     const maxDistanceKm = distanceValue == null ? 250 : Math.max(0, Math.min(20050, distanceValue));
     const omissions = { evidenceUnavailable: 0, invalidIdentity: 0, duplicateEventIds: 0, notIndexed: 0, population: 0,
       ambiguousOnly: 0, untypedBeingReports: 0, unmapped: 0, nonExactDates: 0, heldDates: 0, dateExclusionsUnavailable: 0,
-      reviewedDuplicatePairs: 0, zeroLengthPairs: 0, beyondDistance: 0, outsideViewport: 0, segmentCap: 0 };
+      reviewedDuplicatePairs: 0, unsupportedPosition: 0, zeroLengthPairs: 0, beyondDistance: 0, outsideViewport: 0, segmentCap: 0 };
     const seen = new Set(), groups = new Map();
     let inputReports = 0, eligibleReports = 0;
     events.forEach(function (event) {
@@ -332,6 +332,7 @@
       if (!categories.length) { omissions.untypedBeingReports += 1; return; }
       const point = pointForEvent(event);
       if (!point) { omissions.unmapped += 1; return; }
+      if (config.eligiblePosition && !config.eligiblePosition(event)) { omissions.unsupportedPosition += 1; return; }
       const date = exactCalendarDay(event);
       if (!date) { omissions.nonExactDates += 1; return; }
       if (event.encounterOccurrenceDateExcluded === true) { omissions.heldDates += 1; return; }
@@ -363,7 +364,7 @@
       return left.from.day.localeCompare(right.from.day) || compareIds(left.from.eventId, right.from.eventId) || compareIds(left.to.eventId, right.to.eventId);
     }).forEach(function (pair) {
       const from = pair.from, to = pair.to;
-      if (sameReviewedDuplicate(from.event, to.event)) { omissions.reviewedDuplicatePairs += 1; return; }
+      if (sameReviewedDuplicate(from.event, to.event) || config.sameAccount?.(from.eventId, to.eventId)) { omissions.reviewedDuplicatePairs += 1; return; }
       const distance = distanceKm(from.point, to.point);
       if (distance <= 0.000001) { omissions.zeroLengthPairs += 1; return; }
       if (distance > maxDistanceKm) { omissions.beyondDistance += 1; return; }

@@ -16,7 +16,7 @@
   "counts": {
     "events": 2587,
     "mappedEvents": 2587,
-    "defaultFilteredEvents": 770,
+    "defaultFilteredEvents": 746,
     "acceptedTimingRows": 1717,
     "excludedDates": 62,
     "globalCatalog": 702893
@@ -469,9 +469,9 @@
     "indexBytes": 54944
   },
   "traceParity": {
-    "defaultTraceEvents": 770,
-    "segments": 769,
-    "endpointsSha256": "5fcff84c07863662a1df4f08d4c41238a7dbf0911dcab94450a7cdc3a3d890f4",
+    "defaultTraceEvents": 736,
+    "segments": 735,
+    "endpointsSha256": "b6f901b7cb9428056cba66a72e6b6a766270d96aadc1c1d6071bea0e19aacce8",
     "directions": {
       "title": "Report-link directions",
       "bearingMode": "map",
@@ -483,8 +483,8 @@
           "ink": "#111111",
           "index": 0,
           "bearing": 0,
-          "count": 27,
-          "percentage": 10.26615969581749
+          "count": 28,
+          "percentage": 10.294117647058824
         },
         {
           "key": "NE",
@@ -494,7 +494,7 @@
           "index": 1,
           "bearing": 45,
           "count": 25,
-          "percentage": 9.505703422053232
+          "percentage": 9.191176470588236
         },
         {
           "key": "E",
@@ -503,8 +503,8 @@
           "ink": "#111111",
           "index": 2,
           "bearing": 90,
-          "count": 47,
-          "percentage": 17.870722433460077
+          "count": 48,
+          "percentage": 17.647058823529413
         },
         {
           "key": "SE",
@@ -514,7 +514,7 @@
           "index": 3,
           "bearing": 135,
           "count": 24,
-          "percentage": 9.125475285171103
+          "percentage": 8.823529411764707
         },
         {
           "key": "S",
@@ -523,8 +523,8 @@
           "ink": "#111111",
           "index": 4,
           "bearing": 180,
-          "count": 29,
-          "percentage": 11.02661596958175
+          "count": 31,
+          "percentage": 11.397058823529411
         },
         {
           "key": "SW",
@@ -533,8 +533,8 @@
           "ink": "#ffffff",
           "index": 5,
           "bearing": 225,
-          "count": 29,
-          "percentage": 11.02661596958175
+          "count": 31,
+          "percentage": 11.397058823529411
         },
         {
           "key": "W",
@@ -543,8 +543,8 @@
           "ink": "#ffffff",
           "index": 6,
           "bearing": 270,
-          "count": 61,
-          "percentage": 23.193916349809886
+          "count": 63,
+          "percentage": 23.16176470588235
         },
         {
           "key": "NW",
@@ -553,22 +553,22 @@
           "ink": "#ffffff",
           "index": 7,
           "bearing": 315,
-          "count": 21,
-          "percentage": 7.984790874524715
+          "count": 22,
+          "percentage": 8.088235294117647
         }
       ],
-      "denominator": 263,
-      "directionCount": 263,
-      "inputSegments": 769,
-      "uniqueSegments": 769,
-      "validSegments": 767,
-      "orderedSegments": 263,
-      "unorderedSegments": 504,
+      "denominator": 272,
+      "directionCount": 272,
+      "inputSegments": 735,
+      "uniqueSegments": 735,
+      "validSegments": 734,
+      "orderedSegments": 272,
+      "unorderedSegments": 462,
       "bothDirectionSegments": 0,
-      "excludedSegments": 2,
+      "excludedSegments": 1,
       "excludedCounts": {
         "invalidCoordinates": 0,
-        "zeroDistance": 2,
+        "zeroDistance": 1,
         "undefinedBearing": 0
       },
       "duplicatesIgnored": 0
@@ -587,5 +587,28 @@
     "retention": "One current derived profile; previous legacy profile remains unchanged for fallback. No full corpus copy.",
     "newFilesLargerThan100MiB": [],
     "netGeneratedBytes": 262124
-  }
+  },
+  "reviewVersion": "2026-12-14.1",
+  "reviewSha256": "c0b324767f703d92db7185efd66d9e552e72c43ca96f0fcd0cf7ceaeb0f01140",
+  "accountSha256": "84b714bbf18e4b3a7f0a6b84696ebfb12e7a13e48028fb531bd122fbfcbe3e6d",
+  "initialLinks": [
+    [
+      2231050108063929,
+      4207827221127111,
+      0,
+      55072,
+      "1954-09-15",
+      0,
+      0
+    ],
+    [
+      2862170640258700,
+      3594774327587211,
+      0,
+      86476,
+      "1954-09-15",
+      0,
+      0
+    ]
+  ]
 }

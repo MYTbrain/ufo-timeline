@@ -53,7 +53,7 @@
     retry.type = "button"; actionStatus.setAttribute("role", "status"); actionStatus.setAttribute("aria-live", "polite");
     scope.id = id + "-scope"; scopeLabel.htmlFor = scope.id; scopeNote.id = id + "-scope-note";
     scope.setAttribute("aria-describedby", scopeNote.id);
-    [["current", "Shared-filter matches"], ["all", "All search matches"]].forEach(([value, text]) => {
+    [["current", "Shared-filter matches"], ["visible", "Current map scope"], ["all", "All search matches"]].forEach(([value, text]) => {
       const option = node("option", "", text); option.value = value; scope.appendChild(option);
     });
     scope.value = "current"; scopeLabel.appendChild(scope); actions.append(scopeLabel, scopeNote, buttons);
@@ -86,7 +86,7 @@
       const button = node("button", "", text); button.type = "button";
       button.addEventListener("click", () => {
         if (button.disabled) return;
-        const payload = { query: state.query, scope: scope.value === "all" ? "all" : "current" };
+        const payload = { query: state.query, scope: ["all", "visible"].includes(scope.value) ? scope.value : "current" };
         if (slot) payload.slot = slot;
         return invoke(callback, payload);
       });
@@ -124,8 +124,10 @@
       retry.hidden = !partial || typeof config.onRetry !== "function";
       retry.disabled = Boolean(state.busy || pending);
       actions.hidden = !active || !actionButtons.length || matches == null || matches === 0;
-      scopeNote.textContent = scope.value === "all" ? "All matching catalog reports, across dates and categories."
-        : "Date and category filters apply; includes unmapped reports. Drawn areas are not applied.";
+      const account = doc.getElementById?.("count-linked-once")?.checked ? " Linked copies count once." : "";
+      scopeNote.textContent = (scope.value === "all" ? "Across all dates, categories and areas."
+        : scope.value === "visible" ? "Includes area restrictions and the current map selection across all result pages."
+        : "Includes unmapped records and applies shared filters across all areas.") + account;
       const unavailable = !complete || state.canUseSelection !== true || Boolean(state.busy || pending);
       actionButtons.forEach(button => {
         button.disabled = unavailable;

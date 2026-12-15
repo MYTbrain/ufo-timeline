@@ -28,6 +28,7 @@
   const UFOCAT_REFERENCES = window.UfoUfocatReferences;
   const MUFON_DATE_REVIEW = window.UfoMufonDateReview;
   const NUFORC_DATE_REVIEW = window.UfoNuforcDateReview;
+  const CATALOG_REVIEW = window.UfoCatalogIntegrity;
   let sourceCitationIndexPromise = null;
   let detailLoadGeneration = 0;
   const QUALITY_DETAILS = window.UfoQualityDetailOverlay;
@@ -58,9 +59,7 @@
   const DEFAULT_RESULTS_RENDER_LIMIT = RESULTS_RENDER_BATCH;
   const RESULTS_RENDER_WINDOW_SHIFT = 40;
   const RESULTS_RENDER_WINDOW_MARGIN = PLAYBACK_PERFORMANCE.DEFAULT_RESULTS_WINDOW_MARGIN;
-  const VISIBLE_DISPLAY_NORMALIZATION_CACHE_LIMIT = 50000;
-  const VISIBLE_DISPLAY_PROGRESSIVE_DEDUPE_THRESHOLD = 12000;
-  const VISIBLE_DISPLAY_DEDUPE_FRAME_BUDGET_MS = 6;
+  const TRACE_PROGRESSIVE_SCAN_THRESHOLD = 12000;
   const RESULTS_LOAD_MORE_THRESHOLD_PX = 160;
   const SEARCH_DEBOUNCE_MS = 250;
   const TIMELINE_HEIGHT = 164;
@@ -1084,7 +1083,8 @@
     analysisContextLoaded: false,
     analysisContextWorkerReady: false,
     analysisV2ManifestPromise: null,
-    analysisV2OverviewManifestRequested: false,
+    analysisInitialProjections: null,
+    analysisInitialProjectionsSettled: false,
     analysisV2OverviewManifestError: "",
     analysisSpatialPromise: null,
     analysisSpatialManifest: null,
@@ -1215,14 +1215,6 @@
     traceLinkedVisibilityBuildKey: "",
     traceLinkedVisibilityBuildMetrics: null,
     traceLinkedCatalogCache: new WeakMap(),
-    visibleDisplayDedupeCache: new WeakMap(),
-    visibleDisplayDedupeJobs: new WeakMap(),
-    visibleDisplayDedupeGeneration: 0,
-    visibleDisplayDedupeRefreshFrameId: null,
-    visibleDisplayDedupeMetrics: null,
-    visibleDisplayNormalizedTextCache: new Map(),
-    visibleDisplayNormalizedTextCacheHits: 0,
-    visibleDisplayNormalizedTextCacheMisses: 0,
     visibleResultsEventIdSetCacheKey: "",
     visibleResultsEventIdSetCacheValue: null,
     staticTraceRenderMode: TRACE_RENDER_MODE_INDIVIDUAL,
@@ -1535,7 +1527,7 @@
     const cropLayer = window.UfoCropCircleLayer;
     const crop = cropLayer && typeof cropLayer.getStatus === "function" ? cropLayer.getStatus() : null;
     const convergence = runtime.traceIntersectionController;
-    const cropSettings = { enabled: cropCircleOverlayActive(), dateScope: cropCircleDateScope() };
+    const cropSettings = { enabled: cropCircleOverlayActive(), dateScope: cropCircleDateScope(), dateRole: window.UfoContextReview.current("crops") };
     if (crop) {
       cropSettings.chronology = settings(crop.chronology, ["enabled", "relation", "coordinateScope", "maxDistanceKm"]);
       cropSettings.ufoFocus = settings(crop.ufoFocus, ["relationWindow", "positionQuality", "cropPositionQuality", "radiusKm",
@@ -1576,7 +1568,7 @@
         highlightedEventId: runtime.encounterTraceHighlightEventId == null ? null : String(runtime.encounterTraceHighlightEventId),
       },
       crops: cropSettings,
-      animals: { enabled: animalMutilationOverlayActive(), dateScope: animalMutilationDateScope() },
+      animals: { enabled: animalMutilationOverlayActive(), dateScope: animalMutilationDateScope(), dateRole: window.UfoContextReview.current("animals") },
       convergence: {
         enabled: Boolean(convergence && convergence.enabled), hideTraces: Boolean(hideTraces && hideTraces.checked),
         endpointBuffer: value("trace-intersection-endpoint-buffer", "buffer5"),
@@ -1649,6 +1641,7 @@
     }
 
     const crop = object(layers.crops);
+    window.UfoContextReview.set("crops", crop && crop.dateRole);
     if (crop) {
       try {
         const chronology = safeSettings(crop.chronology, {
@@ -1689,6 +1682,7 @@
     }
 
     const animal = object(layers.animals);
+    window.UfoContextReview.set("animals", animal && animal.dateRole);
     if (animal) {
       try {
         if (typeof animal.enabled === "boolean") {
@@ -1847,7 +1841,7 @@
 
   function defaultMapControlClusterState() {
     return {
-      collapsed: useCompactResponsiveLayout(),
+      collapsed: true,
       x: 16,
       y: 16,
       height: null,
@@ -2048,6 +2042,8 @@
     precisionFilterState: document.querySelector("#precision-filter-state"),
     hideLowPrecisionToggle: document.querySelector("#hide-low-precision"),
     hideNonExactDatesToggle: document.querySelector("#hide-non-exact-dates"),
+    accountModeToggle: document.querySelector("#count-linked-once"),
+    traceEndpointsOnly: document.querySelector("#only-trace-endpoints"),
     primaryFiltersSection: document.querySelector("#primary-filters-section"),
     primaryFiltersHeadingRow: document.querySelector("#primary-filters-heading-row"),
     primaryFiltersFlapStatus: document.querySelector("#primary-filters-flap-status"),
@@ -2652,7 +2648,7 @@
 
   function readMapControlClusterState() {
     const defaults = {
-      collapsed: useCompactResponsiveLayout(),
+      collapsed: true,
       x: 16,
       y: 16,
       height: null,
@@ -2708,7 +2704,7 @@
 
   function readMapLegendCollapsedState() {
     const rawValue = safeStorageGet(MAP_LEGEND_COLLAPSE_STORAGE_KEY);
-    return rawValue == null ? isCompactMapControlLayout() : rawValue === "1";
+    return rawValue == null ? true : rawValue === "1";
   }
 
   function setCompactToggleButtonState(button, collapsed, label) {
@@ -3188,6 +3184,14 @@
 
   function refreshRegionSelectionRenderState(options) {
     const config = options || {};
+    if (runtime.unmatchedCatalog && runtime.accountRegion !== regionSelectionShapesSignature()) {
+      applyFilteredCatalogState(runtime.unmatchedCatalog, state.keywordActive, {
+        legendEventCounts: runtime.mapLegendEventBaseCounts,
+        legendEventColorMode: runtime.mapLegendEventBaseMode,
+      });
+      rebuildTimeFilteredCatalog();
+      renderTimeline();
+    }
     invalidateRegionSelectionResult();
     renderRegionSelectionShapes();
     renderRegionSelectionUi();
@@ -4869,8 +4873,7 @@
               });
             },
             buildSegments: function (events) {
-              return TRACE_NEIGHBORHOOD.buildSameDayCraftTraceSegments(events,
-                { chronology: runtime.traceChronologyEvidence, timingSupport: TRACE_CHRONOLOGY });
+              return reviewedCaseConnections(events);
             },
             filterSegment: function (segment) {
               return !knownOnly || TRACE_DIRECTIONS.segmentHasKnownDirection(segment);
@@ -4928,16 +4931,28 @@
       const event = getCatalogEventById(reference.eventId);
       // Fail closed when the referenced record is absent or a new catalog has
       // changed its identity fields. Never create an event from a preset.
-      const available = Boolean(event && event.source === reference.source &&
-        event.sort_date_iso === reference.dateIso);
+      const original = event && typeof CATALOG_REVIEW !== "undefined" ? CATALOG_REVIEW?.dateFor(event.event_id) : null;
+      const reviewedDay = event && typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event)
+        ? globalThis.UfoOccurrenceDateData?.targets?.[event.event_id]?.sort_date_iso : null;
+      const available = Boolean(event && String(event.event_id) === String(reference.eventId) &&
+        event.source === reference.source && [event.sort_date_iso, original?.[5], reviewedDay].includes(reference.dateIso));
       const unresolved = available && reference.mappingStatus === "needs_review" &&
         event.lat === reference.reviewedLat && event.lon === reference.reviewedLon;
       const reviewedPosition = available && event.lat === reference.reviewedLat && event.lon === reference.reviewedLon;
+      const disputed = available && typeof CATALOG_REVIEW !== "undefined" && CATALOG_REVIEW?.disputed(event.event_id);
+      const currentGrade = available && event.has_coordinates ? String(event.location_precision || "unspecified").replaceAll("_", " ") : "";
       const mappingNote = !available ? "Referenced entry is unavailable in the loaded catalog."
-        : !event.has_coordinates ? "No map coordinates; this entry cannot seed traces."
-        : (unresolved || reviewedPosition) && reference.mappingNote ? reference.mappingNote : "Mapped catalog entry.";
-      return { reference: reference, event: available ? event : null, mappingNote: mappingNote,
-        mappingIssue: !available || !event.has_coordinates || unresolved,
+        : !event.has_coordinates ? "No coordinates. This entry cannot seed connections."
+        : event.geography_display_only ? "Proposed viewpoint for display only. Excluded from connections and country assignments."
+        : disputed ? "Location under review. Excluded from connections."
+        : reference.mappingStatus === "unmapped" ? "Previously unmapped. Current marker uses " + currentGrade + " precision."
+        : (unresolved || reviewedPosition) && reference.mappingNote ? reference.mappingNote : "Mapped at " + currentGrade + " precision.";
+      const dateLabel = available && event.date_precision !== "exact_day" && event.date_recovery_contract && event.date_iso
+        ? (event.date_review?.intervals || [[event.date_iso, event.end_date_iso || event.date_iso]])
+          .map(([a,b]) => a === b ? a : a + " through " + b).join(" or ")
+        : available && (event.occurrence_warning || event.sort_date_iso);
+      return { reference: reference, event: available ? event : null, mappingNote: mappingNote, dateLabel,
+        mappingIssue: !available || !event.has_coordinates || unresolved || disputed,
         dateConflict: reference.dateIso < activeCase.startIso || reference.dateIso > activeCase.endIso };
     });
   }
@@ -4960,14 +4975,16 @@
           original_case_data_retrieval_account: 'Case data retrieval account' };
         const roleLabel = roleLabels[entry.reference.recordRole];
         return '<article class="results-case-catalog-entry"><strong>' + escapeHtml(entry.reference.sourceRef) + '</strong>' +
-          '<p class="results-case-catalog-record-meta">' + escapeHtml(entry.reference.dateIso) +
+          '<p class="results-case-catalog-record-meta">Reference date · ' + escapeHtml(entry.reference.dateIso) +
+          (entry.dateLabel && entry.dateLabel !== entry.reference.dateIso ? ' · Current evidence · ' + escapeHtml(entry.dateLabel) : '') +
           (entry.event && entry.event.date_precision && entry.event.date_precision !== 'exact_day'
             ? ' · ' + escapeHtml(entry.event.date_precision.replace(/_/g, ' ')) : '') +
           (recordType ? ' · ' + escapeHtml(recordType) : '') + (roleLabel ? ' · ' + roleLabel : '') +
           (entry.dateConflict ? ' · outside reported dates' : '') + '</p>' +
+          (String(entry.reference.eventId) === "2730200110076651" ? '<p>GIMBAL and GoFast share this record. A reference in each preset is still one catalog entry.</p>' : '') +
           (entry.reference.dateWindowIssue ? '<p>' + escapeHtml(entry.reference.dateWindowIssue) + '</p>' : '') +
           '<p>' + escapeHtml(entry.mappingNote) + '</p><button type="button" class="secondary-button" data-inspect-famous-case-record="' +
-          escapeHtml(entry.reference.eventId) + '"' + (entry.event ? '' : ' disabled') + '>Full Details</button></article>';
+          escapeHtml(entry.reference.eventId) + '" aria-label="Full Details for ' + escapeHtml(entry.reference.sourceRef) + '"' + (entry.event ? '' : ' disabled') + '>Full Details</button></article>';
       }).join('') + '</div></details>';
   }
 
@@ -5413,8 +5430,8 @@
   function eventHasSourceCoordinateEvidence(event) {
     if (!event || !event.has_coordinates) return false;
     const coordinateSource = String(event.coordinate_source || "").trim().toLowerCase();
-    if (SOURCE_COORDINATE_VALUES.has(coordinateSource)) return true;
-    return event.location_precision === "exact_coords" && coordinateSource !== "geocoded";
+    return event.location_precision === "exact_coords" && SOURCE_COORDINATE_VALUES.has(coordinateSource) &&
+      !event.geography_display_only && !event.source_boundary_warning && !CATALOG_REVIEW.disputed(event.event_id);
   }
 
   function eventHasExactDateEvidence(event) {
@@ -7305,7 +7322,7 @@
     if (!els.searchStatus) return;
     const text = String(message == null ? "" : message).trim();
     els.searchStatus.hidden = !text;
-    els.searchStatus.textContent = text;
+    if (els.searchStatus.textContent !== text) els.searchStatus.textContent = text;
   }
 
   function resultsLimitFromControlValue(value) {
@@ -9612,11 +9629,15 @@
     if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW) {
       event = NUFORC_DATE_REVIEW.apply(event, packed, isoToOrdinal);
     }
-    if (typeof MUFON_DATE_REVIEW === "undefined" || !MUFON_DATE_REVIEW) return event;
-    return packed ? MUFON_DATE_REVIEW.applyPacked(event) : MUFON_DATE_REVIEW.apply(event);
+    if (typeof MUFON_DATE_REVIEW !== "undefined" && MUFON_DATE_REVIEW) {
+      event = packed ? MUFON_DATE_REVIEW.applyPacked(event) : MUFON_DATE_REVIEW.apply(event);
+    }
+    return typeof CATALOG_REVIEW !== "undefined" && CATALOG_REVIEW ? CATALOG_REVIEW.apply(event) : event;
   }
 
   function eventDateLabel(event, fallback) {
+    const reviewed = typeof CATALOG_REVIEW !== "undefined" && CATALOG_REVIEW?.label(event);
+    if (reviewed) return reviewed;
     if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.isReviewed(event)) return event.date_review.label;
     const original = (event && (event.date_raw || event.sort_date_iso || event.date_iso)) || fallback || "Unknown date";
     return typeof MUFON_DATE_REVIEW !== "undefined" && MUFON_DATE_REVIEW
@@ -9839,7 +9860,7 @@
   }
 
   function catalogFacetWorkerUrl() {
-    return resolveAssetPath("./catalog_filter_worker.js?v=2026-11-29-occurrence-second-pass");
+    return resolveAssetPath("./catalog_filter_worker.js?v=2026-12-14-integrity-v1");
   }
 
   function catalogFacetWorkerEnabled() {
@@ -9912,6 +9933,8 @@
       encounterHeightFeet: event.encounterHeightFeet == null ? null : Number(event.encounterHeightFeet),
       encounterUniform: event.encounterUniform == null ? null : String(event.encounterUniform),
       encounterOccurrenceDateExcluded: typeof event.encounterOccurrenceDateExcluded === "boolean" ? event.encounterOccurrenceDateExcluded : null,
+      ...(typeof CATALOG_REVIEW !== "undefined" && CATALOG_REVIEW?.workerFields(event)),
+      ...(event.geography_display_only ? { geographyDisplayOnly: event.geography_display_only } : {}),
       mapped: Boolean(event.has_coordinates),
       lat: nullableCatalogNumber(event.lat),
       lon: nullableCatalogNumber(event.lon),
@@ -9971,6 +9994,7 @@
     // changed; allowing that stale value to win produces a checked Analysis
     // switch beside an "excluded" result panel.
     merged.enabled = requestedEnabled;
+    merged.dateRole = window.UfoContextReview.current(globalName === "UfoCropCircleLayer" ? "crops" : "animals");
     return merged;
   }
 
@@ -10040,6 +10064,7 @@
         selectedLegendEventKeys: Array.from(filters.selectedLegendEventKeys).sort(),
         hideLowPrecision: filters.hideLowPrecision,
         hideNonExactDates: filters.hideNonExactDates,
+        accountMode: filters.accountMode,
         encounters: filters.encounters,
         encounterSelectionIds: filters.encounterSelectionIds ? Array.from(filters.encounterSelectionIds).sort() : null,
       },
@@ -10799,7 +10824,7 @@
     if (!runtime.collectionStudyScriptPromises) runtime.collectionStudyScriptPromises = new Map();
     const scripts = [
       ["collection-study-evidence", "./analysis_collection_evidence.js?v=2026-10-18-collections-v1"],
-      ["collection-study-view", "./analysis_collections_view.js?v=2026-10-18-analysis-session-v1"],
+      ["collection-study-view", "./analysis_collections_view.js?v=2026-12-14.1"],
     ];
     runtime.collectionStudyRuntimePromise = Promise.all(scripts.map(function (entry) {
       if (runtime.collectionStudyScriptPromises.has(entry[0])) return runtime.collectionStudyScriptPromises.get(entry[0]);
@@ -10911,6 +10936,8 @@
       },
       onCancelPreview: function () {},
       onRetryAnalysis: function () {
+        if (!runtime.analysisContextWorkerReady) ensureAnalysisContextProjections();
+        if (!runtime.analysisGeographyWorkerReady) ensureAnalysisGeographyArtifact().catch(function () { return null; });
         if (runtime.analysisCoordinateEvidenceError) {
           ensureAnalysisCoordinateEvidenceArtifact().catch(function () { return null; });
           return;
@@ -11175,14 +11202,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-context-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Analysis context projections timed out."));
-      }, 15000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11205,7 +11232,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisContextProjections",
+        acknowledgeStart: true, type: "setAnalysisContextProjections",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         contextReleaseHashes: analysisContextReleaseHashes(manifest),
@@ -11246,7 +11273,8 @@
   }
 
   function analysisV2ArtifactHashes(manifest) {
-    const hashes = {};
+    const hashes = { catalogDates: CATALOG_REVIEW.dateDigest, catalogAccounts: CATALOG_REVIEW.accountDigest,
+      catalogReview: CATALOG_REVIEW.version, coordinatePolicy: "all_source_coordinates_6dp_lt10_v1" };
     const catalogManifest = runtime.canonicalWebArtifacts && runtime.canonicalWebArtifacts.manifest;
     ["repairOverlay", "reviewedYearOverlay"].forEach(function (key) {
       const overlay = catalogManifest && catalogManifest[key];
@@ -11280,12 +11308,17 @@
     const existing = runtime.analysisSpatialManifest || runtime.analysisGeographyManifest;
     if (existing) return Promise.resolve(existing);
     if (runtime.analysisV2ManifestPromise) return runtime.analysisV2ManifestPromise;
-    runtime.analysisV2ManifestPromise = fetch(manifestUrl, { cache: "force-cache" })
+    runtime.analysisV2ManifestPromise = fetch(manifestUrl, { cache: "no-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Analysis v2 manifest request failed (" + response.status + ").");
         return response.json();
       })
       .then(function (manifest) {
+        const review = manifest.catalogReview;
+        if (!review || review.version !== CATALOG_REVIEW.version || review.dateSha256 !== CATALOG_REVIEW.dateDigest ||
+            review.accountSha256 !== CATALOG_REVIEW.accountDigest || review.rule !== "all_source_coordinates_6dp_lt10_v1") {
+          throw new Error("Spatial data and catalog review versions differ. Reload the map to try again.");
+        }
         if (!runtime.analysisGeographyManifest) runtime.analysisGeographyManifest = manifest;
         return manifest;
       })
@@ -11302,14 +11335,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-spatial-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Spatial evidence artifacts timed out."));
-      }, 20000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11334,7 +11367,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisSpatialArtifacts",
+        acknowledgeStart: true, type: "setAnalysisSpatialArtifacts",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11350,14 +11383,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-geography-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Country geography projection timed out."));
-      }, 30000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11380,7 +11413,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisGeographyArtifact",
+        acknowledgeStart: true, type: "setAnalysisGeographyArtifact",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11394,7 +11427,7 @@
     runtime.analysisGeographyRequested = true;
     if (runtime.analysisGeographyWorkerReady) return Promise.resolve(runtime.analysisGeographyManifest);
     if (runtime.analysisGeographyPromise) return runtime.analysisGeographyPromise;
-    const manifestUrl = new URL(resolveAssetPath("./data/analysis_v2/manifest.json"), document.baseURI).toString();
+    const manifestUrl = resolveAssetPath("./data/analysis_v2/manifest.json?v=" + CATALOG_REVIEW.version);
     if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
       runtime.analysisViewController.setSectionState("geography", "loading", "Loading country assignments...");
     }
@@ -11410,7 +11443,7 @@
       .then(function (manifest) {
         runtime.analysisCache.clear();
         if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
-          runtime.analysisViewController.setSectionState("geography", "ready", "Country geography ready.");
+          runtime.analysisViewController.setSectionState("geography", "loading", "Country assignments loaded. Calculating the selected population…");
         }
         scheduleAnalysisCompute("country geography ready", { immediate: true });
         return manifest;
@@ -11447,14 +11480,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-duration-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Typed duration projection timed out."));
-      }, 30000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11477,7 +11510,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisDurationArtifact",
+        acknowledgeStart: true, type: "setAnalysisDurationArtifact",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11495,6 +11528,7 @@
     if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
       runtime.analysisViewController.setSectionState("time", "loading", "Loading typed duration evidence...");
     }
+    runtime.analysisViewController?.setEvidenceLoadState?.("duration", "loading", ["time"], ensureAnalysisDurationArtifact);
     runtime.analysisDurationPromise = fetch(manifestUrl, { cache: "force-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Duration manifest request failed (" + response.status + ").");
@@ -11506,6 +11540,7 @@
       })
       .then(function (manifest) {
         runtime.analysisDurationError = "";
+        runtime.analysisViewController?.setEvidenceLoadState?.("duration", "ready", ["time"], ensureAnalysisDurationArtifact);
         runtime.analysisCache.clear();
         if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
           runtime.analysisViewController.setSectionState("time", "ready", "Typed duration evidence ready.");
@@ -11518,6 +11553,7 @@
         runtime.analysisDurationWorkerReady = false;
         runtime.analysisDurationRequested = false;
         runtime.analysisDurationError = error && error.message ? error.message : String(error);
+        runtime.analysisViewController?.setEvidenceLoadState?.("duration", "error", ["time"], ensureAnalysisDurationArtifact);
         if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
           runtime.analysisViewController.setSectionState("time", "error", runtime.analysisDurationError);
         }
@@ -11545,14 +11581,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-reporting-delay-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Typed reporting-delay projection timed out."));
-      }, 30000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11575,7 +11611,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisReportingDelayArtifact",
+        acknowledgeStart: true, type: "setAnalysisReportingDelayArtifact",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11592,6 +11628,7 @@
     const manifestUrl = new URL(resolveAssetPath("./data/analysis_reporting_delay_v1/manifest.json"), document.baseURI).toString();
     const statusElement = document.getElementById("analysis-reporting-delay-status");
     if (statusElement) statusElement.textContent = "Loading role-preserving reporting-delay evidence...";
+    runtime.analysisViewController?.setEvidenceLoadState?.("reporting delay", "loading", ["time"], ensureAnalysisReportingDelayArtifact);
     runtime.analysisReportingDelayPromise = fetch(manifestUrl, { cache: "force-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Reporting-delay manifest request failed (" + response.status + ").");
@@ -11603,6 +11640,7 @@
       })
       .then(function (manifest) {
         runtime.analysisReportingDelayError = "";
+        runtime.analysisViewController?.setEvidenceLoadState?.("reporting delay", "ready", ["time"], ensureAnalysisReportingDelayArtifact);
         runtime.analysisCache.clear();
         scheduleAnalysisCompute("typed reporting-delay evidence ready", { immediate: true });
         return manifest;
@@ -11612,6 +11650,7 @@
         runtime.analysisReportingDelayWorkerReady = false;
         runtime.analysisReportingDelayRequested = false;
         runtime.analysisReportingDelayError = error && error.message ? error.message : String(error);
+        runtime.analysisViewController?.setEvidenceLoadState?.("reporting delay", "error", ["time"], ensureAnalysisReportingDelayArtifact);
         if (statusElement) statusElement.textContent = "Reporting-delay evidence failed closed: " + runtime.analysisReportingDelayError;
         console.error("[analysis reporting delay]", error);
         throw error;
@@ -11637,14 +11676,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-time-of-day-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Typed time-of-day projection timed out."));
-      }, 45000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11667,7 +11706,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisTimeOfDayArtifact",
+        acknowledgeStart: true, type: "setAnalysisTimeOfDayArtifact",
         requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11684,6 +11723,7 @@
     const manifestUrl = new URL(resolveAssetPath("./data/analysis_time_of_day_v1/manifest.json"), document.baseURI).toString();
     const statusElement = document.getElementById("analysis-time-of-day-status");
     if (statusElement) statusElement.textContent = "Loading provenance-preserving source-clock evidence...";
+    runtime.analysisViewController?.setEvidenceLoadState?.("source clock", "loading", ["time"], ensureAnalysisTimeOfDayArtifact);
     runtime.analysisTimeOfDayPromise = fetch(manifestUrl, { cache: "force-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Time-of-day manifest request failed (" + response.status + ").");
@@ -11695,6 +11735,7 @@
       })
       .then(function (manifest) {
         runtime.analysisTimeOfDayError = "";
+        runtime.analysisViewController?.setEvidenceLoadState?.("source clock", "ready", ["time"], ensureAnalysisTimeOfDayArtifact);
         runtime.analysisCache.clear();
         if (statusElement) statusElement.textContent = "Source-clock evidence ready; timezone and sentinel safeguards remain explicit.";
         scheduleAnalysisCompute("typed time-of-day evidence ready", { immediate: true });
@@ -11705,6 +11746,7 @@
         runtime.analysisTimeOfDayWorkerReady = false;
         runtime.analysisTimeOfDayRequested = false;
         runtime.analysisTimeOfDayError = error && error.message ? error.message : String(error);
+        runtime.analysisViewController?.setEvidenceLoadState?.("source clock", "error", ["time"], ensureAnalysisTimeOfDayArtifact);
         if (statusElement) statusElement.textContent = "Time-of-day evidence failed closed: " + runtime.analysisTimeOfDayError;
         console.error("[analysis time of day]", error);
         throw error;
@@ -11736,14 +11778,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-witness-count-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Typed witness-count projection timed out."));
-      }, 45000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11766,7 +11808,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisWitnessCountArtifact",
+        acknowledgeStart: true, type: "setAnalysisWitnessCountArtifact",
         requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11783,6 +11825,7 @@
     const manifestUrl = new URL(resolveAssetPath("./data/analysis_witness_count_v1/manifest.json"), document.baseURI).toString();
     const statusElement = document.getElementById("analysis-witness-count-status");
     if (statusElement) statusElement.textContent = "Loading explicit reported witness-count evidence...";
+    runtime.analysisViewController?.setEvidenceLoadState?.("witness count", "loading", ["sources-quality"], ensureAnalysisWitnessCountArtifact);
     runtime.analysisWitnessCountPromise = fetch(manifestUrl, { cache: "force-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Witness-count manifest request failed (" + response.status + ").");
@@ -11794,6 +11837,7 @@
       })
       .then(function (manifest) {
         runtime.analysisWitnessCountError = "";
+        runtime.analysisViewController?.setEvidenceLoadState?.("witness count", "ready", ["sources-quality"], ensureAnalysisWitnessCountArtifact);
         runtime.analysisCache.clear();
         if (statusElement) statusElement.textContent = "Explicit witness-count evidence ready; source-independence requirements remain enforced.";
         scheduleAnalysisCompute("typed witness-count evidence ready", { immediate: true });
@@ -11804,6 +11848,7 @@
         runtime.analysisWitnessCountWorkerReady = false;
         runtime.analysisWitnessCountRequested = false;
         runtime.analysisWitnessCountError = error && error.message ? error.message : String(error);
+        runtime.analysisViewController?.setEvidenceLoadState?.("witness count", "error", ["sources-quality"], ensureAnalysisWitnessCountArtifact);
         if (statusElement) statusElement.textContent = "Witness-count evidence failed closed: " + runtime.analysisWitnessCountError;
         console.error("[analysis witness count]", error);
         throw error;
@@ -11829,14 +11874,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-color-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Typed color projection timed out."));
-      }, 30000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11859,7 +11904,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisColorArtifact",
+        acknowledgeStart: true, type: "setAnalysisColorArtifact",
         requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11876,6 +11921,7 @@
     const manifestUrl = new URL(resolveAssetPath("./data/analysis_color_v1/manifest.json"), document.baseURI).toString();
     const statusElement = document.getElementById("analysis-color-status");
     if (statusElement) statusElement.textContent = "Loading provenance-preserving source-reported color evidence...";
+    runtime.analysisViewController?.setEvidenceLoadState?.("color", "loading", ["craft"], ensureAnalysisColorArtifact);
     runtime.analysisColorPromise = fetch(manifestUrl, { cache: "force-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Color manifest request failed (" + response.status + ").");
@@ -11887,6 +11933,7 @@
       })
       .then(function (manifest) {
         runtime.analysisColorError = "";
+        runtime.analysisViewController?.setEvidenceLoadState?.("color", "ready", ["craft"], ensureAnalysisColorArtifact);
         runtime.analysisCache.clear();
         if (statusElement) statusElement.textContent = "Typed color evidence ready; object, emitted-light, changing, compound, and unknown-role evidence remain distinct.";
         scheduleAnalysisCompute("typed color evidence ready", { immediate: true });
@@ -11897,6 +11944,7 @@
         runtime.analysisColorWorkerReady = false;
         runtime.analysisColorRequested = false;
         runtime.analysisColorError = error && error.message ? error.message : String(error);
+        runtime.analysisViewController?.setEvidenceLoadState?.("color", "error", ["craft"], ensureAnalysisColorArtifact);
         if (statusElement) statusElement.textContent = "Color evidence failed closed: " + runtime.analysisColorError;
         console.error("[analysis color]", error);
         throw error;
@@ -11929,14 +11977,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-coordinate-evidence-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Typed coordinate-evidence projection timed out."));
-      }, 30000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -11959,7 +12007,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisCoordinateEvidenceArtifact",
+        acknowledgeStart: true, type: "setAnalysisCoordinateEvidenceArtifact",
         requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         cancellationGeneration: runtime.analysisCancellationGeneration,
@@ -11975,6 +12023,7 @@
     if (runtime.analysisCoordinateEvidencePromise) return runtime.analysisCoordinateEvidencePromise;
     const manifestUrl = new URL(resolveAssetPath("./data/analysis_coordinate_evidence_v1/manifest.json"), document.baseURI).toString();
     setAnalysisCoordinateEvidenceStatus("Loading provenance-preserving coordinate evidence...");
+    runtime.analysisViewController?.setEvidenceLoadState?.("coordinate", "loading", ["spatial","sources-quality"], ensureAnalysisCoordinateEvidenceArtifact);
     runtime.analysisCoordinateEvidencePromise = fetch(manifestUrl, { cache: "force-cache" })
       .then(function (response) {
         if (!response.ok) throw new Error("Coordinate-evidence manifest request failed (" + response.status + ").");
@@ -11986,6 +12035,7 @@
       })
       .then(function (manifest) {
         runtime.analysisCoordinateEvidenceError = "";
+        runtime.analysisViewController?.setEvidenceLoadState?.("coordinate", "ready", ["spatial","sources-quality"], ensureAnalysisCoordinateEvidenceArtifact);
         runtime.analysisCache.clear();
         scheduleAnalysisCompute("typed coordinate evidence ready", { immediate: true });
         return manifest;
@@ -11995,6 +12045,7 @@
         runtime.analysisCoordinateEvidenceWorkerReady = false;
         runtime.analysisCoordinateEvidenceRequested = false;
         runtime.analysisCoordinateEvidenceError = error && error.message ? error.message : String(error);
+        runtime.analysisViewController?.setEvidenceLoadState?.("coordinate", "error", ["spatial","sources-quality"], ensureAnalysisCoordinateEvidenceArtifact);
         setAnalysisCoordinateEvidenceStatus("Coordinate evidence failed closed: " + runtime.analysisCoordinateEvidenceError);
         console.error("[analysis coordinate evidence]", error);
         throw error;
@@ -12012,14 +12063,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-relationships-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Relationship evidence timed out."));
-      }, 15000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -12042,7 +12093,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisRelationshipArtifact",
+        acknowledgeStart: true, type: "setAnalysisRelationshipArtifact",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         manifest: manifest,
@@ -12058,7 +12109,7 @@
       return Promise.resolve(runtime.analysisSpatialManifest || runtime.analysisGeographyManifest);
     }
     if (runtime.analysisRelationshipPromise) return runtime.analysisRelationshipPromise;
-    const manifestUrl = new URL(resolveAssetPath("./data/analysis_v2/manifest.json"), document.baseURI).toString();
+    const manifestUrl = resolveAssetPath("./data/analysis_v2/manifest.json?v=" + CATALOG_REVIEW.version);
     runtime.analysisRelationshipPromise = ensureAnalysisV2Manifest(manifestUrl)
       .then(function (manifest) {
         return setAnalysisRelationshipArtifactInWorker(manifest, manifestUrl).then(function () { return manifest; });
@@ -12084,14 +12135,14 @@
     return new Promise(function (resolve, reject) {
       const requestId = "analysis-context-spatial-" + (++runtime.catalogFacetWorkerRequestId) + "-" + Date.now();
       let settled = false;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         worker.removeEventListener("message", onMessage);
         reject(new Error("Context point-neighborhood evidence timed out."));
-      }, 30000);
+      }, 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
       }
       function onMessage(event) {
@@ -12114,7 +12165,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "setAnalysisContextSpatialArtifact",
+        acknowledgeStart: true, type: "setAnalysisContextSpatialArtifact",
         requestId: requestId,
         filterGeneration: Number(runtime.activeFilterGeneration) || Number(state.filterGeneration) || 0,
         manifest: manifest,
@@ -12130,7 +12181,7 @@
       return Promise.resolve(runtime.analysisSpatialManifest || runtime.analysisGeographyManifest);
     }
     if (runtime.analysisContextSpatialPromise) return runtime.analysisContextSpatialPromise;
-    const manifestUrl = new URL(resolveAssetPath("./data/analysis_v2/manifest.json"), document.baseURI).toString();
+    const manifestUrl = resolveAssetPath("./data/analysis_v2/manifest.json?v=" + CATALOG_REVIEW.version);
     runtime.analysisContextSpatialPromise = ensureAnalysisV2Manifest(manifestUrl)
       .then(function (manifest) {
         return setAnalysisContextSpatialArtifactInWorker(manifest, manifestUrl).then(function () { return manifest; });
@@ -12235,7 +12286,7 @@
     runtime.analysisSpatialRequested = true;
     if (runtime.analysisSpatialWorkerReady) return Promise.resolve(runtime.analysisSpatialManifest);
     if (runtime.analysisSpatialPromise) return runtime.analysisSpatialPromise;
-    const manifestUrl = new URL(resolveAssetPath("./data/analysis_v2/manifest.json"), document.baseURI).toString();
+    const manifestUrl = resolveAssetPath("./data/analysis_v2/manifest.json?v=" + CATALOG_REVIEW.version);
     if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
       runtime.analysisViewController.setSectionState("spatial", "loading", "Loading spatial evidence artifacts...");
     }
@@ -12261,7 +12312,7 @@
         runtime.analysisContextEvidenceError = "";
         setAnalysisContextEvidenceSectionState("loading", "Context evidence loaded from Spatial Evidence; updating the selected date and filters...");
         if (runtime.analysisViewController && typeof runtime.analysisViewController.setSectionState === "function") {
-          runtime.analysisViewController.setSectionState("spatial", "ready", "Spatial evidence artifacts ready.");
+          runtime.analysisViewController.setSectionState("spatial", "loading", "Point neighborhoods loaded. Calculating the selected population…");
         }
         scheduleAnalysisCompute("spatial evidence ready", { immediate: true });
         return manifest;
@@ -12304,8 +12355,8 @@
           const requestId = "analysis-comparisons-" + (++runtime.catalogFacetWorkerRequestId);
           const loadTimeout = window.UfoAnalysisComparisonsView && window.UfoAnalysisComparisonsView.artifactLoadTimeoutMs
             ? window.UfoAnalysisComparisonsView.artifactLoadTimeoutMs(manifest) : 180000;
-          const timeout = window.setTimeout(function () { finish(); reject(new Error("Comparison evidence loading timed out.")); }, loadTimeout);
-          function finish() { window.clearTimeout(timeout); worker.removeEventListener("message", onMessage); }
+          const timeout = window.UfoAnalysisDeadline(worker, requestId, function () { finish(); reject(new Error("Comparison evidence loading timed out.")); }, loadTimeout);
+          function finish() { timeout.cancel(); worker.removeEventListener("message", onMessage); }
           function onMessage(event) {
             const message = event.data || {};
             if (message.requestId !== requestId) return;
@@ -12315,7 +12366,7 @@
             }
           }
           worker.addEventListener("message", onMessage);
-          worker.postMessage({ type: "setAnalysisComparisonArtifacts", requestId, manifest, manifestUrl });
+          worker.postMessage({ acknowledgeStart: true, type: "setAnalysisComparisonArtifacts", requestId, manifest, manifestUrl });
         });
       }).then(function (manifest) {
         runtime.analysisComparisonsReady = true;
@@ -12354,6 +12405,8 @@
       filters: filters,
       areaPointOnly: Boolean(area.pointOnly),
       areaShapes: area.shapes || [],
+      cropRole: context.crops && context.crops.dateRole,
+      animalRole: context.animals && context.animals.dateRole,
       crops: Boolean(context.crops && context.crops.enabled),
       animals: Boolean(context.animals && context.animals.enabled),
       contextHashes: snapshot && snapshot.contextReleaseHashes
@@ -12454,19 +12507,19 @@
       const flight = { requestId, done: new Promise(function (done) { resolveFlight = done; }) };
       runtime.analysisWorkerFlight = flight;
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
         if (runtime.analysisWorkerFlight === flight) runtime.analysisWorkerFlight = null;
         resolveFlight();
       }
       function isCurrent(message) { return analysisComparisonRequestIsCurrent(pending, message); }
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true; finish();
         const envelope = Object.assign({}, pending, { analysisSignature: pending.signature, filterGeneration: generation });
         if (isCurrent(envelope)) reject(new Error("The selected comparison timed out."));
         else resolve(null);
-      }, 30000);
+      }, 120000);
       function onMessage(event) {
         const message = event.data || {};
         if (settled || message.requestId !== requestId) return;
@@ -12481,7 +12534,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "computeAnalysisComparison", component, requestId,
+        acknowledgeStart: true, type: "computeAnalysisComparison", component, requestId,
         analysisSignature: pending.signature, generation, filterGeneration: generation,
         cancellationGeneration: pending.cancellationGeneration,
         baselineMode: snapshot.baselineMode, datasetHash: analysisCatalogDatasetHash(),
@@ -12490,6 +12543,8 @@
         encounterEvidenceMode: runtime.analysisEncounterEvidenceMode || "all",
         contextLayers: {
           cropCirclesEnabled: Boolean(snapshot.contextLayers.crops && snapshot.contextLayers.crops.enabled),
+          cropRole: snapshot.contextLayers.crops && snapshot.contextLayers.crops.dateRole,
+          animalRole: snapshot.contextLayers.animals && snapshot.contextLayers.animals.dateRole,
           animalMutilationsEnabled: Boolean(snapshot.contextLayers.animals && snapshot.contextLayers.animals.enabled),
         },
         filters: workerFilters, keywordEventIds: workerFilters.keywordEventIds,
@@ -12542,6 +12597,8 @@
         comparisonOptions: Object.assign({}, runtime.analysisComparisonOptions),
         encounterEvidenceMode: runtime.analysisEncounterEvidenceMode || "all",
         contextLayers: { cropCirclesEnabled: Boolean(snapshot.contextLayers.crops && snapshot.contextLayers.crops.enabled),
+          cropRole: snapshot.contextLayers.crops && snapshot.contextLayers.crops.dateRole,
+          animalRole: snapshot.contextLayers.animals && snapshot.contextLayers.animals.dateRole,
           animalMutilationsEnabled: Boolean(snapshot.contextLayers.animals && snapshot.contextLayers.animals.enabled) },
         areaFilterShapes: snapshot.areaFilter && snapshot.areaFilter.active ? snapshot.areaFilter.shapes : [],
         timeRangeMode: snapshot.timeRange.mode, fullTimeRange: snapshot.timeRange.mode === "full",
@@ -12734,18 +12791,18 @@
       let resolveFlight;
       const flight = { requestId, done: new Promise(function (done) { resolveFlight = done; }) };
       runtime.analysisWorkerFlight = flight;
-      const timeoutId = window.setTimeout(function () {
+      const timeoutId = window.UfoAnalysisDeadline(worker, requestId, function (phase) {
         if (settled) return;
         settled = true;
         finish();
         if (!runtime.analysisPendingRequest || runtime.analysisPendingRequest.requestId !== requestId) {
           resolve(null);
         } else {
-          reject(new Error("Analysis computation timed out."));
+          reject(new Error(phase === "queue" ? "Analysis is still waiting for the worker. Retry when the current operation ends." : "Analysis computation timed out."));
         }
-      }, options.quickMode ? 8000 : ((runtime.analysisSpatialRequested || runtime.analysisContextSpatialRequested || runtime.analysisComparisonsRequested) ? 45000 : 15000));
+      }, options.quickMode ? 60000 : 120000);
       function finish() {
-        window.clearTimeout(timeoutId);
+        timeoutId.cancel();
         worker.removeEventListener("message", onMessage);
         if (runtime.analysisWorkerFlight === flight) runtime.analysisWorkerFlight = null;
         resolveFlight();
@@ -12782,7 +12839,7 @@
       }
       worker.addEventListener("message", onMessage);
       worker.postMessage({
-        type: "computeAnalysis",
+        acknowledgeStart: true, type: "computeAnalysis",
         requestId: requestId,
         analysisSignature: analysisSignature,
         filterGeneration: generation,
@@ -12817,6 +12874,8 @@
         spatialMinimumStratumSize: 20,
         contextLayers: {
           cropCirclesEnabled: Boolean(snapshot.contextLayers.crops && snapshot.contextLayers.crops.enabled),
+          cropRole: snapshot.contextLayers.crops && snapshot.contextLayers.crops.dateRole,
+          animalRole: snapshot.contextLayers.animals && snapshot.contextLayers.animals.dateRole,
           animalMutilationsEnabled: Boolean(snapshot.contextLayers.animals && snapshot.contextLayers.animals.enabled),
         },
         filters: workerFilters,
@@ -12834,6 +12893,12 @@
 
   function setAnalysisComputationPhase(phase, message) {
     runtime.analysisComputationPhase = String(phase || "idle");
+    if (phase === "ready" && runtime.analysisViewController?.setSectionState) {
+      if (runtime.analysisGeographyWorkerReady) runtime.analysisViewController.setSectionState("geography", "ready",
+        "Country assignments loaded. Proposed viewpoints are display only. Unknown countries remain unassigned.");
+      if (runtime.analysisSpatialWorkerReady) runtime.analysisViewController.setSectionState("spatial", "ready",
+        "Eligible points require an exact occurrence day, an undisputed source position and fewer than ten uses at six decimals across all source coordinates.");
+    }
     if (runtime.analysisViewController && typeof runtime.analysisViewController.setComputationPhase === "function") {
       runtime.analysisViewController.setComputationPhase(runtime.analysisComputationPhase, message || "");
     }
@@ -12925,25 +12990,25 @@
         return computeAnalysisForCurrentView(reason);
       });
     }
-    if (
-      !runtime.analysisSpatialManifest &&
-      !runtime.analysisGeographyManifest &&
-      !runtime.analysisV2OverviewManifestRequested
-    ) {
-      runtime.analysisV2OverviewManifestRequested = true;
-      const overviewManifestUrl = new URL(resolveAssetPath("./data/analysis_v2/manifest.json"), document.baseURI).toString();
-      return ensureAnalysisV2Manifest(overviewManifestUrl)
-        .then(function () {
-          runtime.analysisV2OverviewManifestError = "";
-          return computeAnalysisForCurrentView(reason);
-        })
-        .catch(function (error) {
-          runtime.analysisV2OverviewManifestError = error && error.message ? error.message : String(error);
-          console.warn("[analysis overview manifest] " + runtime.analysisV2OverviewManifestError);
-          return computeAnalysisForCurrentView(reason);
+    // Reserve both projection requests before the first synchronous worker pass.
+    // A failed projection is retryable and does not disable unrelated sections.
+    if (!runtime.analysisInitialProjectionsSettled) {
+      const generation = runtime.analysisComputeScheduleGeneration;
+      if (!runtime.analysisInitialProjections) {
+        runtime.analysisOverviewGeographyRequested = true;
+        runtime.analysisViewController.setAnalysisState("loading", "Preparing country assignments and comparison data…");
+        runtime.analysisInitialProjections = Promise.allSettled([
+          runtime.analysisViewController.sectionStates?.geography === "error" ? null : ensureAnalysisGeographyArtifact(),
+          ensureAnalysisContextProjections()
+        ]).then(function () {
+          runtime.analysisInitialProjectionsSettled = true;
         });
+      }
+      return runtime.analysisInitialProjections.then(function () {
+        if (generation !== runtime.analysisComputeScheduleGeneration || state.activeView !== "analysis") return null;
+        return computeAnalysisForCurrentView(reason);
+      });
     }
-    ensureAnalysisContextProjections();
     const snapshot = getAnalysisFilterSnapshot();
     const cacheKey = analysisComputeCacheKey(snapshot);
     const cached = attachAnalysisV2ContextPulseSummary(runtime.analysisCache.get(cacheKey));
@@ -12987,11 +13052,15 @@
     }
     const quickStartedAt = performance.now();
     const scheduledGeneration = runtime.analysisComputeScheduleGeneration;
+    function isCurrent() {
+      return state.activeView === "analysis" && scheduledGeneration === runtime.analysisComputeScheduleGeneration &&
+        analysisComputeCacheKey(getAnalysisFilterSnapshot()) === cacheKey;
+    }
     return computeAnalysisViaWorker(snapshot, {
       quickMode: true,
       selectedDomains: ["overview", "time", "sources_quality", "context", "encounters"],
     }).then(function (quickMessage) {
-      if (!quickMessage) return null;
+      if (!quickMessage || !isCurrent()) return null;
       renderAnalysisWorkerResult(quickMessage, cacheKey, quickStartedAt, { cacheResult: false });
       if (state.activeView !== "analysis" || scheduledGeneration !== runtime.analysisComputeScheduleGeneration || analysisComputeCacheKey(getAnalysisFilterSnapshot()) !== cacheKey) return null;
       window.clearTimeout(runtime.analysisFullInferenceTimerId);
@@ -13000,9 +13069,10 @@
         if (state.activeView !== "analysis" || scheduledGeneration !== runtime.analysisComputeScheduleGeneration || analysisComputeCacheKey(getAnalysisFilterSnapshot()) !== cacheKey) return;
         const fullStartedAt = performance.now();
         computeAnalysisViaWorker(snapshot).then(function (fullMessage) {
-          if (!fullMessage) return;
+          if (!fullMessage || !isCurrent()) return;
           renderAnalysisWorkerResult(fullMessage, cacheKey, fullStartedAt, { cacheResult: true });
         }).catch(function (error) {
+          if (!isCurrent()) return;
           runtime.analysisLastError = error && error.message ? error.message : String(error);
           if (runtime.analysisViewController && state.activeView === "analysis") {
             setAnalysisComputationPhase("error", "Adjusted evidence update failed: " + runtime.analysisLastError);
@@ -13015,6 +13085,7 @@
       }, 0);
       return quickMessage.result;
     }).catch(function (error) {
+      if (!isCurrent()) return null;
       runtime.analysisLastError = error && error.message ? error.message : String(error);
       if (runtime.analysisViewController && state.activeView === "analysis") {
         if (runtime.analysisLastResult) {
@@ -13033,6 +13104,7 @@
     if (startup.progressiveEnabled && !startup.fullCatalogReady) return false;
     if (state.activeView !== "analysis" || !startup.initialViewReady) return false;
     runtime.analysisComputeScheduleGeneration += 1;
+    setAnalysisComputationPhase("updating", "Updating analysis for the current filters…");
     runtime.analysisPendingRequest = null;
     runtime.analysisComparisonPending = null;
     window.clearTimeout(runtime.analysisComparisonDebounceTimerId);
@@ -13085,6 +13157,7 @@
       selectedLegendEventKeys: Array.from(filters.selectedLegendEventKeys),
       hideLowPrecision: Boolean(filters.hideLowPrecision),
       hideNonExactDates: Boolean(filters.hideNonExactDates),
+      accountMode: Boolean(filters.accountMode),
       encounters: filters.encounters,
       encounterSelectionIds: filters.encounterSelectionIds ? Array.from(filters.encounterSelectionIds) : null,
       keywordActive: Boolean(filters.keyword),
@@ -13260,7 +13333,7 @@
 
   function traceFacilityWorkerUrl() {
     const url = new URL("./trace_facility_worker.js", document.baseURI);
-    const versionToken = APP_SHELL_RELEASE_TOKEN || staticAssetVersionToken();
+    const versionToken = CATALOG_REVIEW.version;
     if (versionToken) url.searchParams.set("v", versionToken);
     return url.toString();
   }
@@ -13706,6 +13779,10 @@
           facilityIndexKey: indexResult.facilityIndexKey,
           filter: traceFacilityWorkerFilterPayload(),
           filteredEventIds,
+          linkedNeighbors: filteredEventIds.flatMap(function (id) {
+            const p = CATALOG_REVIEW.link(id);
+            return CATALOG_REVIEW.strong(p) && p[0] === Number(id) ? [[p[0], p[1]]] : [];
+          }),
           activeBucketKeys,
           knownDirectionOnly: requestedKnownDirectionOnly,
           startOrdinal: state.timeRangeStartOrdinal,
@@ -15115,6 +15192,12 @@
       } else {
         setMultiSelectMode(filterKey, "subset");
       }
+    } else if (filterKey === "precision" && ["city_or_finer", "source_only"].includes(action)) {
+      els.hideLowPrecisionToggle.checked = false;
+      for (const option of selectEl.options) {
+        option.selected = option.value === "exact_coords" || action === "city_or_finer" && option.value === "city";
+      }
+      setMultiSelectMode(filterKey, "subset");
     } else if (action === "craft_only" && filterKey === "type") {
       const matchingTypes = craftOnlyTypeValues();
       if (!matchingTypes.length) {
@@ -15972,6 +16055,7 @@
       !booleanStateMatchesDefaults(state.overlayVisibility, defaultOverlayVisibilityState()) ||
       !booleanStateMatchesDefaults(state.claimedUfoBaseVisibility, defaultClaimedUfoBaseVisibilityState()) ||
       !cropCircleOverlayActive() ||
+      window.UfoContextReview.current("crops") !== "all" || window.UfoContextReview.current("animals") !== "all" ||
       cropCircleDateScope() !== "window" ||
       !animalMutilationOverlayActive() ||
       animalMutilationDateScope() !== "window" ||
@@ -16287,6 +16371,8 @@
     state.claimedUfoBaseVisibility = defaultClaimedUfoBaseVisibilityState();
     state.militaryBranchVisibility = defaultMilitaryBranchVisibilityState();
     state.researchCategoryVisibility = defaultResearchCategoryVisibilityState(researchLegendCategories());
+    window.UfoContextReview.set("crops", "all");
+    window.UfoContextReview.set("animals", "all");
     setCropCircleDateScope("window");
     if (cropCircleOverlayActive() && window.UfoCropCircleLayer && typeof window.UfoCropCircleLayer.resetControls === "function") {
       window.UfoCropCircleLayer.resetControls();
@@ -16934,6 +17020,7 @@
         : "") +
       popupResolvedPlaceRow(event) +
       locationReferencePopupRows(event) +
+      window.UfoIntegrityView.locationNote(event) +
       '<div class="popup-row"><span class="popup-label">Source:</span> ' + escapeHtml(event.source || "Unknown") + "</div>" +
       '<div class="popup-row"><span class="popup-label">Type:</span> ' + escapeHtml(event.type || "Unknown") + "</div>" +
       '<div class="popup-row"><span class="popup-label">Location Precision:</span> ' + escapeHtml(locationPrecisionDisplayLabel(event.location_precision)) + "</div>" +
@@ -18358,6 +18445,19 @@
     return rows.filter(Boolean);
   }
 
+  function facilityReviewRow(props) {
+    const key = props && (props.source_id || props.site_id || props.facility_name);
+    const intervals = window.UfoFacilityReview?.[key];
+    if (!Array.isArray(intervals)) {
+      return buildOverlayPopupRow("Analysis", intervals === "missing"
+        ? "Reference only. No operating interval is available."
+        : "Reference only. Outside the eligible comparison set.");
+    }
+    const years = intervals.map(([a, b]) => (a == null ? "unknown start" : a) + " – " +
+      (b == null ? "end unrecorded" : b)).join(", ");
+    return buildOverlayPopupRow("Analysis", "Eligible for comparison only when active on the report date. " + years);
+  }
+
   function buildResearchSitePopupContent(feature) {
     const properties = feature && feature.properties ? feature.properties : {};
     const title = overlayFeatureName("researchSites", feature);
@@ -18365,6 +18465,7 @@
     const rows = researchSiteHasContextMarker(properties)
       ? buildContextResearchSitePopupRows(properties)
       : buildLegacyResearchSitePopupRows(properties, title);
+    rows.push(facilityReviewRow(properties));
 
     return (
       '<div class="popup-content overlay-popup-content">' +
@@ -18386,6 +18487,7 @@
     return (
       '<div class="popup-content overlay-popup-content">' +
       '<h3 class="popup-title">' + escapeHtml(title) + "</h3>" +
+      buildOverlayPopupRow("Analysis", "Reference only. Claimed site with no qualifying operating interval.") +
       buildOverlayPopupRow("Source group", String(properties.source_group || "").trim()) +
       buildOverlayPopupRow("Coordinates", coordinateText) +
       buildOverlayPopupRow("Notes", String(properties.notes || "").trim(), "overlay-popup-note") +
@@ -18614,6 +18716,7 @@
     return (
       '<div class="popup-content overlay-popup-content">' +
       '<h3 class="popup-title">' + escapeHtml(title) + "</h3>" +
+      (overlayId === "military" ? facilityReviewRow(feature.properties) : "") +
       (secondary
         ? '<div class="popup-row overlay-popup-secondary">' + escapeHtml(secondary) + "</div>"
         : "") +
@@ -19985,8 +20088,6 @@
 
   function invalidateTraceLinkedVisibilityDependentCaches() {
     runtime.traceLinkedCatalogCache = new WeakMap();
-    runtime.visibleDisplayDedupeGeneration += 1;
-    runtime.visibleDisplayDedupeJobs = new WeakMap();
     runtime.visibleResultsEventIdSetCacheKey = "";
     runtime.visibleResultsEventIdSetCacheValue = null;
     runtime.precisionLegendEntriesCacheKey = "";
@@ -20364,9 +20465,10 @@
       button.setAttribute("aria-pressed", String(button.getAttribute("data-encounter-preset") === preset));
     });
     const countFilters = Object.assign({}, currentFilterSelections(), {encounters:{abduction:"any",being:"any",beingTypes:[]}});
-    const base = reportMode ? runtime.encounterMapBaseEvents.filter(function (event) {
+    const matches = reportMode ? runtime.encounterMapBaseEvents.filter(function (event) {
       return eventMatchesNonDateFilters(event, countFilters, state.lastKeywordMatches);
     }) : runtime.encounterMapBaseEvents;
+    const base = CATALOG_REVIEW.select(matches, Boolean(els.accountModeToggle?.checked)).kept;
     const counts = { all: 0, abductions: 0, beings: 0, both: 0 }, labels = {};
     base.forEach(function (event) {
       const classification = ENCOUNTER_MAP.classify(event);
@@ -20440,9 +20542,9 @@
     if (key === runtime.encounterMapModelKey) return runtime.encounterMapModel;
     runtime.encounterMapModelKey = key;
     runtime.encounterMapBaseEvents = encounterOverlayBaseEvents();
-    runtime.encounterMapEvents = runtime.encounterMapBaseEvents.filter(function (event) {
+    runtime.encounterMapEvents = CATALOG_REVIEW.select(runtime.encounterMapBaseEvents.filter(function (event) {
       return ENCOUNTERS.matches(event, selections);
-    });
+    }), Boolean(els.accountModeToggle?.checked)).kept;
     const options = {
       includeAmbiguous: runtime.encounterMapIncludeAmbiguous === true || selections.abduction === "ambiguous",
       viewport: {north:bounds.getNorth(),south:bounds.getSouth(),west:bounds.getWest(),east:bounds.getEast()},
@@ -20470,6 +20572,7 @@
     if (runtime.encounterMapEnabled && runtime.encounterConnectionsEnabled) {
       runtime.encounterConnectionModel = ENCOUNTER_MAP.buildConnections(runtime.encounterMapVisibleEvents, {
         includeAmbiguous:options.includeAmbiguous,maxDistanceKm:runtime.encounterConnectionRadiusKm,maxSegments:600,viewport:options.viewport,
+        eligiblePosition: eventHasSourceCoordinateEvidence, sameAccount: CATALOG_REVIEW.sameAccount,
         getUtcInterval:function (event) { return runtime.traceChronologyEvidence && runtime.traceChronologyEvidence.interval(event.event_id); },
       });
     }
@@ -20487,7 +20590,7 @@
     const counts = model.counts, omissions = model.omissions;
     return formatNumber(counts.displayedSegments) + " of " + formatNumber(counts.totalEligible) + " eligible same-day report links shown · marker separation ≤ " +
       formatNumber(runtime.encounterConnectionRadiusKm) + " km. " + formatNumber(runtime.encounterConnectionUnknownCount || 0) + " displayed links have unresolved report order. " +
-      formatNumber(omissions.unmapped) + " unmapped and " + formatNumber(omissions.nonExactDates + omissions.heldDates + omissions.dateExclusionsUnavailable) +
+      formatNumber(omissions.unmapped) + " unmapped, " + formatNumber(omissions.unsupportedPosition || 0) + " without an undisputed source coordinate and " + formatNumber(omissions.nonExactDates + omissions.heldDates + omissions.dateExclusionsUnavailable) +
       " reports without an eligible occurrence date excluded. " + formatNumber(omissions.untypedBeingReports || 0) + " lack a specific being description for matching.";
   }
 
@@ -20595,7 +20698,8 @@
     const craft = relationship.sameReport ? resolvedCraftTypeForEvent(event) : null;
     const point = ENCOUNTER_MAP.pointForEvent(event), traces = encounterTraceSegmentsForReport(event.event_id);
     return '<article class="encounter-map-item"><strong>' + escapeHtml(eventDateLabel(event)) + '</strong> · ' +
-      escapeHtml(displayLocationForEvent(event) || "Location unresolved") + '<div>' + ENCOUNTERS.renderBadges(event, runtime.encounterEvidence) + '</div><p>' +
+      escapeHtml(displayLocationForEvent(event) || "Location unresolved") + '<div>' + ENCOUNTERS.renderBadges(event, runtime.encounterEvidence) +
+        (window.UfoIntegrityView?.encounterOrigin?.(event, ENCOUNTERS, runtime.encounterEvidence, runtime.encounterLabelOrigins) || "") + '</div><p>' +
       escapeHtml(relationship.label) + (craft ? ' · <span class="encounter-craft-sample" style="--encounter-craft-color:' + escapeHtml(craft.color) + '"></span> ' + escapeHtml(craft.label) : '') + '</p><small>' + escapeHtml(event.source || "Unknown source") + ' · ' + escapeHtml(point ? "Mapped: " + point.locationPrecision.replaceAll("_", " ") : "Unmapped: no location invented") +
       (event.encounterOccurrenceDateExcluded ? ' · Source date held from chronology' : '') + '</small><p>' +
       (traces.length ? formatNumber(traces.length) + ' current chronological report links share this report ID.' : 'No current detailed trace has this report as an endpoint.') +
@@ -20914,6 +21018,7 @@
     if (!artifact || !artifact.metadata || !artifact.view) return null;
     const eventId = decodePackedTraceField(artifact.metadata, artifact.view, "event_id", rowIndex);
     if (eventId == null) return null;
+    if (typeof CATALOG_REVIEW !== "undefined" && (CATALOG_REVIEW?.dateFor(eventId) || CATALOG_REVIEW?.disputed(eventId))) return null;
     if (typeof NUFORC_DATE_REVIEW !== "undefined" && NUFORC_DATE_REVIEW?.staleChronology(eventId)) {
       const summary = getCatalogEventById(eventId);
       if (!summary || NUFORC_DATE_REVIEW.isReviewed(summary)) return null;
@@ -21033,7 +21138,7 @@
     for (let rowIndex = scanRange.startRow; rowIndex < scanRange.endRow; rowIndex += 1) {
       const currentEvent = decodePackedTraceEventIndexRowForRender(artifact, rowIndex);
       if (!currentEvent || !filteredEventIds.has(String(currentEvent.event_id))) continue;
-      if (previousEvent) {
+      if (previousEvent && !CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) {
         const gapDays = Math.abs((currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0));
         const bucket = playbackTrailBucketForGapDays(gapDays);
         if (activeBucketKeys.has(bucket.key)) {
@@ -21092,6 +21197,7 @@
     for (let index = 1; index < mappedSequence.length; index += 1) {
       const previousEvent = mappedSequence[index - 1];
       const currentEvent = mappedSequence[index];
+      if (CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) continue;
       const gapDays = Math.abs((currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0));
       const bucket = playbackTrailBucketForGapDays(gapDays);
       if (!activeBucketKeys.has(bucket.key)) continue;
@@ -21302,7 +21408,7 @@
     for (let rowIndex = scanRange.startRow; rowIndex < scanRange.endRow; rowIndex += 1) {
       const currentEvent = decodePackedTraceEventIndexRowForRender(artifact, rowIndex);
       if (!currentEvent || !filteredEventIds.has(String(currentEvent.event_id))) continue;
-      if (previousEvent) {
+      if (previousEvent && !CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) {
         const gapDays = Math.abs((currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0));
         const bucket = playbackTrailBucketForGapDays(gapDays);
         if (activeBucketKeys.has(bucket.key)) {
@@ -21455,7 +21561,7 @@
     for (let rowIndex = scanRange.startRow; rowIndex < scanRange.endRow; rowIndex += 1) {
       const currentEvent = decodePackedTraceEventIndexRowForRender(artifact, rowIndex);
       if (!currentEvent || !filteredEventIds.has(String(currentEvent.event_id))) continue;
-      if (previousEvent) {
+      if (previousEvent && !CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) {
         const gapDays = Math.abs((currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0));
         const bucket = playbackTrailBucketForGapDays(gapDays);
         if (activeBucketKeys.has(bucket.key)) {
@@ -22282,16 +22388,21 @@
     return segments.filter(TRACE_DIRECTIONS.segmentHasKnownDirection);
   }
 
+  function reviewedCaseConnections(events) {
+    const permitted = events.filter(e => eventHasExactDateEvidence(e) && !e.geography_display_only &&
+      !e.occurrence_warning && !e.source_boundary_warning && !CATALOG_REVIEW.disputed(e.event_id));
+    return TRACE_NEIGHBORHOOD.buildSameDayCraftTraceSegments(permitted,
+      { chronology: runtime.traceChronologyEvidence, timingSupport: TRACE_CHRONOLOGY })
+      .filter(s => !CATALOG_REVIEW.sameAccount(s.fromEventId, s.toEventId));
+  }
+
   function buildFamousCaseTraceSegments() {
     const bucket = traceBucketForKey("gap_le_1");
     if (!bucket || !traceBucketActive(bucket.key)) return [];
     const cacheKey = "famous-case-same-day-craft|" + state.famousCaseId + "|" + canonicalTraceSegmentsCacheKey();
     if (runtime.traceSequenceCacheKey === cacheKey && runtime.traceSequenceCacheValue) return runtime.traceSequenceCacheValue;
     const facilityContext = createTraceFacilityClassificationContext();
-    const rawSegments = TRACE_NEIGHBORHOOD.buildSameDayCraftTraceSegments(
-      state.filteredMappedCatalog.filter(eventMatchesTimeRange),
-      { chronology: runtime.traceChronologyEvidence, timingSupport: TRACE_CHRONOLOGY }
-    );
+    const rawSegments = reviewedCaseConnections(state.filteredMappedCatalog.filter(eventMatchesTimeRange));
     const segments = rawSegments.map(function (segment) {
       const wrapped = shortestWrappedSegment({ lat: segment.from[0], lon: segment.from[1] },
         { lat: segment.to[0], lon: segment.to[1] });
@@ -23619,6 +23730,8 @@
   }
 
   function traceLinkedVisibilityAffectsRendering() {
+    // A line overlay must not silently remove unlinked or undated reports.
+    if (!els.traceEndpointsOnly?.checked) return false;
     // A case's local reports remain visible even without a matching connection.
     if (famousCaseTraceSelectionActive()) return false;
     if (areaFilterHasActiveSelection() && state.regionSelection.pointOnly) return false;
@@ -23698,7 +23811,7 @@
         const gapDays = Math.abs(
           (currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0)
         );
-        edgeActive = activeBucketKeys.has(playbackTrailBucketForGapDays(gapDays).key);
+        edgeActive = !CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id) && activeBucketKeys.has(playbackTrailBucketForGapDays(gapDays).key);
         if (edgeActive) {
           visibleTraceCount += 1;
         }
@@ -23779,7 +23892,7 @@
 
     if (
       state.filteredMappedPlaybackEvents.length >=
-        VISIBLE_DISPLAY_PROGRESSIVE_DEDUPE_THRESHOLD &&
+        TRACE_PROGRESSIVE_SCAN_THRESHOLD &&
       !regionSelectionAffectsRendering() &&
       !traceFacilityFilterEnabled()
     ) {
@@ -23819,7 +23932,7 @@
       !traceLinkedVisibilityAffectsRendering() ||
       regionSelectionAffectsRendering() ||
       traceFacilityFilterEnabled() ||
-      state.filteredMappedPlaybackEvents.length < VISIBLE_DISPLAY_PROGRESSIVE_DEDUPE_THRESHOLD
+      state.filteredMappedPlaybackEvents.length < TRACE_PROGRESSIVE_SCAN_THRESHOLD
     ) {
       return null;
     }
@@ -23921,7 +24034,7 @@
         const gapDays = Math.abs(
           (currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0)
         );
-        edgeActive = activeBucketKeys.has(playbackTrailBucketForGapDays(gapDays).key);
+        edgeActive = !CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id) && activeBucketKeys.has(playbackTrailBucketForGapDays(gapDays).key);
         if (edgeActive) {
           visibleTraceCount += 1;
         }
@@ -24150,290 +24263,10 @@
     return filtered;
   }
 
-  function normalizeVisibleDisplayDuplicateText(value, cacheResult) {
-    const raw = String(value == null ? "" : value).trim();
-    if (!raw) return "";
-    if (cacheResult && runtime.visibleDisplayNormalizedTextCache.has(raw)) {
-      runtime.visibleDisplayNormalizedTextCacheHits += 1;
-      return runtime.visibleDisplayNormalizedTextCache.get(raw);
-    }
-    if (cacheResult) {
-      runtime.visibleDisplayNormalizedTextCacheMisses += 1;
-    }
-    const normalized = /[^\x00-\x7F]/.test(raw) && typeof raw.normalize === "function"
-      ? raw.normalize("NFKD")
-      : raw;
-    const result = normalized
-      .toUpperCase()
-      .replace(/[^A-Z0-9]+/g, " ")
-      .replace(/\bUNITED STATES OF AMERICA\b/g, "US")
-      .replace(/\bUNITED STATES\b/g, "US")
-      .replace(/\bUSA\b/g, "US")
-      .trim();
-    if (
-      cacheResult &&
-      runtime.visibleDisplayNormalizedTextCache.size < VISIBLE_DISPLAY_NORMALIZATION_CACHE_LIMIT
-    ) {
-      runtime.visibleDisplayNormalizedTextCache.set(raw, result);
-    }
-    return result;
-  }
-
-  function visibleDisplayDuplicateKey(event) {
-    if (!event) return "";
-    if (event.date_precision && event.date_precision !== "exact_day") return "";
-    const sourceKey = normalizeVisibleDisplayDuplicateText(event.source, true);
-    const dateKey = normalizeVisibleDisplayDuplicateText(event.sort_date_iso || event.date_raw, true);
-    const timeKey = normalizeVisibleDisplayDuplicateText(event.time_display || event.time_raw || event.time || "", true);
-    const locationKey = normalizeVisibleDisplayDuplicateText(displayLocationForEvent(event));
-    const typeKey = normalizeVisibleDisplayDuplicateText(
-      event.type || event.shape_normalized || event.visual_type_group,
-      true
-    );
-    const precisionKey = normalizeVisibleDisplayDuplicateText(event.location_precision || "", true);
-    const key = !sourceKey || !dateKey || !locationKey || !typeKey
-      ? ""
-      : [sourceKey, dateKey, timeKey, locationKey, typeKey, precisionKey].join("|");
-    return key;
-  }
-
-  function visibleDisplayDuplicateFingerprint(event) {
-    if (!event || (event.date_precision && event.date_precision !== "exact_day")) return null;
-    const fields = [
-      normalizeVisibleDisplayDuplicateText(event.source, true),
-      normalizeVisibleDisplayDuplicateText(event.sort_date_iso || event.date_raw, true),
-      normalizeVisibleDisplayDuplicateText(event.time_display || event.time_raw || event.time || "", true),
-      normalizeVisibleDisplayDuplicateText(displayLocationForEvent(event)),
-      normalizeVisibleDisplayDuplicateText(
-        event.type || event.shape_normalized || event.visual_type_group,
-        true
-      ),
-      normalizeVisibleDisplayDuplicateText(event.location_precision || "", true),
-    ];
-    if (!fields[0] || !fields[1] || !fields[3] || !fields[4]) return null;
-    let hash = 2166136261;
-    for (const field of fields) {
-      for (let index = 0; index < field.length; index += 1) {
-        hash ^= field.charCodeAt(index);
-        hash = Math.imul(hash, 16777619);
-      }
-      hash ^= 31;
-      hash = Math.imul(hash, 16777619);
-    }
-    return hash >>> 0;
-  }
-
-  function visibleDisplayDuplicatePreferenceScore(event) {
-    if (!event) return -1;
-    let score = 0;
-    if (event.has_coordinates) score += 1000;
-    if (event.location_precision === "exact_coords") score += 200;
-    if (event.location_precision === "mapped") score += 175;
-    if (event.location_precision === "city") score += 125;
-    if (event.coordinate_source === "geocoded") score += 40;
-    if (event.coordinate_source === "raw_latlong") score += 30;
-    if (event.description_short || event.description) score += 20;
-    if (event.time_display || event.time_raw || event.time || event.sort_time_ms != null) score += 10;
-    return score;
-  }
-
-  function compareVisibleDisplayDuplicateRepresentatives(left, right) {
-    const scoreDelta = visibleDisplayDuplicatePreferenceScore(right) - visibleDisplayDuplicatePreferenceScore(left);
-    if (scoreDelta !== 0) return scoreDelta;
-    return stableEventIdCompareAscending(left, right);
-  }
-
-  function visibleDisplayDedupeCapacity(eventCount) {
-    const target = Math.max(16, Math.max(0, Number(eventCount) || 0) * 2);
-    let capacity = 16;
-    while (capacity < target) {
-      capacity *= 2;
-    }
-    return capacity;
-  }
-
-  function createVisibleDisplayDedupeAccumulator(catalog) {
-    const capacity = visibleDisplayDedupeCapacity(catalog.length);
-    return {
-      catalog: catalog,
-      output: [],
-      duplicateCount: 0,
-      occupied: new Uint8Array(capacity),
-      fingerprints: new Uint32Array(capacity),
-      outputIndexes: new Int32Array(capacity),
-      collisionIndexesByFingerprint: new Map(),
-      mask: capacity - 1,
-    };
-  }
-
-  function visibleDisplayFingerprintSlot(accumulator, fingerprint) {
-    let slot = (Math.imul(fingerprint, 2654435761) >>> 0) & accumulator.mask;
-    while (
-      accumulator.occupied[slot] &&
-      accumulator.fingerprints[slot] !== fingerprint
-    ) {
-      slot = (slot + 1) & accumulator.mask;
-    }
-    return slot;
-  }
-
-  function accumulateVisibleDisplayDedupeEvent(accumulator, event) {
-    const fingerprint = visibleDisplayDuplicateFingerprint(event);
-    if (fingerprint == null) {
-      accumulator.output.push(event);
-      return;
-    }
-
-    const slot = visibleDisplayFingerprintSlot(accumulator, fingerprint);
-    if (!accumulator.occupied[slot]) {
-      accumulator.occupied[slot] = 1;
-      accumulator.fingerprints[slot] = fingerprint;
-      accumulator.outputIndexes[slot] = accumulator.output.length;
-      accumulator.output.push(event);
-      return;
-    }
-
-    const firstOutputIndex = accumulator.outputIndexes[slot];
-    const collisionIndexes = accumulator.collisionIndexesByFingerprint.get(fingerprint);
-    const candidateIndexes = collisionIndexes || [firstOutputIndex];
-    const eventKey = visibleDisplayDuplicateKey(event);
-    let matchingOutputIndex = -1;
-    for (const outputIndex of candidateIndexes) {
-      if (visibleDisplayDuplicateKey(accumulator.output[outputIndex]) === eventKey) {
-        matchingOutputIndex = outputIndex;
-        break;
-      }
-    }
-    if (matchingOutputIndex < 0) {
-      const outputIndex = accumulator.output.length;
-      accumulator.output.push(event);
-      if (collisionIndexes) {
-        collisionIndexes.push(outputIndex);
-      } else {
-        accumulator.collisionIndexesByFingerprint.set(
-          fingerprint,
-          [firstOutputIndex, outputIndex]
-        );
-      }
-      return;
-    }
-
-    accumulator.duplicateCount += 1;
-    if (
-      compareVisibleDisplayDuplicateRepresentatives(
-        event,
-        accumulator.output[matchingOutputIndex]
-      ) < 0
-    ) {
-      accumulator.output[matchingOutputIndex] = event;
-    }
-  }
-
-  function finalizeVisibleDisplayDedupe(catalog, accumulator) {
-    const result = accumulator.duplicateCount ? accumulator.output : catalog;
-    if (result !== catalog) {
-      runtime.catalogDateAscendingCache.set(result, catalogPreservesDateAscending(catalog));
-    }
-    runtime.visibleDisplayDedupeCache.set(catalog, result);
-    return result;
-  }
-
-  function scheduleVisibleDisplayDedupeUiRefresh(generation) {
-    if (runtime.visibleDisplayDedupeRefreshFrameId) return;
-    runtime.visibleDisplayDedupeRefreshFrameId = window.requestAnimationFrame(function () {
-      runtime.visibleDisplayDedupeRefreshFrameId = null;
-      if (generation !== runtime.visibleDisplayDedupeGeneration) return;
-      runtime.resultsRenderContextKey = "";
-      renderStats();
-      renderResults({ preserveScroll: true, reason: "dedupe" });
-      renderMapLegend();
-      renderMap({
-        deferNonEssentialDecorations: true,
-        deferredLargeWindowRefinement: true,
-      });
-    });
-  }
-
-  function scheduleProgressiveVisibleDisplayDedupe(catalog) {
-    const existing = runtime.visibleDisplayDedupeJobs.get(catalog);
-    if (existing) return existing;
-    const generation = runtime.visibleDisplayDedupeGeneration;
-    const accumulator = createVisibleDisplayDedupeAccumulator(catalog);
-    const job = {
-      catalog: catalog,
-      accumulator: accumulator,
-      generation: generation,
-      index: 0,
-      startedAt: performance.now(),
-    };
-    runtime.visibleDisplayDedupeJobs.set(catalog, job);
-    runtime.visibleDisplayDedupeMetrics = {
-      mode: "progressive",
-      sourceEventCount: catalog.length,
-      processedEventCount: 0,
-      duplicateCount: 0,
-      ready: false,
-    };
-
-    function runBatch() {
-      if (generation !== runtime.visibleDisplayDedupeGeneration) {
-        job.accumulator = null;
-        return;
-      }
-      const startedAt = performance.now();
-      let processedSinceBudgetCheck = 0;
-      while (job.index < catalog.length) {
-        accumulateVisibleDisplayDedupeEvent(accumulator, catalog[job.index]);
-        job.index += 1;
-        processedSinceBudgetCheck += 1;
-        if (
-          processedSinceBudgetCheck >= 128 &&
-          (performance.now() - startedAt) >= VISIBLE_DISPLAY_DEDUPE_FRAME_BUDGET_MS
-        ) {
-          break;
-        }
-      }
-      runtime.visibleDisplayDedupeMetrics = {
-        mode: "progressive",
-        sourceEventCount: catalog.length,
-        processedEventCount: job.index,
-        duplicateCount: accumulator.duplicateCount,
-        ready: job.index >= catalog.length,
-        durationMs: Math.round((performance.now() - job.startedAt) * 100) / 100,
-      };
-      if (job.index < catalog.length) {
-        window.requestAnimationFrame(function () {
-          window.setTimeout(runBatch, 0);
-        });
-        return;
-      }
-      finalizeVisibleDisplayDedupe(catalog, accumulator);
-      job.accumulator = null;
-      scheduleVisibleDisplayDedupeUiRefresh(generation);
-    }
-
-    window.setTimeout(runBatch, 0);
-    return job;
-  }
-
-  function suppressVisibleDisplayDuplicates(catalog) {
-    if (!Array.isArray(catalog) || catalog.length < 2) return catalog;
-    const cached = runtime.visibleDisplayDedupeCache.get(catalog);
-    if (cached) return cached;
-    if (catalog.length >= VISIBLE_DISPLAY_PROGRESSIVE_DEDUPE_THRESHOLD) {
-      scheduleProgressiveVisibleDisplayDedupe(catalog);
-      return catalog;
-    }
-
-    const accumulator = createVisibleDisplayDedupeAccumulator(catalog);
-    for (const event of catalog) {
-      accumulateVisibleDisplayDedupeEvent(accumulator, event);
-    }
-    return finalizeVisibleDisplayDedupe(catalog, accumulator);
-  }
-
   function currentVisibleDisplayCatalog(catalog) {
-    return suppressVisibleDisplayDuplicates(filterCatalogByTraceLinkedVisibility(catalog));
+    // A repeated day, place and type is not proof that two IDs are one
+    // account. The optional account selection has already run upstream.
+    return filterCatalogByTraceLinkedVisibility(catalog);
   }
 
   function eventVisibleUnderTraceLinkedVisibility(eventId) {
@@ -24960,7 +24793,9 @@
       }
     }
 
-    if (!previousEvent || !previousEvent.has_coordinates) {
+    if (!previousEvent || !previousEvent.has_coordinates || CATALOG_REVIEW.disputed(previousEvent.event_id) ||
+        CATALOG_REVIEW.disputed(currentEvent.event_id) || previousEvent.geography_display_only || currentEvent.geography_display_only ||
+        CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) {
       if (currentEventVisible) {
         setPlaybackCursorPosition(currentEvent.lat, currentEvent.lon);
       }
@@ -25513,11 +25348,9 @@
     }
 
     const mode = options && options.mode ? options.mode : "custom";
-    const fullSelected = nextStart === extent.minOrdinal && nextEnd === extent.maxOrdinal;
-
-    // A bounded startup window can equal the entire loaded snapshot without
-    // representing all time in the complete catalog that arrives later.
-    if (mode === "full" || (fullSelected && !progressiveInitialMapActive())) {
+    // A bounded request can span every dated match while excluding records
+    // without occurrence dates. Only an explicit All Time request includes them.
+    if (mode === "full") {
       state.timeRangeMode = "full";
       state.timeRangeStartOrdinal = extent.minOrdinal;
       state.timeRangeEndOrdinal = extent.maxOrdinal;
@@ -25757,7 +25590,7 @@
       state.timeRangeStartOrdinal != null &&
       state.timeRangeEndOrdinal != null &&
       state.timelinePlaybackEvents.length > 0 &&
-      !state.timelineCatalog.some(function (event) { return Boolean(event.date_recovery_contract); });
+      state.timelinePlaybackEvents.length === state.timelineCatalog.length;
     let orderedCatalog;
     let preserveDateAscending;
     if (useIndexedDateRange) {
@@ -25800,14 +25633,17 @@
       if (!useIndexedDateRange && !eventMatchesTimeRange(event)) continue;
       nextFilteredCatalog.push(event);
       if (eventHasExactDateEvidence(event)) nextFilteredExactDateEventCount += 1;
-      if (event.sort_ordinal != null) {
+      if (eventHasExactDateEvidence(event)) {
         nextFilteredPlaybackEventCount += 1;
         nextFilteredPlaybackEvents.push(event);
       }
       if (event.has_coordinates) {
         nextFilteredMappedCatalog.push(event);
         if (event.event_id != null) {
-          nextFilteredMappedEventIdSet.add(String(event.event_id));
+          if (eventHasExactDateEvidence(event) && !CATALOG_REVIEW.disputed(event.event_id) &&
+              !event.geography_display_only && !NUFORC_DATE_REVIEW?.staleChronology(event.event_id)) {
+            nextFilteredMappedEventIdSet.add(String(event.event_id));
+          }
           if (eventHasSourceCoordinateEvidence(event)) {
             nextFilteredSourceCoordinateEventIdSet.add(String(event.event_id));
           }
@@ -25815,7 +25651,7 @@
             nextFilteredExactDateEventIdSet.add(String(event.event_id));
           }
         }
-        if (event.sort_ordinal != null) {
+        if (nextFilteredMappedEventIdSet.has(String(event.event_id))) {
           nextFilteredMappedPlaybackEvents.push(event);
         }
       }
@@ -25870,6 +25706,7 @@
       selectedLegendEventKeys: new Set(legendEventSelection.selectedKeys),
       hideLowPrecision: Boolean(els.hideLowPrecisionToggle && els.hideLowPrecisionToggle.checked),
       hideNonExactDates: Boolean(els.hideNonExactDatesToggle && els.hideNonExactDatesToggle.checked),
+      accountMode: Boolean(els.accountModeToggle?.checked),
       encounters: encounterFilterSelections(),
       encounterSelectionIds: state.encounterAnalysisSelectionIds || null,
     };
@@ -25893,6 +25730,7 @@
       selectedLegendEventKeys: filters.selectedLegendEventKeys,
       hideLowPrecision: Boolean(filters.hideLowPrecision),
       hideNonExactDates: Boolean(filters.hideNonExactDates),
+      accountMode: Boolean(filters.accountMode),
       nextCounts: {
         source: new Map(),
         type: new Map(),
@@ -26043,9 +25881,19 @@
         : startup.mappedCatalogEventsLoaded;
     els.totalEventsCount.textContent = formatNumber(totalEvents);
     if (els.heroEventCountHook) {
-      els.heroEventCountHook.textContent = "Explore " + formatNumber(totalEvents) + " UFO events over time";
+      els.heroEventCountHook.textContent = "Explore " + formatNumber(totalEvents) + " UFO records over time";
     }
-    els.mappedTotalCount.textContent = formatNumber(mappedTotal);
+    const provisional = progressiveInitialMapActive() || catalog.length !== totalEvents;
+    const effectiveMapped = provisional ? mappedTotal + 1 : startup.mappedCatalogEventsLoaded;
+    els.mappedTotalCount.textContent = formatNumber(effectiveMapped);
+    els.mappedTotalCount.title = formatNumber(mappedTotal) + " indexed locations and one display-only viewpoint";
+    if (els.accountModeToggle) els.accountModeToggle.disabled = provisional || !CATALOG_REVIEW.accountsLoaded;
+    window.UfoIntegrityView.renderCounts(visibleCatalog, visibleMappedCatalog, {
+      provisional, pending: traceVisibilityPending, accountMode: Boolean(runtime.unmatchedCatalog),
+      omitted: runtime.accountOmissions || [], exactOnly: els.hideNonExactDatesToggle.checked,
+      inside: regionSelectionAffectsRendering() ? e => e.has_coordinates && pointInsideAnyRegionShape(e.lat, e.lon, state.regionSelection.shapes) : null,
+    });
+    updateSearchScope(visibleCatalog, visibleMappedCatalog, traceVisibilityPending);
     els.resultsCount.textContent = traceVisibilityPending ? "\u2026" : formatNumber(visibleCatalog.length);
     els.mappedResultsCount.textContent = traceVisibilityPending ? "\u2026" : formatNumber(visibleMappedCatalog.length);
 
@@ -26374,9 +26222,9 @@
       state.visibleTimelineExtent ? state.visibleTimelineExtent.maxOrdinal : null
     );
     let message =
-      "Timeline uses sort_date_iso. " +
+      "Timeline and playback use known occurrence days. " +
       formatNumber(datedCount) +
-      " dated events | window " +
+      " exact entries | window " +
       rangeText +
       " | axis " +
       visibleRangeText +
@@ -26384,7 +26232,7 @@
       formatNumber(state.filteredCatalog.length) +
       " in range.";
     if (undatedCount) {
-      message += " " + formatNumber(undatedCount) + " undated remain searchable.";
+      message += " " + formatNumber(undatedCount) + " partial or undated entries remain searchable.";
     }
     els.timelineStatus.textContent = message;
   }
@@ -26679,22 +26527,24 @@
       const activeClass = state.selectedEventId === event.event_id ? " is-active" : "";
       const expandedClass = state.expandedResultId === event.event_id ? " is-expanded" : "";
       const summary = escapeHtml(displayLocationForEvent(event));
+      const actionContext = escapeHtml([displayLocationForEvent(event), event.source, eventDateLabel(event), event.event_id].join(" · "));
       return (
         '<article class="result-card' + caseClass + activeClass + playbackClass + expandedClass + '" data-result-card-event-id="' + escapeHtml(event.event_id) + '">' +
         '<button class="result-card-button" type="button" data-event-id="' + escapeHtml(event.event_id) + '">' +
         '<div class="result-card-head"><span class="result-date">' + escapeHtml(eventDateLabel(event)) + "</span></div>" +
         (caseLabel ? '<span class="result-case-membership">' + caseLabel + '</span>' : '') +
-        '<div class="result-badges">' + mappedBadge + precisionBadge +
-        (ENCOUNTERS ? ENCOUNTERS.renderBadges(event, runtime.encounterEvidence) : "") + "</div>" +
+        '<div class="result-badges">' + mappedBadge + precisionBadge + window.UfoIntegrityView.badges(event) +
+        (ENCOUNTERS ? ENCOUNTERS.renderBadges(event, runtime.encounterEvidence) +
+        (window.UfoIntegrityView?.encounterOrigin?.(event, ENCOUNTERS, runtime.encounterEvidence, runtime.encounterLabelOrigins) || "") : "") + "</div>" +
         '<div class="result-location">' + summary + "</div>" +
         '<div class="result-meta">' + escapeHtml(event.source || "Unknown source") + " | " + escapeHtml(event.type || "Unknown type") + "</div>" +
         "</button>" +
         '<div data-search-excerpt hidden></div>' +
         '<div class="result-card-actions">' +
-        '<button class="result-expand-toggle" type="button" data-result-expand="' + escapeHtml(event.event_id) + '" aria-expanded="' + String(state.expandedResultId === event.event_id) + '">' +
+        '<button class="result-expand-toggle" type="button" aria-label="' + (state.expandedResultId === event.event_id ? "Hide description" : "Description") + ' for ' + actionContext + '" data-result-expand="' + escapeHtml(event.event_id) + '" aria-expanded="' + String(state.expandedResultId === event.event_id) + '">' +
         (state.expandedResultId === event.event_id ? "Hide" : "Description") +
         "</button>" +
-        '<button class="result-detail-toggle secondary-button" type="button" data-result-details="' + escapeHtml(event.event_id) + '">Full Details</button>' +
+        '<button class="result-detail-toggle secondary-button" type="button" aria-label="Full Details for ' + actionContext + '" data-result-details="' + escapeHtml(event.event_id) + '">Full Details</button>' +
         "</div>" +
         renderExpandedResultDescription(event) +
         "</article>"
@@ -26916,7 +26766,7 @@
 
     if (UFOCAT_REFERENCES) {
       UFOCAT_REFERENCES.referenceEntries(event).forEach(function (entry) {
-        if (entry.url && isHttpUrl(entry.url)) pushEntry("Cited work: " + entry.sourceCode, entry.url);
+        if (entry.url && isHttpUrl(entry.url)) pushEntry("Cited work: " + entry.sourceCode + " · citation only", entry.url);
       });
     }
     return entries;
@@ -27043,6 +26893,7 @@
       '<h3 class="detail-title">' + escapeHtml(eventDateLabel(event)) + "</h3>" +
       '<p class="detail-subtitle">' + escapeHtml(displayLocationForEvent(event)) + "</p>" +
       "</div>" +
+      (typeof window !== "undefined" && window.UfoIntegrityView ? window.UfoIntegrityView.evidence(event, getCatalogEventById, eventDateLabel) : "") +
       '<div class="detail-grid">' +
       summaryRows.map(function (row) {
         return '<div class="detail-row"><span class="detail-label">' + escapeHtml(row[0]) + '</span><span class="detail-value">' + escapeHtml(row[1] == null ? "" : row[1]) + "</span></div>";
@@ -27056,7 +26907,8 @@
         escapeHtml(event.date_review.reason) + dateReviewLinks(event.date_review) + "</p></section>" :
         event.date_review ? '<section class="detail-block"><h4>Occurrence date unverified</h4><p class="note-copy">' +
         escapeHtml(event.date_review.reason) + ' The imported date and time remain below as source claims. Submission dates are recorded separately.</p></section>' : "") +
-      (ENCOUNTERS ? ENCOUNTERS.renderEvidence(event, runtime.encounterEvidence) + ENCOUNTERS.renderReviewedContext(event, runtime.encounterEnrichment) : "") +
+      (ENCOUNTERS ? ENCOUNTERS.renderEvidence(event, runtime.encounterEvidence) +
+        (window.UfoIntegrityView?.encounterOrigin?.(event, ENCOUNTERS, runtime.encounterEvidence, runtime.encounterLabelOrigins, true) || "") + ENCOUNTERS.renderReviewedContext(event, runtime.encounterEnrichment) : "") +
       '<section class="detail-block"><h4>Description</h4><pre class="detail-pre">' + escapeHtml(event.description || "") + "</pre></section>" +
       '<section class="detail-block"><h4>References</h4>' + formatList(UFOCAT_REFERENCES ? UFOCAT_REFERENCES.references(event) : (event.references || [])) + "</section>" +
       '<section class="detail-block"><h4>Links</h4>' + renderLinkList(event) + "</section>" +
@@ -27937,6 +27789,7 @@
     state.detailEventId = eventId;
     renderDetailLoading(summary);
     if (options && options.scrollIntoView) {
+      els.detailStageTitle.focus({ preventScroll: true });
       els.detailStage.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
@@ -27964,14 +27817,48 @@
 
   function searchDatasetKey() {
     const config = runtime.appConfig.searchIndex || {};
-    return [analysisCatalogDatasetHash(), catalog.length, config.manifestUrl || "", config.manifestSha256 || "", config.expectedIdSetSha256 || "",
+    return [CATALOG_REVIEW.version, analysisCatalogDatasetHash(), catalog.length, config.manifestUrl || "", config.manifestSha256 || "", config.expectedIdSetSha256 || "",
       JSON.stringify(runtime.appConfig.locationLabelOverlay || {}),
       JSON.stringify(runtime.appConfig.detailQualityOverlay || {}),
       JSON.stringify(runtime.appConfig.analysisRepairDetailOverlay || {}),
       JSON.stringify(runtime.appConfig.mappingRecoveryDetailOverlay || {})].join("|");
   }
 
+  function updateSearchScope(visible, mapped, pending) {
+    if (!state.keywordActive || !searchResult || searchResult.query !== getCurrentKeyword() ||
+        runtime.activeFilterGeneration !== state.filterGeneration || state.lastKeyword !== searchResult.query) return;
+    const range = runtime.searchDateChange;
+    const shifted = range && range.query === searchResult.query && range.start === state.timeRangeStartOrdinal &&
+      range.end === state.timeRangeEndOrdinal && range.mode === state.timeRangeMode;
+    const boundary = searchResult.boundaryExcluded || /\b176121\b/.test(searchResult.query);
+    const scope = (searchResult.complete ? "Full text" : "Summaries only") + " · " +
+      formatNumber(searchResult.matches.size) + (searchResult.matches.size === 1 ? " record matched · " : " records matched · ") +
+      formatNumber(state.filteredCatalog.length) + " after shared filters" +
+      (runtime.unmatchedCatalog ? " and account matching" : "") +
+      (pending ? " · updating the map…" : " · " + formatNumber(visible.length) + " in view · " + formatNumber(mapped.length) + " mapped.");
+    const dates = state.timeRangeMode === "full" ? "All Time" :
+      ordinalToIso(state.timeRangeStartOrdinal) + " through " + ordinalToIso(state.timeRangeEndOrdinal);
+    setSearchStatus(scope + (shifted ? " Search moved the window from " + range.before + " to " + dates + "." : "") +
+      (boundary ? " NUFORC 176121 shares an imported row with 176120. Its text cannot identify the Peoria report. See the source note." : ""));
+    const button = document.getElementById("inspect-source-boundary");
+    if (button) button.hidden = !boundary;
+  }
+
+  // This indexed row contains an embedded second header. Test all query
+  // terms against the verified first portion only, including in excerpts.
+  async function firstSourceText() {
+    const record = await ensureFullEventLoaded(4071424741316162);
+    if (!record?.source_boundary_warning || !record.raw_source_row || !record.description) {
+      throw new Error("The combined NUFORC row could not be verified.");
+    }
+    const fields = Object.entries(record.raw_source_row).filter(([k]) => k !== "Description" && k !== "note");
+    return [record.raw_event_block.split('Description: "176121')[0], record.description,
+      ...fields.map(([k,v]) => k + ": " + String(v).trim())].join("\n");
+  }
+
   function cancelKeywordSearch() {
+    const boundary = document.getElementById("inspect-source-boundary");
+    if (boundary) boundary.hidden = true;
     if (searchAbortController) searchAbortController.abort();
     searchAbortController = null;
     if (searchExcerptController) searchExcerptController.abort();
@@ -28002,18 +27889,26 @@
     }
     const integration = window.UfoAnalysisSessionIntegration;
     if (!integration) throw new Error("Analysis is still preparing. Try again when it is ready.");
-    const all = input.scope === "all";
-    const ids = all ? Array.from(searchResult.matches, String)
-      : window.UfoSearchCatalog.filteredIds(searchResult.matches, state.filteredCatalog);
+    const all = input.scope === "all", visible = input.scope === "visible";
+    const byAccount = Boolean(els.accountModeToggle?.checked);
+    let ids;
+    if (all && byAccount) {
+      const records = Array.from(searchResult.matches, id => getCatalogEventById(id)).filter(Boolean);
+      ids = CATALOG_REVIEW.select(records, true).kept.map(e => String(e.event_id));
+    } else {
+      ids = all ? Array.from(searchResult.matches, String) :
+        window.UfoSearchCatalog.filteredIds(searchResult.matches, visible ? currentVisibleResultsCatalog() : state.filteredCatalog);
+    }
     if (!ids.length) throw new Error("No reports match this search in the selected scope. Try All search matches or widen the shared filters.");
     const label = 'Search: ' + searchResult.query;
     const payload = { eventIds: ids, label: label, source: "Full text search", scope: {
-      label: all ? "All search matches" : "Shared-filter matches",
+      label: all ? "All search matches" : visible ? "Current map scope" : "Shared-filter matches",
       timeRange: all ? { mode: "full" } : { mode: state.timeRangeMode,
         startOrdinal: state.timeRangeStartOrdinal, endOrdinal: state.timeRangeEndOrdinal },
     }, provenance: { query: searchResult.query, queryPlanKey: searchResult.plan.cacheKey,
       searchCoverage: searchResult.coverage, searchIndexSha256: (runtime.appConfig.searchIndex || {}).manifestSha256 || null,
-      selectionScope: all ? "all_search_matches" : "current_shared_filters" } };
+      accountMode: byAccount, catalogReview: CATALOG_REVIEW.version,
+      selectionScope: all ? "all_search_matches" : visible ? "current_map_scope" : "current_shared_filters" } };
     if (input.slot) await integration.captureSelection(input.slot, payload);
     else await integration.useSelection(payload);
     return { message: input.slot ? "Held " + ids.length.toLocaleString() + " reports as " + input.slot + "."
@@ -28031,7 +27926,7 @@
       message: complete ? "Searches preserved text and corrected catalog fields, including unmapped reports."
         : "The search index could not be fully checked. " + (result.error ? String(result.error) + " " : "") + "Retry to search the full text.",
       error: result.error || null });
-    setSearchStatus("");
+    setSearchStatus("Applying shared filters to " + formatNumber(result.matches.size) + (result.matches.size === 1 ? " matching record…" : " matching records…"));
   }
 
   async function searchAcrossFullCorpus(keyword, filterToken) {
@@ -28054,7 +27949,14 @@
       canUseSelection: false, busy: false, error: null, message: "Checking the search index and corrected catalog metadata…" });
     let supplemental = null;
     try {
-      supplemental = await CatalogSearch.supplementalMatches(plan, catalog, { signal: controller.signal, isCurrent: isCurrent, yieldEvery: 5000 });
+      setSearchStatus("Checking corrected catalog fields…");
+      supplemental = await CatalogSearch.supplementalMatches(plan, catalog, { signal: controller.signal, isCurrent: isCurrent, yieldEvery: 5000,
+        onProgress({ completedReports, totalReports }) {
+          if (completedReports && completedReports % 100000 === 0) setSearchStatus(
+            "Checking catalog fields · " + formatNumber(completedReports) + " of " + formatNumber(totalReports));
+        }
+      });
+      if (isCurrent()) setSearchStatus("Preparing full-text index…");
       if (!isCurrent()) return null;
       const config = runtime.appConfig.searchIndex || {};
       if (!config.manifestUrl || !window.UfoSearchRuntime) throw new Error("The full text search index is unavailable.");
@@ -28074,6 +27976,7 @@
           const detail = progress.term ? ' for “' + progress.term + '”' : "";
           const counts = Number.isFinite(progress.total) && progress.total > 1
             ? " (" + formatNumber(progress.completed || 0) + " / " + formatNumber(progress.total) + ")" : "";
+          if (progress.phase !== "index") setSearchStatus("Verifying full-text matches…");
           view.setState({ message: progress.message || label + detail + counts + "…" });
         } });
       if (!isCurrent()) return null;
@@ -28084,7 +27987,13 @@
         if (!event) throw new Error("The search index does not match the current catalog. Retry after refreshing the page.");
         matches.add(event.event_id);
       }
-      const result = { query: keyword, plan: plan, datasetKey: datasetKey, matches: matches,
+      let boundaryExcluded = false;
+      if (matches.has(4071424741316162)) {
+        const primary = await firstSourceText();
+        if (!isCurrent()) return null;
+        if (!Query.matches(plan, primary)) boundaryExcluded = matches.delete(4071424741316162);
+      }
+      const result = { query: keyword, plan: plan, datasetKey: datasetKey, matches: matches, boundaryExcluded,
         complete: true, summaryOnly: false, coverage: found.coverage };
       searchCache.set(key, result);
       // Bound report-ID cache memory; only verified complete searches are reusable.
@@ -28118,7 +28027,10 @@
       const target = card && card.querySelector("[data-search-excerpt]");
       if (!target) return;
       let excerpt = window.UfoSearchQuery.excerpt(result.plan, serializeSearchableEvent(event), { maxLength: 230 });
-      if (!excerpt.matched && result.complete && searchRuntime) {
+      if (event.source_boundary_warning) {
+        try { excerpt = window.UfoSearchQuery.excerpt(result.plan, await firstSourceText(), { maxLength: 230 }); }
+        catch (_) { return; }
+      } else if (!excerpt.matched && result.complete && searchRuntime) {
         try { excerpt = await searchRuntime.getExcerpt(String(event.event_id), result.plan, { maxLength: 230, signal: excerptSignal }); }
         catch (error) { return; }
       }
@@ -29247,7 +29159,8 @@
     const fromEvent = getCatalogEventById(segment.fromEventId);
     const toEvent = getCatalogEventById(segment.toEventId);
     const craftStyle = TRACE_NEIGHBORHOOD.resolveCraftEndpointStyle(fromEvent, toEvent, CRAFT_TYPE_COLORS);
-    const distanceKm = TRACE_NEIGHBORHOOD.haversineKm(segment.from, segment.to);
+    const distanceKm = eventHasSourceCoordinateEvidence(fromEvent) && eventHasSourceCoordinateEvidence(toEvent)
+      ? TRACE_NEIGHBORHOOD.haversineKm(segment.from, segment.to) : null;
     const elapsedDays = Number.isFinite(Number(segment.gapDays)) ? Math.abs(Number(segment.gapDays)) : null;
     const sameDayOrderUnknown = TRACE_DIRECTIONS.segmentOrderUncertain(segment);
     const timing = segment.chronology;
@@ -29273,7 +29186,7 @@
       ["Elapsed time", sameDayOrderUnknown
         ? (elapsedDays === 0 ? "Same calendar date; elapsed hours and order uncertain" : "Elapsed hours and report order uncertain")
         : elapsedUtcLabel || (elapsedDays == null ? "Missing" : formatNumber(elapsedDays) + " days")],
-      ["Derived distance", distanceKm == null ? "Missing" : distanceKm.toFixed(1) + " km (great-circle estimate)"],
+      ["Marker separation", distanceKm == null ? "Withheld. At least one endpoint lacks an undisputed source coordinate." : distanceKm.toFixed(1) + " km between source positions"],
       [
         sameDayOrderUnknown ? "Hop / ordering" : "Hop / direction",
         String(neighborhood.hop == null ? 1 : neighborhood.hop) + " / " +
@@ -30172,7 +30085,20 @@
       compactEvent.date_recovery_contract = event.date_recovery_contract;
       compactEvent.date_interval_semantics = event.date_interval_semantics;
     }
+    if (event.integrity_version) {
+      compactEvent.integrity_version = event.integrity_version;
+      if (event.occurrence_warning) compactEvent.occurrence_warning = event.occurrence_warning;
+      if (event.country_warning) compactEvent.country_warning = event.country_warning;
+      if (event.report_day_warning) compactEvent.report_day_warning = event.report_day_warning;
+      if (event.source_boundary_warning) {
+        compactEvent.source_boundary_warning = true;
+        compactEvent.description_short = event.description_short;
+      }
+      if (event.linked_date_review) compactEvent.linked_date_review = event.linked_date_review;
+      if (event.exact_day_eligible === false) compactEvent.exact_day_eligible = false;
+    }
     if (event.location_reference) compactEvent.location_reference = event.location_reference;
+    if (event.geography_display_only) compactEvent.geography_display_only = event.geography_display_only;
     return compactEvent;
   }
 
@@ -30199,7 +30125,7 @@
         ? ENCOUNTERS.decorateInPlace(event, runtime.encounterEvidence, runtime.encounterLabelOrigins)
         : ENCOUNTERS.decorate(event, runtime.encounterEvidence, runtime.encounterLabelOrigins);
     }
-    event.encounterOccurrenceDateExcluded = runtime.traceChronologyEvidence && typeof runtime.traceChronologyEvidence.exclusion === "function"
+    event.encounterOccurrenceDateExcluded = event.occurrence_warning ? true : runtime.traceChronologyEvidence && typeof runtime.traceChronologyEvidence.exclusion === "function"
       ? Boolean(runtime.traceChronologyEvidence.exclusion(event.event_id)) : null;
     event.has_coordinates = Boolean(event.has_coordinates || (event.lat != null && event.lon != null));
     event.location_precision = event.location_precision || "unknown";
@@ -30249,6 +30175,7 @@
         runtime.lastCatalogExactDayEvent = event;
       }
       catalog.push(event);
+      if (event.has_coordinates) window.UfoIntegrityView.countPoint(event);
       facetWorkerEvents.push(event);
       catalogById.set(event.event_id, event);
       if (!activeCatalogUsesCanonicalWebArtifacts()) {
@@ -30734,7 +30661,7 @@
         rowIndex += 1;
         processedRows += 1;
         if (currentEvent && filteredEventIds.has(String(currentEvent.event_id))) {
-          if (previousEvent) {
+          if (previousEvent && !CATALOG_REVIEW.sameAccount(previousEvent.event_id, currentEvent.event_id)) {
             const gapDays = Math.abs(
               (currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0)
             );
@@ -31168,6 +31095,15 @@
 
   function applyFilteredCatalogState(baseCatalog, keywordActive, options) {
     const config = options || {};
+    const byAccount = Boolean(els.accountModeToggle?.checked) && CATALOG_REVIEW.accountsLoaded;
+    runtime.unmatchedCatalog = byAccount ? baseCatalog : null;
+    runtime.accountRegion = regionSelectionShapesSignature();
+    const inside = regionSelectionHasActiveShapes() ? function (e) {
+      return Boolean(e.has_coordinates && pointInsideAnyRegionShape(e.lat, e.lon, state.regionSelection.shapes));
+    } : null;
+    const selected = CATALOG_REVIEW.select(baseCatalog, byAccount, inside);
+    runtime.accountOmissions = selected.omitted;
+    baseCatalog = selected.kept;
     const measureStep = config.startupMeasure
       ? function (name, fn) { return measureStartupStepSync(name, fn); }
       : function (name, fn) { return fn(); };
@@ -31196,9 +31132,11 @@
       let maxOrdinal = null;
       for (const event of baseCatalog) {
         if (event.sort_ordinal != null) {
-          datedEvents.push(event);
-          if (minOrdinal == null || event.sort_ordinal < minOrdinal) minOrdinal = event.sort_ordinal;
-          if (maxOrdinal == null || event.sort_ordinal > maxOrdinal) maxOrdinal = event.sort_ordinal;
+          if (eventHasExactDateEvidence(event)) datedEvents.push(event);
+          const start = event.date_recovery_contract && event.date_iso ? isoToOrdinal(event.date_iso) : event.sort_ordinal;
+          const end = event.date_recovery_contract && event.end_date_iso ? isoToOrdinal(event.end_date_iso) : event.sort_ordinal;
+          if (minOrdinal == null || start < minOrdinal) minOrdinal = start;
+          if (maxOrdinal == null || end > maxOrdinal) maxOrdinal = end;
         }
       }
       if (!preserveDateAscending) {
@@ -31224,7 +31162,34 @@
     state.timelineMappedPlaybackEvents = playbackTimelineState.mappedEvents;
     state.timelineDataVersion += 1;
     state.filteredTimelineExtent = playbackTimelineState.extent || state.fullCatalogExtent;
+    if (state.filteredTimelineExtent && state.timeRangeMode === "custom" &&
+        (effectiveMultiSelectState("precision").mode !== "all" || els.hideLowPrecisionToggle.checked) &&
+        state.timeRangeStartOrdinal != null && state.timeRangeEndOrdinal != null) {
+      // Changing location precision should never move a chosen date window.
+      const minOrdinal = Math.min(state.filteredTimelineExtent.minOrdinal, state.timeRangeStartOrdinal);
+      const maxOrdinal = Math.max(state.filteredTimelineExtent.maxOrdinal, state.timeRangeEndOrdinal);
+      state.filteredTimelineExtent = { minOrdinal, maxOrdinal, minIso: ordinalToIso(minOrdinal), maxIso: ordinalToIso(maxOrdinal) };
+    }
+    const priorShift = runtime.searchDateChange;
+    const sameWindow = priorShift && priorShift.start === state.timeRangeStartOrdinal &&
+      priorShift.end === state.timeRangeEndOrdinal && priorShift.mode === state.timeRangeMode &&
+      priorShift.caseId === state.famousCaseId;
+    if (!keywordActive && sameWindow) {
+      setTimeRange(priorShift.originalStart, priorShift.originalEnd, { mode: "custom", autofitVisible: false });
+    }
+    const start = state.timeRangeStartOrdinal, end = state.timeRangeEndOrdinal;
+    const custom = state.timeRangeMode !== "full" && start != null && end != null;
     reconcileTimeRangeWithExtent();
+    const moved = custom && (start !== state.timeRangeStartOrdinal || end !== state.timeRangeEndOrdinal);
+    if (keywordActive && (moved || sameWindow)) {
+      const originalStart = sameWindow ? priorShift.originalStart : start;
+      const originalEnd = sameWindow ? priorShift.originalEnd : end;
+      runtime.searchDateChange = {
+        query: getCurrentKeyword(), caseId: state.famousCaseId, originalStart, originalEnd,
+        start: state.timeRangeStartOrdinal, end: state.timeRangeEndOrdinal, mode: state.timeRangeMode,
+        before: ordinalToIso(originalStart) + " through " + ordinalToIso(originalEnd),
+      };
+    } else runtime.searchDateChange = null;
     ensureVisibleTimelineExtentContainsSelection();
   }
 
@@ -31881,6 +31846,7 @@
     runtime.famousCaseShapeId = null;
     if (els.famousCaseSearch) els.famousCaseSearch.value = "";
     renderFamousCasePicker();
+    runtime.searchDateChange = null;
     if (els.keywordInput) {
       els.keywordInput.value = "";
     }
@@ -31890,6 +31856,8 @@
     if (els.hideNonExactDatesToggle) {
       els.hideNonExactDatesToggle.checked = true;
     }
+    if (els.accountModeToggle) els.accountModeToggle.checked = false;
+    if (els.traceEndpointsOnly) els.traceEndpointsOnly.checked = false;
     applyMultiSelectAction("source", "all");
     applyMultiSelectAction("precision", "all");
     applyMultiSelectAction("type", "craft_only");
@@ -32530,6 +32498,11 @@
       applyMultiSelectAction("type", "all");
       scheduleRefresh({ immediate: true });
     });
+    window.addEventListener("ufo:context-role", function () {
+      runtime.analysisCache.clear();
+      scheduleAnalysisCompute("context date role changed");
+    });
+
     window.addEventListener("ufo:crop-circle-statechange", function (event) {
       const detail = event && event.detail ? event.detail : {};
       const priorEnabled = runtime.analysisContextEnabledState.crops;
@@ -32580,8 +32553,13 @@
       observeQuickContextCanonicalButton
     );
 
+    document.getElementById("inspect-source-boundary")?.addEventListener("click", function () {
+      openFullEventView(4071424741316162, { centerMap: false, openPopup: false, scrollIntoView: true })
+        .catch(error => setSearchStatus(error.message));
+    });
     if (els.keywordInput) {
       els.keywordInput.addEventListener("input", function () {
+        setSearchStatus(getCurrentKeyword() ? "Preparing search…" : "");
         state.filterToken += 1;
         cancelKeywordSearch();
         resetPlayback({ preserveSelection: true });
@@ -32595,6 +32573,8 @@
       els.precisionFilter,
       els.hideLowPrecisionToggle,
       els.hideNonExactDatesToggle,
+      els.accountModeToggle,
+      els.traceEndpointsOnly,
     ].forEach(function (input) {
       if (!input) return;
       input.addEventListener("change", function () {
@@ -32617,6 +32597,7 @@
         if (!filterKey) return;
 
         resetPlayback({ preserveSelection: true });
+        if (filterKey === "precision" && action === "all") els.hideLowPrecisionToggle.checked = false;
         applyMultiSelectAction(filterKey, action);
         scheduleRefresh({ immediate: true });
       });
@@ -33344,9 +33325,32 @@
       });
     }
 
+    document.getElementById("review-download")?.addEventListener("click", window.UfoIntegrityView.downloadSelection);
+    function returnToResult() {
+      if (!runtime.detailReturnId) return;
+      const button = document.getElementById("return-to-record");
+      const target = els.resultList.querySelector('[data-result-details="' + runtime.detailReturnId + '"]');
+      runtime.detailReturnId = null;
+      button.hidden = true;
+      const focus = target || document.getElementById("results-sort");
+      focus?.focus({ preventScroll: true });
+      focus?.scrollIntoView({ block: "nearest" });
+    }
+    document.getElementById("return-to-record")?.addEventListener("click", returnToResult);
+    els.detailStage.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && runtime.detailReturnId) {
+        event.preventDefault();
+        returnToResult();
+      }
+    });
+    els.detailPanel.addEventListener("click", function (event) {
+      const partner = event.target.closest("[data-review-partner]");
+      if (partner) openFullEventView(Number(partner.dataset.reviewPartner), { scrollIntoView: true });
+    });
     if (els.toggleDetailPanelButton) {
       els.toggleDetailPanelButton.addEventListener("click", function () {
         setPanelCollapsed("detail", !state.panelCollapse.detail);
+        if (state.panelCollapse.detail) returnToResult();
       });
     }
 
@@ -33786,20 +33790,25 @@
       const expandButton = event.target.closest("[data-result-expand]");
       if (expandButton) {
         const eventId = Number(expandButton.getAttribute("data-result-expand"));
+        const restore = () => els.resultList.querySelector('[data-result-expand="' + eventId + '"]')?.focus({ preventScroll: true });
         if (state.expandedResultId === eventId) {
           state.expandedResultId = null;
           renderResults();
+          restore();
           return;
         }
         state.expandedResultId = eventId;
         renderResults();
+        restore();
         ensureEventDescriptionShort(eventId, { allowFullDetailLoad: false }).then(function (description) {
           const summary = getCatalogEventById(eventId);
           if (summary) {
             summary.description_short = description;
           }
           if (state.expandedResultId === eventId) {
+            const maintainFocus = document.activeElement?.getAttribute("data-result-expand") === String(eventId);
             renderResults();
+            if (maintainFocus) restore();
           }
         }).catch(function (error) {
           console.error(error);
@@ -33841,7 +33850,9 @@
     els.resultList.addEventListener("click", function (event) {
       const detailsButton = event.target.closest("[data-result-details]");
       if (!detailsButton) return;
-      openFullEventView(Number(detailsButton.getAttribute("data-result-details")), {
+      runtime.detailReturnId = Number(detailsButton.getAttribute("data-result-details"));
+      document.getElementById("return-to-record").hidden = false;
+      openFullEventView(runtime.detailReturnId, {
         centerMap: false,
         scrollIntoView: true,
       }).catch(function (error) {
@@ -34087,9 +34098,11 @@
       root: els.traceIntersectionControls,
       resolveAssetPath: resolveAssetPath,
       getTimelineRange: function () {
+        // The map uses Unix days. The two profiles use Gregorian ordinals.
         return {
           startOrdinal: state.timeRangeStartOrdinal,
           endOrdinal: state.timeRangeEndOrdinal,
+          ordinalEpoch: "unix_day",
         };
       },
       getTraceMode: function () {
@@ -34198,9 +34211,10 @@
 
   async function loadProgressiveStartupProfile() {
     const base = "./data/startup_profiles/france_1954_flap/";
-    const manifest = await fetchJson(base + "progressive_manifest.json", "Initial mapped view manifest");
+    const manifest = await fetchJson(base + "progressive_manifest.json?v=" + CATALOG_REVIEW.version, "Initial mapped view manifest");
     const pin = manifest && manifest.artifact;
     if (!pin || manifest.schemaId !== "ufo-progressive-startup-manifest-v1" ||
+        manifest.reviewVersion !== CATALOG_REVIEW.version || manifest.reviewSha256 !== CATALOG_REVIEW.dateDigest ||
         pin.gzipSha256 !== "cd7e56f1e1099ef194968783014dad337516777caf5e5334de61c125ee5cfe08" ||
         manifest.sourcePins.globalTimingDecodedSha256 !== runtime.appConfig.traceChronologyEvidenceSha256 ||
         manifest.counts.globalCatalog !== runtime.appConfig.normalizedCount) {
@@ -34226,6 +34240,7 @@
         payload.events.some(function (event) { return !event.encounterEvidenceReady || !event.encounterEvidenceProvenanceReady; })) {
       throw new Error("Initial mapped view has incomplete report annotations.");
     }
+    CATALOG_REVIEW.installPreview(manifest);
     runtime.progressiveManifest = manifest;
     return payload;
   }
@@ -34234,10 +34249,11 @@
     if (runtime.progressiveCatalogInputsPromise) return runtime.progressiveCatalogInputsPromise;
     recordStartupMilestoneIfUnset("time to background downloads started");
     const support = measureStartupStep("complete report evidence barrier", loadStartupSupportEvidence);
+    const accounts = CATALOG_REVIEW.loadAccounts();
     runtime.packedPointsPromise = measureStartupStep("packed points preload", loadPackedPointsRuntime);
     const firstShards = (runtime.canonicalWebArtifacts.summaryManifest || []).slice(0, STARTUP_CATALOG_SHARD_CONCURRENCY);
     const prefetched = firstShards.map(function (_shard, index) { return ensureCanonicalSummaryShardLoaded(index); });
-    runtime.progressiveCatalogInputsPromise = Promise.all([support, runtime.packedPointsPromise, Promise.all(prefetched)])
+    runtime.progressiveCatalogInputsPromise = Promise.all([support, runtime.packedPointsPromise, Promise.all(prefetched), accounts])
       .then(function (values) { return values[0]; })
       .catch(function (error) {
         runtime.progressiveCatalogInputsPromise = null;
@@ -34267,7 +34283,8 @@
     if (!canonicalWebArtifactsCanServePrimaryCatalog()) throw new Error("The full report manifests could not be prepared.");
     runtime.catalogSource = "canonical_web";
     runtime.progressiveEvents = payload.events.map(function (row) {
-      return Object.assign({}, row, { sort_ordinal: row.sort_date_iso ? isoToOrdinal(row.sort_date_iso) : null });
+      const reviewed = applyOccurrenceDateReview(applyLocationLabelOverlay(row));
+      return Object.assign({}, reviewed, { sort_ordinal: reviewed.sort_date_iso ? isoToOrdinal(reviewed.sort_date_iso) : null });
     });
     runtime.progressiveById = new Map(runtime.progressiveEvents.map(function (row) { return [String(row.event_id), row]; }));
     runtime.progressiveTraceOrder = payload.traceEventOrder;
@@ -34332,6 +34349,7 @@
       await finalizeInitialStartupVisuals();
       renderFilteredState();
       startup.fullCatalogReady = true;
+      await initializeSharedNavigation();
       startup.backgroundError = "";
       updateProgressiveCatalogUi();
       setStartupPhase("Ready", "The complete catalog, search, and Analysis are ready.", STARTUP_PROGRESS.ready);
@@ -34429,7 +34447,7 @@
       "Checking report corrections, source timing, encounters, and location labels.", STARTUP_PROGRESS.config + 1);
     // Each index uses its own pinned artifact. Fetch them together, but keep
     // hydration behind this barrier so no report gets partial annotations.
-    await loadStartupSupportEvidence();
+    await Promise.all([loadStartupSupportEvidence(), CATALOG_REVIEW.loadAccounts()]);
     }
     if (preserveProgressiveMap && (runtime.traceChronologyStatus !== "ready" || runtime.encounterStatus !== "ready")) {
       if (runtime.traceChronologyStatus !== "ready") runtime.traceChronologyEvidencePromise = null;
@@ -35188,6 +35206,8 @@
       case: state.famousCaseId, filters: { facets: facets, keyword: getCurrentKeyword(),
         hideLowPrecision: Boolean(els.hideLowPrecisionToggle && els.hideLowPrecisionToggle.checked),
         hideNonExactDates: Boolean(els.hideNonExactDatesToggle && els.hideNonExactDatesToggle.checked),
+        ...(els.accountModeToggle?.checked ? { accountMode: true } : {}),
+        ...(els.traceEndpointsOnly?.checked ? { traceEndpointsOnly: true } : {}),
         encounterSelectionIds: state.encounterAnalysisSelectionIds ? Array.from(state.encounterAnalysisSelectionIds) : null },
       settings: settings, region: region, layers: captureShareViewLayers(), section: state.activeView,
       selection: state.selectedEventId,
@@ -35243,6 +35263,9 @@
   }
 
   async function restoreShareView(snapshot) {
+    // A previously auto-adjusted keyword range belongs only to the old view.
+    runtime.searchDateChange = null;
+    window.clearTimeout(scheduleRefresh._timer);
     resetPlayback({ preserveSelection: false });
     state.famousCaseId = typeof snapshot.case === "string" && FAMOUS_CASES.getCase(snapshot.case) ? snapshot.case : "";
     runtime.famousCasePreviousSelection = null;
@@ -35305,6 +35328,8 @@
     if (typeof filters.keyword === "string") els.keywordInput.value = filters.keyword;
     if (typeof filters.hideLowPrecision === "boolean") els.hideLowPrecisionToggle.checked = filters.hideLowPrecision;
     if (typeof filters.hideNonExactDates === "boolean") els.hideNonExactDatesToggle.checked = filters.hideNonExactDates;
+    if (els.accountModeToggle) els.accountModeToggle.checked = filters.accountMode === true;
+    if (els.traceEndpointsOnly) els.traceEndpointsOnly.checked = filters.traceEndpointsOnly === true;
     state.encounterAnalysisSelectionIds = Array.isArray(filters.encounterSelectionIds) ? new Set(filters.encounterSelectionIds.filter(function (id) { return typeof id === "string"; })) : null;
     const layerResult = await restoreShareViewLayers(snapshot.layers);
     runtime.sharedViewWarnings = layerResult && layerResult.warnings || [];
@@ -35395,17 +35420,36 @@
     document.getElementById("close-share-view").addEventListener("click", function () { dialog.close(); });
   }
 
-  async function restoreInitialSharedView() {
-    if (!window.UfoShareView.hasViewUrl(window.location.href)) return;
+  async function initializeSharedNavigation() {
+    if (runtime.sharedNavigationBound) return;
+    runtime.sharedNavigationBound = true;
+    // A different #view fragment can be pasted into a tab that is already
+    // running. Serialize restores so late filter/layer work cannot overwrite
+    // the latest navigation. Intermediate URLs are discarded before decoding.
+    let restoring = restoreInitialSharedView();
+    window.addEventListener("hashchange", function () {
+      const href = window.location.href;
+      if (window.UfoShareView.hasViewUrl(href)) {
+        restoring = restoring.then(function () { return restoreInitialSharedView(href); });
+      }
+    });
+    await restoring;
+  }
+
+  async function restoreInitialSharedView(href = window.location.href) {
+    if (href !== window.location.href || !window.UfoShareView.hasViewUrl(href)) return;
     try {
-      const snapshot = await window.UfoShareView.readAnyUrl(window.location.href);
-      if (snapshot) await restoreShareView(snapshot);
+      const snapshot = await window.UfoShareView.readAnyUrl(href);
+      if (!snapshot || href !== window.location.href) return;
+      await restoreShareView(snapshot);
+      if (href !== window.location.href) return;
       if (runtime.sharedViewWarnings && runtime.sharedViewWarnings.length) {
         document.getElementById("share-view-status").textContent = runtime.sharedViewWarnings.join(" ");
         document.getElementById("share-view-url").value = window.location.href;
         document.getElementById("share-view-dialog").showModal();
       }
     } catch (error) {
+      if (href !== window.location.href) return;
       document.getElementById("share-view-status").textContent = "Could not open this shared view. " + (error.message || "The link is invalid.");
       document.getElementById("share-view-url").value = "";
       document.getElementById("copy-share-view").disabled = true;
@@ -35503,7 +35547,7 @@
     });
 
     startup.fullCatalogReady = true;
-    await restoreInitialSharedView();
+    await initializeSharedNavigation();
     if (!window.UfoShareView.hasViewUrl(window.location.href)) await runAutomationFromQuery();
     await finalizeInitialStartupVisuals();
     if (startup.phase === "Failed" || startup.errorText) {
@@ -35716,12 +35760,7 @@
         },
         memoryEfficiency: {
           catalogSummary: Object.assign({}, runtime.catalogSummaryMemory),
-          duplicateTextCache: {
-            size: runtime.visibleDisplayNormalizedTextCache.size,
-            hits: runtime.visibleDisplayNormalizedTextCacheHits,
-            misses: runtime.visibleDisplayNormalizedTextCacheMisses,
-          },
-          visibleDisplayDedupe: runtime.visibleDisplayDedupeMetrics,
+          linkedAccountOmissions: (runtime.accountOmissions || []).length,
           traceLinkedVisibility: runtime.traceLinkedVisibilityBuildMetrics,
           canonicalSummaryShardsCached: runtime.canonicalWebArtifacts && runtime.canonicalWebArtifacts.summaryShardCache
             ? runtime.canonicalWebArtifacts.summaryShardCache.size
@@ -36152,7 +36191,10 @@
     },
   };
 
-  Promise.resolve(window.UfoOccurrenceDateReady).then(initialize).catch(function (error) {
+  Promise.all([window.UfoOccurrenceDateReady, window.UfoCatalogDatesReady]).then(function () {
+    if (!CATALOG_REVIEW || !window.UfoCatalogDatesReady) throw new Error("The catalog review did not load. Reload to retry.");
+    return initialize();
+  }).catch(function (error) {
     document.documentElement.classList.remove("app-initializing");
     setStartupFailure(error);
     console.error(error);

@@ -105,13 +105,13 @@ const report = (id, changes = {}) => ({ event_id: id, source: sources[id] || "uf
   date_raw: "fixture-day", location_display: "Fixture locality", country: "USA", ...changes });
 const originals = [
   report(1, { type: "Disk", craft_type_inferred: "disc_saucer", sort_ordinal: 100, sort_date_iso: "1970-04-11" }),
-  report(2, { craft_type_inferred: "non_ufo_context", lat: 41, lon: -73 }),
+  report(2, { location_precision: "exact_coords", craft_type_inferred: "non_ufo_context", lat: 41, lon: -73 }),
   report(3, { type: "Triangle", craft_type_inferred: "triangle", has_coordinates: false, lat: null, lon: null, location_precision: "unknown", coordinate_source: "unresolved" }),
   report(4, { type: "Light", craft_type_inferred: "light", sort_ordinal: 104, sort_date_iso: "1970-04-15" }),
   report(5),
   report(6, { sort_ordinal: 102, sort_date_iso: "1970-04-13", has_coordinates: false, lat: null, lon: null, location_precision: "unknown", coordinate_source: "unresolved" }),
   report(7, { type: "Sphere", craft_type_inferred: "sphere_orb", lat: 48, lon: 2, location_precision: "country", country: "FRA" }),
-  report(8, { type: "Triangle", craft_type_inferred: "triangle", lon: -73 }),
+  report(8, { location_precision: "exact_coords", type: "Triangle", craft_type_inferred: "triangle", lon: -73 }),
   report(9, { type: "Disk", craft_type_inferred: "disc_saucer" }),
 ];
 const catalog = originals.map((value) => evidence.decorate(value, evidenceIndex));
@@ -154,7 +154,7 @@ let countryWorker = null;
 const pendingTimers = new Map();
 let nextTimerId = 0;
 const staticTraceDirectionPopulations = new WeakMap();
-const context = vm.createContext({
+const context = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"),
   ENCOUNTERS: evidence, ENCOUNTER_MAP: encounterMap, TRACE_CHRONOLOGY: require("../trace_chronology.js"), LOW_PRECISION_VALUES: new Set(["unknown", "country", "approximate"]),
   state, runtime, document, catalog, els, Set, Map, staticTraceDirectionPopulations,
   effectiveMultiSelectState: (key) => filterControls[key], normalizedMapLegendEventSelection: () => legendSelection,
@@ -311,6 +311,10 @@ assert.ok(orderedOverlays.indexOf('data-native-overlay="Crop circles"') < ordere
 assert.ok(orderedOverlays.indexOf('data-native-overlay="Animal Mutilation Reports"') < orderedOverlays.indexOf('class="encounter-legend-section"'), "Encounter legend belongs below animal reports");
 assert.ok(orderedOverlays.indexOf('class="encounter-legend-section"') < orderedOverlays.indexOf('data-native-overlay="Airports"'), "Encounter legend stays adjacent to crop and animal overlays");
 vm.runInContext(appFunction("booleanStateMatchesDefaults"), context);
+context.SOURCE_COORDINATE_VALUES = new Set(["source_provided", "raw_latlong"]);
+vm.runInContext(appFunction("eventHasSourceCoordinateEvidence"), context);
+context.defaultRegionSelectionState = () => ({ knownDirectionOnly: false });
+context.window.UfoContextReview = {current: () => "all", set() {}};
 vm.runInContext(appFunction("mapLegendControlsAreDirty"), context);
 const savedLegendSelection = legendSelection;
 legendSelection = { mode: "all", colorMode: "craft_type", selectedKeys: [] };
@@ -533,8 +537,8 @@ workerSelf.onmessage({ data: { type: "addCatalogFacetRows", rows: catalog.map((v
   encounterBeingMask: value.encounterBeingMask, encounterCraftAssociationCode: value.encounterCraftAssociationCode,
 })) } });
 const projectedCountries = { 1: 1, 2: 0, 4: 2, 5: 1, 7: 2, 8: 2, 9: 1 };
-workerSelf.__testApplyGeographyRows(catalog.filter((value) => value.has_coordinates).map((value, index) => [index, String(value.event_id), projectedCountries[value.event_id], 0, 0, 0, 0]),
-  { codes: { ufoGeography: { country: ["unknown", "USA", "FRA"], macroregion: ["unknown"], assignmentSource: ["fixture"], assignmentConfidence: ["fixture"], boundaryStatus: ["fixture"] } } });
+workerSelf.__testApplyGeographyRows(catalog.filter((value) => value.has_coordinates).map((value, index) => [index, String(value.event_id), projectedCountries[value.event_id], 0, 0, 0, 0, 0]),
+  { codes: { ufoGeography: { country: ["unknown", "USA", "FRA"], macroregion: ["unknown"], assignmentSource: ["fixture"], assignmentConfidence: ["fixture"], boundaryStatus: ["fixture"], coordinateEvidence: ["fixture"] } } });
 const countryRequests = [], countryListeners = new Set();
 countryWorker = { addEventListener: (_, listener) => countryListeners.add(listener), removeEventListener: (_, listener) => countryListeners.delete(listener), postMessage: (message) => countryRequests.push(message) };
 runtime.analysisGeographyWorkerReady = true; runtime.catalogFacetWorkerRowsQueued = catalog.length; runtime.catalogFacetWorkerRequestId = 0;

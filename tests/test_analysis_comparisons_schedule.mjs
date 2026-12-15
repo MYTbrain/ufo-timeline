@@ -1,3 +1,5 @@
+import analysisDeadline from "../analysis_deadline.js";
+import CatalogReview from "../catalog_integrity.js";
 // Exercise production comparison scheduling and response guards with small
 // synchronous fixtures. No catalog copies or astronomical rebuilds are needed.
 import assert from "node:assert/strict";
@@ -49,6 +51,10 @@ function fixture() {
   for (const name of ["analysisContextReleaseHashes", "analysisV2ArtifactHashes", "analysisDurationArtifactHashes",
     "analysisReportingDelayArtifactHashes", "analysisTimeOfDayArtifactHashes", "analysisWitnessCountArtifactHashes",
     "analysisColorArtifactHashes", "analysisCoordinateEvidenceArtifactHashes"]) context[name] = () => ({});
+context.CATALOG_REVIEW = CatalogReview;
+context.window.UfoAnalysisDeadline = (worker, id, callback, duration) =>
+  analysisDeadline(worker, id, callback, duration, context.window);
+vm.runInContext(extract(appSource, "analysisWorkerFilterPayload"), context);
   vm.runInContext(extract(viewSource, "cleanText"), context);
   vm.runInContext(extract(viewSource, "analysisRequestEnvelopeMatches"), context);
   context.window.UfoAnalysisView.analysisRequestEnvelopeMatches = context.analysisRequestEnvelopeMatches;
@@ -188,7 +194,8 @@ assert.equal(freshRetry.fullComputes.length, 1);
 assert.equal(freshRetry.fullComputes[0].reason, "comparison retry");
 
 const timeout = fixture(); timeout.change("planetary", { planet: "Mercury" }); await timeout.runTimers();
-await timeout.runTimers(30000);
+for (const fn of [...timeout.listeners]) fn({data: {type: "analysisRequestStarted", requestId: timeout.posted[0].requestId}});
+await timeout.runTimers(120000);
 assert.equal(timeout.rendered[0].evidence.status, "error");
 assert.match(timeout.rendered[0].evidence.message, /timed out/);
 assert.equal(timeout.listeners.size, 0); assert.equal(timeout.timers.size, 0);

@@ -24,7 +24,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g,
   character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
 
 function report(id, day, lat, lon) {
-  return Object.freeze({ event_id: id, sort_date_iso: day, date_precision: "exact_day",
+  return Object.freeze({ event_id: id, sort_date_iso: day, sort_ordinal: Date.parse(day) / 86400000, date_precision: "exact_day",
     craft_type_inferred: "sphere_orb", lat, lon, has_coordinates: true });
 }
 
@@ -61,7 +61,7 @@ function harness() {
       setAttribute(name, value) { this.attributes[name] = value; },
     })),
   };
-  const context = vm.createContext({
+  const context = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"),
     Array, Boolean, JSON, Map, Math, Number, Object, Set, String,
     state, runtime, startup, els,
     FAMOUS_CASES: cases, TRACE_NEIGHBORHOOD: neighborhood, TRACE_DIRECTIONS: directions, TRACE_CHRONOLOGY: chronology,
@@ -76,7 +76,7 @@ function harness() {
     isoToOrdinal, ordinalToIso, escapeHtml, formatNumber: String,
     window: { setTimeout(callback) { scheduled.push(callback); } },
   });
-  vm.runInContext(["traceChronologyIdentity", "famousCaseAvailabilitySummary", "renderFamousCasePicker"].map(extractFunction).join("\n"), context);
+  vm.runInContext(["reviewedCaseConnections", "eventHasExactDateEvidence", "nullableCatalogNumber", "traceChronologyIdentity", "famousCaseAvailabilitySummary", "renderFamousCasePicker"].map(extractFunction).join("\n"), context);
   function flush() {
     const pending = scheduled.splice(0);
     for (const callback of pending) callback();

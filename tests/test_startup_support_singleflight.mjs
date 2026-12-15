@@ -16,7 +16,7 @@ function deferred() {
   return { promise, resolve, reject };
 }
 const flush = async () => { for (let index = 0; index < 20; index += 1) await Promise.resolve(); };
-const names = ["quality", "dates", "timing", "encounters", "locations"];
+const names = ["quality", "dates", "timing", "encounters", "locations", "mapping"];
 function fixture() {
   const pending = Object.fromEntries(names.map(name => [name, deferred()]));
   const calls = Object.fromEntries(names.map(name => [name, 0]));
@@ -25,15 +25,16 @@ function fixture() {
     traceChronologyStatus: "ready", encounterStatus: "loading", progressiveHydrating: false,
     traceChronologyEvidencePromise: pending.timing.promise, encounterEvidencePromise: pending.encounters.promise };
   const startup = { progressiveEnabled: true };
-  const context = vm.createContext({ runtime, startup, Promise, Error,
+  const context = vm.createContext({ CATALOG_REVIEW: { loadAccounts: async () => {} }, runtime, startup, Promise, Error,
     measureStartupStep: (_label, callback) => callback(),
+    loadMappingRecoveryDetailOverlayRuntime: () => { calls.mapping += 1; return pending.mapping.promise.then(value => { runtime.mappingRecoveryDetailOverlay = value; }); },
     loadDetailQualityOverlayRuntime: () => { calls.quality += 1; return pending.quality.promise.then(value => { runtime.detailQualityOverlay = value; }); },
     loadAnalysisRepairDetailOverlayRuntime: () => { calls.dates += 1; return pending.dates.promise.then(value => { runtime.analysisRepairDetailOverlay = value; }); },
     loadTraceChronologyEvidence: () => { calls.timing += 1; return pending.timing.promise.then(value => { runtime.traceChronologyEvidence = value; return value; }); },
     loadEncounterEvidence: () => { calls.encounters += 1; return pending.encounters.promise.then(value => { runtime.encounterStatus = value ? "ready" : "unavailable"; return value; }); },
     loadLocationLabelOverlayRuntime: () => { calls.locations += 1; return pending.locations.promise; },
   });
-  for (const name of ["ensureDetailQualityOverlayLoaded", "ensureAnalysisRepairDetailOverlayLoaded", "loadStartupSupportEvidence"])
+  for (const name of ["ensureMappingRecoveryDetailOverlayLoaded", "ensureDetailQualityOverlayLoaded", "ensureAnalysisRepairDetailOverlayLoaded", "loadStartupSupportEvidence"])
     vm.runInContext(actualFunction(name), context);
   function finish(overrides = {}) {
     for (const name of names) pending[name].resolve(Object.hasOwn(overrides, name) ? overrides[name] : name === "timing" ? full : { ready: name });
@@ -47,10 +48,10 @@ const earlyDates = shared.context.ensureAnalysisRepairDetailOverlayLoaded();
 const barrier = shared.context.loadStartupSupportEvidence();
 assert.equal(shared.context.loadStartupSupportEvidence(), barrier, "Map and full-catalog preparation share the same support barrier");
 await flush();
-assert.deepEqual(shared.calls, { quality: 1, dates: 1, timing: 1, encounters: 1, locations: 1 },
+assert.deepEqual(shared.calls, { quality: 1, dates: 1, timing: 1, encounters: 1, locations: 1, mapping: 1 },
   "All five independent loaders overlap and corrections already in flight are reused");
 let complete = false; barrier.then(() => { complete = true; });
-for (const name of ["quality", "dates", "encounters", "locations"]) shared.pending[name].resolve({ ready: name });
+for (const name of ["quality", "dates", "encounters", "locations", "mapping"]) shared.pending[name].resolve({ ready: name });
 await flush();
 assert.equal(complete, false, "Hydration remains behind the complete annotation barrier");
 shared.pending.timing.resolve(shared.full);
@@ -62,7 +63,7 @@ assert.equal(shared.runtime.traceChronologyStatus, "ready");
 await shared.context.ensureDetailQualityOverlayLoaded();
 await shared.context.ensureAnalysisRepairDetailOverlayLoaded();
 assert.equal((await shared.context.loadStartupSupportEvidence()).traceEvidence, shared.full);
-assert.deepEqual(shared.calls, { quality: 1, dates: 1, timing: 1, encounters: 1, locations: 1 },
+assert.deepEqual(shared.calls, { quality: 1, dates: 1, timing: 1, encounters: 1, locations: 1, mapping: 1 },
   "Ready correction indexes and the accepted support barrier are not downloaded or processed twice");
 
 const hydrating = fixture();
@@ -119,7 +120,7 @@ vm.runInContext(actualFunction("prepareProgressiveCatalogInputs"), prefetch.cont
 const prepared = prefetch.context.prepareProgressiveCatalogInputs();
 assert.equal(prefetch.context.prepareProgressiveCatalogInputs(), prepared, "Repeated initial/full callers share the same parallel preparation");
 await flush();
-assert.deepEqual(prefetch.calls, { quality: 1, dates: 1, timing: 1, encounters: 1, locations: 1 });
+assert.deepEqual(prefetch.calls, { quality: 1, dates: 1, timing: 1, encounters: 1, locations: 1, mapping: 1 });
 assert.deepEqual(preparationCalls, ["time to background downloads started", "packed", 0, 1, 2, 3],
   "Packed points and the bounded first four summaries start before the evidence barrier resolves");
 let preparationDone = false; prepared.then(() => { preparationDone = true; });

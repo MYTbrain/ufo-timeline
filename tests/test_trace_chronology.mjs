@@ -169,7 +169,7 @@ const bucket = { key: "gap_le_1", maxDays: 1 };
 const artifact = { rowCount: 2 };
 const state = { filteredMappedPlaybackEvents: reports, filteredMappedCatalog: reports, timelineDataVersion: 1, filterGeneration: 1,
   regionSelection: { knownDirectionOnly: false } };
-const context = vm.createContext({ TRACE_CHRONOLOGY: chronology, TRACE_DIRECTIONS: directions, runtime, state,
+const context = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"), TRACE_CHRONOLOGY: chronology, TRACE_DIRECTIONS: directions, runtime, state,
   staticTraceDirectionPopulations: new WeakMap(),
   progressiveInitialMapActive: () => false,
   getCatalogEventById: id => reports.find(event => String(event.event_id) === String(id)),
@@ -215,7 +215,7 @@ const playbackReports = [
 ];
 const playbackRuntime = { traceChronologyEvidence: index, playbackLayer: {}, playbackTrailLines: [] };
 let classifiedPlaybackSegment;
-const playbackContext = vm.createContext({ TRACE_CHRONOLOGY: chronology, TRACE_NEIGHBORHOOD: neighborhood, runtime: playbackRuntime,
+const playbackContext = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"), TRACE_CHRONOLOGY: chronology, TRACE_NEIGHBORHOOD: neighborhood, runtime: playbackRuntime,
   CRAFT_TYPE_COLORS: { disc_saucer: "cyan", sphere_orb: "green", unknown: "gray" },
   getCatalogEventById: id => playbackReports.find(event => String(event.event_id) === String(id)),
   traceModeIncludesPlayback: () => true, shortestWrappedSegment: (from, to) => ({ from: [from.lat, from.lon], to: [to.lat, to.lon] }),
@@ -254,7 +254,7 @@ function loaderContext(responseFactory) {
   const runtime = { appConfig: { traceChronologyEvidenceUrl: "./data/timing.json.gz",
     traceChronologyEvidenceGzipSha256: pins.gzipSha256, traceChronologyEvidenceSha256: pins.sha256,
     traceChronologyEvidenceRowCount: pins.rowCount } };
-  const context = vm.createContext({ TRACE_CHRONOLOGY: chronology, runtime, URL, document: { baseURI: "https://example.invalid/index.html" },
+  const context = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"), TRACE_CHRONOLOGY: chronology, runtime, URL, document: { baseURI: "https://example.invalid/index.html" },
     APP_SHELL_RELEASE_TOKEN: "reviewed-timing", resolveAssetPath: value => value,
     fetch: async url => { requests++; assert.match(url, /v=reviewed-timing/); return responseFactory(); },
     console: { warn() {} },

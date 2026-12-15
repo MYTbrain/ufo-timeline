@@ -150,7 +150,9 @@
     if (!timelineRange || !Number.isFinite(timelineRange.startOrdinal) || !Number.isFinite(timelineRange.endOrdinal)) {
       return false;
     }
-    return connector.midOrdinal >= timelineRange.startOrdinal && connector.midOrdinal <= timelineRange.endOrdinal;
+    const offset = timelineRange.ordinalEpoch === "unix_day" ? 719163 : 0;
+    return connector.startOrdinal >= timelineRange.startOrdinal + offset &&
+      connector.endOrdinal <= timelineRange.endOrdinal + offset;
   }
 
   function pairMatches(first, second, options) {
@@ -715,11 +717,14 @@
     if (!this.map.hasLayer(this.layerGroup)) this.layerGroup.addTo(this.map);
     this.setStatus("loading", "Loading qualified convergence profiles…");
     return this.loadProfiles().then(function () {
+      if (!this.enabled) return this.getStatus();
+      this.error = null;
       this.populateCraftOptions();
       this.populateResolutionOptions();
       this.refresh();
       return this.getStatus();
     }.bind(this)).catch(function (error) {
+      if (!this.enabled) return this.getStatus();
       this.error = error;
       this.enabled = false;
       this.restoreOrdinaryTraces();
@@ -734,18 +739,42 @@
     if (this.profiles) return Promise.resolve(this.profiles);
     if (this.loadingPromise) return this.loadingPromise;
     if (!this.fetchImpl) return Promise.reject(new Error("Fetch is unavailable."));
-    const load = function (path) {
+    const review = globalThis.UfoCatalogIntegrity;
+    const version = review?.version || "2026-12-14.1";
+    const request = async (path, key) => {
       const url = this.resolveAssetPath(path);
-      return this.fetchImpl(url).then(function (response) {
-        if (!response || !response.ok) throw new Error("HTTP " + (response ? response.status : "failure") + " for " + path);
-        return response.json();
-      });
-    }.bind(this);
-    this.loadingPromise = Promise.all([load(PROFILE_PATHS.buffer1), load(PROFILE_PATHS.buffer5)]).then(function (profiles) {
-      profiles.forEach(function (profile) { decodePayload(profile); });
-      this.profiles = { buffer1: profiles[0], buffer5: profiles[1] };
+      const response = await this.fetchImpl(url + (url.includes("?") ? "&" : "?") + "review=" + key, { cache: "no-cache" });
+      if (!response?.ok) throw new Error("Could not retrieve " + path + ".");
+      return response;
+    };
+    this.loadingPromise = (async () => {
+      const response = await request("./data/trace_intersection_feasibility_v1/manifest.json", version);
+      const manifest = await response.json();
+      if (manifest.review?.version !== version || manifest.review.rule !== "all_source_coordinates_6dp_lt10_v1" ||
+          review && (manifest.review.dateSha256 !== review.dateDigest || manifest.review.accountSha256 !== review.accountDigest)) {
+        throw new Error("Convergence data uses a different review. Reload the map to retry.");
+      }
+      const load = async key => {
+        const entry = manifest.artifacts?.[key];
+        const path = PROFILE_PATHS[key];
+        if (!entry || entry.file !== path.split("/").pop() || !/^[a-f0-9]{64}$/.test(entry.sha256) ||
+            entry.endpointBufferKm !== Number(key.slice(-1))) throw new Error("Invalid convergence manifest.");
+        const bytes = await (await request(path, entry.sha256)).arrayBuffer();
+        const hash = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+        const hex = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");
+        if (hex !== entry.sha256 || bytes.byteLength !== entry.bytes) throw new Error("Convergence checksum mismatch.");
+        const data = JSON.parse(new TextDecoder().decode(bytes));
+        if (data.review?.version !== version || data.review.releaseId !== manifest.releaseId ||
+            data.review.populationRule !== manifest.review.rule || data.parameters?.endpointBufferKm !== entry.endpointBufferKm ||
+            data.profile?.maximumDayLag !== 7 || data.profile.maximumDistanceKm !== 25 ||
+            data.crossingRecords?.length !== entry.properInteriorCrossings) throw new Error("Convergence profile mismatch.");
+        decodePayload(data);
+        return data;
+      };
+      const [buffer1, buffer5] = await Promise.all([load("buffer1"), load("buffer5")]);
+      this.profiles = { buffer1, buffer5 };
       return this.profiles;
-    }.bind(this));
+    })().finally(() => { this.loadingPromise = null; });
     return this.loadingPromise;
   };
 
@@ -933,7 +962,8 @@
     if (this.elements.legend) {
       this.elements.legend.textContent = area + " · " + metricLabel(metric) + " " +
         formatNumber(scale.minimum, metricDigits(metric)) + metricSuffix(metric) + "–" +
-        formatNumber(scale.maximum, metricDigits(metric)) + metricSuffix(metric) + visualization;
+        formatNumber(scale.maximum, metricDigits(metric)) + metricSuffix(metric) + visualization +
+        " · Reviewed exact days and source positions used fewer than ten times. Disputed locations excluded.";
     }
     const supportLabel = this.elements.support && this.elements.support.value !== "all" ? " supported" : "";
     const traceVisibility = this.elements.hideTraces && this.elements.hideTraces.checked

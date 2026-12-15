@@ -22,7 +22,7 @@ function fixture() {
   const viewStates = [], calls = [], created = [], destroyed = [], applied = [], captures = [], scheduled = [];
   let viewConfig, responder = async () => complete(["0", "21"]);
   const view = { state: {}, setState(patch) { this.state = { ...this.state, ...patch }; viewStates.push(clone(this.state)); } };
-  const context = vm.createContext({ console, URL, AbortController, setTimeout, clearTimeout,
+  const context = vm.createContext({ CATALOG_REVIEW: require("../catalog_integrity.js"), console, URL, AbortController, setTimeout, clearTimeout,
     performance: { now: () => 0 }, document: { baseURI: "https://example.org/tool/", getElementById: () => ({}) },
     catalog, els: { keywordInput: { value: "" } }, searchCache: new Map(), searchRuntime: null, searchRuntimeKey: "", searchView: null,
     searchAbortController: null, searchExcerptController: null, searchResult: null, searchResultRenderGeneration: 0,
@@ -51,7 +51,7 @@ function fixture() {
     },
   });
   context.window = context;
-  for (const name of ["getCurrentKeyword", "serializeSearchableEvent", "searchDatasetKey", "cancelKeywordSearch", "initializeSearchTools",
+  for (const name of ["formatNumber", "updateSearchScope", "getCurrentKeyword", "serializeSearchableEvent", "searchDatasetKey", "cancelKeywordSearch", "initializeSearchTools",
     "captureSearchSelection", "publishSearchResult", "searchAcrossFullCorpus", "refreshFilters"]) vm.runInContext(actualFunction(name), context);
   function query(value, token = true) { context.els.keywordInput.value = value; if (token) context.state.filterToken += 1; }
   async function search(value) { query(value); return context.searchAcrossFullCorpus(context.getCurrentKeyword(), context.state.filterToken); }

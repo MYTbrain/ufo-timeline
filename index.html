@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.Default.css">
-    <link rel="stylesheet" href="./styles.css?v=2026-11-29-local-archives">
+    <link rel="stylesheet" href="./styles.css?v=2026-12-14.1">
   <link rel="stylesheet" href="./encounter_analysis.css?v=2026-10-18-encounter-quality-v1">
   <link rel="stylesheet" href="./analysis_comparisons.css?v=2026-10-19-analysis-scroll-v1">
   <script>
@@ -191,6 +191,14 @@
         >-</button>
       </div>
         <div id="user-guide-body" class="user-guide-body">
+          <details id="about-data" class="review-about">
+            <summary>About the data · December 14, 2026</summary>
+            <p>Release <code>catalog-integrity-20261214.1</code> applies review 2026-12-14.1 to the November 3 location catalog. Its five collections contain 971,115 source rows grouped into 702,893 records. Search includes unmapped reports. <a href="./data/app_config.json?v=2026-12-14.1" target="_blank" rel="noopener">View data versions and checksums</a>.</p>
+            <p><strong>Positions.</strong> Of 595,357 markers, 595,356 have a country index entry. That index includes 19,264 unknown assignments. Calvine adds a proposed viewpoint for display. City and regional markers describe the place used for mapping. Heatmap intensity depends on reporting coverage and repeated coordinates.</p>
+            <p><strong>Dates.</strong> Known occurrence day uses the reviewed calendar precision. A recorded day can still be disputed. We withheld 3,624 flagged dates from exact results. Switch the filter off to include overlapping intervals once, or select All Time for undated records. Playback and same-day links require a known day.</p>
+            <p><strong>Counting.</strong> The optional account view combines 38,441 pairs with a shared native source ID, the same day and substantial matching text. It compares UPDB copies with MUFON (38,401) and NUFORC (40). After filters, a mapped entry takes priority, then the direct source. Another 75,098 possible links remain separate. The matching rule cannot establish independent witnesses.</p>
+            <p><strong>Local comparisons.</strong> Nearby pairs require precise source coordinates, fewer than ten uses at six decimals across all 110,351 source positions, a known day and additional evidence checks. Conflicting points and links within one account are excluded. Connections and crossings cannot establish movement.</p>
+          </details>
           <div class="guide-chip"><strong>Craft Only</strong><span>Use "Craft Only" in Type to isolate concrete craft and object shapes.</span></div>
           <div class="guide-chip"><strong>Map Modes</strong><span>Switch between Points, Clusters, and Heatmap to explore density.</span></div>
           <div class="guide-chip"><strong>Military / Overlays</strong><span>Toggle airports and military bases to compare sightings with infrastructure.</span></div>
@@ -222,15 +230,15 @@
           </div>
           <div id="hero-status-grid" class="hero-status-grid" hidden>
             <div class="hero-status-item">
-              <span class="stat-label">All Events</span>
+              <span class="stat-label">Catalog records</span>
               <strong id="total-events-count">0</strong>
             </div>
             <div class="hero-status-item">
-              <span class="stat-label">Mapped Events</span>
+              <span class="stat-label">Map locations by record</span>
               <strong id="mapped-total-count">0</strong>
             </div>
             <div class="hero-status-item">
-              <span class="stat-label">Filtered Events</span>
+              <span class="stat-label">Visible records</span>
               <strong id="results-count">0</strong>
             </div>
             <div class="hero-status-item">
@@ -522,9 +530,10 @@
       <div class="detail-stage-header">
         <div>
           <p class="eyebrow">Full Event View</p>
-          <h2 id="detail-stage-title">Full preserved event record</h2>
+          <h2 id="detail-stage-title" tabindex="-1">Full preserved event record</h2>
         </div>
         <div class="panel-header-actions">
+          <button id="return-to-record" class="secondary-button" type="button" hidden>Return to result</button>
           <button id="toggle-detail-panel" class="secondary-button panel-toggle-button" type="button" aria-expanded="true">Minimize</button>
         </div>
       </div>
@@ -567,9 +576,10 @@
           <div id="primary-filters-body" class="primary-filters-body">
             <label class="field">
               <span>Keyword Search</span>
-              <input id="keyword-search" type="search" placeholder="Search raw blocks, descriptions, references, extra data">
+              <input id="keyword-search" type="search" placeholder="Search full text" title="Search raw blocks, descriptions, references and extra data">
             </label>
-            <p id="search-status" class="status-copy compact-status" hidden></p>
+            <p id="search-status" role="status" aria-live="polite" aria-atomic="true" class="status-copy compact-status" hidden></p>
+            <button id="inspect-source-boundary" class="secondary-button" type="button" hidden>Source note for 176120 and 176121</button>
             <div id="search-tools"></div>
             <div class="two-column filter-date-grid">
               <div class="field">
@@ -625,9 +635,20 @@
               <span>Hide low-precision coordinates (country, state/province, approximate, and unknown)</span>
             </label>
             <label class="checkbox-field">
-              <input id="hide-non-exact-dates" type="checkbox" checked>
-              <span>Hide month/year-only and other non-exact dates</span>
+              <input id="hide-non-exact-dates" type="checkbox" checked aria-describedby="occurrence-mode-help">
+              <span>Known occurrence day only</span>
             </label>
+            <p id="occurrence-mode-help" class="review-help">Uncheck to include dates that could overlap the window. Partial dates count once. All Time also includes unknown days.</p>
+            <label class="checkbox-field">
+              <input id="count-linked-once" type="checkbox" aria-describedby="count-linked-help" disabled>
+              <span>Count linked accounts once</span>
+            </label>
+            <label class="checkbox-field">
+              <input id="only-trace-endpoints" type="checkbox" aria-describedby="trace-scope-note">
+              <span>Only reports with visible links</span>
+            </label>
+            <p id="trace-scope-note" class="review-help">A display filter for static links. Analysis uses the full selection. Case views and point-only areas keep local reports.</p>
+            <p id="count-linked-help" class="review-help">Combines matching reports after filtering. Both sources stay available in Full Details. Filter options show source records.</p>
           </div>
         </section>
 
@@ -701,6 +722,12 @@
                 <span id="overlay-crop-circles-count" class="overlay-chip-count">0</span>
               </button>
             </div>
+            <details class="review-roles">
+              <summary>What do these dates describe?</summary>
+              <label class="review-context-select"><span>Crop circles · date role</span><select data-context-role="crops" aria-description="The catalog day can differ from formation."></select></label>
+              <label class="review-context-select"><span>Animal reports · date role</span><select data-context-role="animals" aria-description="All public locations are generalized."></select></label>
+              <p>Counts show mapped records before date and location filters. A catalog day can differ from formation or discovery. All animal markers are generalized.</p>
+            </details>
             <p id="crop-circle-status" class="sr-only crop-circle-status" role="status" aria-live="polite" aria-atomic="true">Crop circles are on by default and will load after the main timeline is ready.</p>
             <details id="crop-circle-chronology-controls" class="crop-circle-chronology-controls crop-circle-relation-controls" hidden>
               <summary class="crop-circle-chronology-head">
@@ -994,6 +1021,11 @@
                   </div>
                   <span id="precision-filter-state" class="filter-state-pill">All active</span>
                 </div>
+                <div class="filter-actions review-grade-actions" data-filter-target="precision-filter">
+                  <button class="filter-action-button" type="button" data-filter-action="city_or_finer">City or finer</button>
+                  <button class="filter-action-button" type="button" data-filter-action="source_only">Source coordinates</button>
+                </div>
+                <p class="status-copy">These presets narrow the mapped locations. Select All to include broader places and unmapped records.</p>
                 <select id="precision-filter" class="filter-select-model" multiple size="7" hidden></select>
                 <div id="precision-filter-pane" class="filter-option-pane resizable-filter-pane" role="group" aria-label="Location precision filter options"></div>
               </div>
@@ -1272,7 +1304,7 @@
                       <input id="trace-intersection-enabled" type="checkbox" role="switch" aria-describedby="trace-intersection-method-note">
                     </label>
                     <p id="trace-intersection-method-note" class="trace-intersection-method-note">
-                      Exploratory associations, not observed flight paths. Start and end effects are excluded. The layer loads only when enabled.
+                      These crossings describe connections between reports. Review removed 793 of 5,992 earlier connections, including 97 with date issues. They cannot establish travel paths. The layer has its own date and craft controls. Other map filters do not change it.
                     </p>
                     <label class="trace-intersection-trace-visibility-row" for="trace-intersection-hide-traces">
                       <input id="trace-intersection-hide-traces" type="checkbox" checked>
@@ -1307,7 +1339,7 @@
                         <span>Time scope</span>
                         <select id="trace-intersection-time-scope">
                           <option value="all_time" selected>All catalog years · no separation limit</option>
-                          <option value="timeline">Current Timeline range</option>
+                          <option value="timeline">All four reports in the Timeline range</option>
                           <option value="within_5_years">Connector dates within 5 years</option>
                           <option value="within_10_years">Connector dates within 10 years</option>
                           <option value="within_25_years">Connector dates within 25 years</option>
@@ -1335,7 +1367,7 @@
                       </label>
                     </div>
                     <p class="trace-intersection-time-note">
-                      Five-year periods summarize recurrence; they do not cap the analysis. “All catalog years” is the default.
+                      Five-year periods summarize recurrence across all years. Choose the Timeline range to restrict crossing dates.
                     </p>
                     <div id="trace-intersection-legend" class="trace-intersection-legend">Layer off · data loads only when enabled</div>
                     <div id="trace-intersection-status" class="trace-intersection-status" role="status" aria-live="polite">Off. Facilities and other overlays are unchanged.</div>
@@ -1609,8 +1641,12 @@
                 </div>
               </div>
               <div class="analysis-export-controls" role="group" aria-label="Download Analysis evidence package">
-                <button id="analysis-export-json" class="secondary-button" type="button" title="Exports the last rendered result with its recorded dates and filters." disabled>Download JSON</button>
-                <button id="analysis-export-csv" class="secondary-button" type="button" title="Exports the last rendered result with its recorded dates and filters." disabled>Download CSV</button>
+                <button id="analysis-export-json" class="secondary-button" type="button" title="Download the completed analysis with its dates and filters." disabled>Download JSON</button>
+                <button id="analysis-export-csv" class="secondary-button" type="button" title="Download the completed analysis with its dates and filters." disabled>Download CSV</button>
+                <label class="analysis-export-option" hidden>
+                  <input id="analysis-export-compress" type="checkbox"> Compress download (.gz)
+                </label>
+                <span id="analysis-export-status" role="status" class="analysis-export-feedback" hidden></span>
               </div>
             </div>
           </header>
@@ -1688,6 +1724,7 @@
           </div>
           <div id="analysis-session-panel"></div>
           <p id="analysis-baseline-note" class="analysis-baseline-note">Reference reports preserve the active non-date filters and exclude the selected date window.</p>
+          <div id="analysis-section-recovery" class="analysis-computation-status analysis-section-status" data-phase="error" role="status" hidden></div>
           <p id="analysis-computation-status" class="analysis-computation-status" role="status" aria-live="polite" hidden></p>
 
           <div id="analysis-state-region" class="analysis-state-region" aria-live="polite" aria-atomic="true">
@@ -1713,6 +1750,7 @@
                 <div><p class="eyebrow">Analysis overview</p><h3 id="analysis-overview-title">Explore patterns together</h3></div>
                 <p class="analysis-exploratory-label">Exploratory · descriptive, not causal</p>
               </div>
+              <details class="review-about" id="analysis-review"><summary id="analysis-review-summary">Report counts</summary><p id="analysis-review-details"></p><p id="analysis-review-sources"></p></details>
               <div id="analysis-overview-explore" aria-label="Analysis comparison dashboard"></div>
               <div id="analysis-cohort-banner" class="analysis-cohort-banner" aria-label="Active analysis cohort">
                 <div id="analysis-summary-grid" class="analysis-summary-grid">
@@ -1834,6 +1872,8 @@
             <section id="analysis-section-crops" class="analysis-section" role="tabpanel" aria-labelledby="analysis-section-tab-crops" aria-hidden="true" tabindex="0" hidden inert>
               <div class="analysis-section-heading"><div><p class="eyebrow">Crop circles</p><h3>Crop formations and nearby report context</h3></div><p class="analysis-section-note">Descriptive context only; proximity does not establish a relationship or cause.</p></div>
               <article id="analysis-crop-context" class="analysis-context-group">
+                <label class="review-context-select"><span>Crop circles · date role</span><select data-context-role="crops" aria-description="The catalog day can differ from formation."></select></label>
+                <p class="analysis-card-note">Only seven records identify a formation date. One record meets the strict site and day requirements. Regional and locality markers describe an area. Roles apply to the map, descriptive comparisons and neighborhoods. Inventory, readiness and saved A/B studies have their own denominators.</p>
                 <div class="analysis-context-heading"><div><h4 id="analysis-crop-context-title">Crop-circle records</h4><p id="analysis-crop-context-status">Waiting for the enabled context projection.</p></div><span class="analysis-context-badge">Descriptive</span></div>
                 <div id="analysis-crop-excluded" class="analysis-context-excluded" role="status" hidden>
                   <strong>Crop circles are excluded from this analysis.</strong>
@@ -1853,6 +1893,8 @@
             <section id="analysis-section-animals" class="analysis-section" role="tabpanel" aria-labelledby="analysis-section-tab-animals" aria-hidden="true" tabindex="0" hidden inert>
               <div class="analysis-section-heading"><div><p class="eyebrow">Animal reports</p><h3>Animal reports and nearby sighting context</h3></div><p class="analysis-section-note">Reported and unreviewed; public-marker uncertainty remains explicit.</p></div>
               <article id="analysis-animal-context" class="analysis-context-group">
+                <label class="review-context-select"><span>Animal reports · date role</span><select data-context-role="animals" aria-description="All public locations are generalized."></select></label>
+                <p class="analysis-card-note">All 518 mapped places are generalized. None qualify for kilometer-scale analysis. A reported day can differ from discovery or death. Roles apply to the map, descriptive comparisons and neighborhoods. Inventory, readiness and saved A/B studies have their own denominators.</p>
                 <div class="analysis-context-heading"><div><h4 id="analysis-animal-context-title">Animal mutilation reports</h4><p id="analysis-animal-context-status">Waiting for the enabled context projection.</p></div><span class="analysis-context-badge">Reported · unreviewed</span></div>
                 <div id="analysis-animal-excluded" class="analysis-context-excluded" role="status" hidden>
                   <strong>Animal reports are excluded from this analysis.</strong>
@@ -1881,6 +1923,7 @@
             </section>
 
             <section id="analysis-section-facilities" class="analysis-section" role="tabpanel" aria-labelledby="analysis-section-tab-facilities" aria-hidden="true" tabindex="0" hidden inert>
+              <p class="analysis-card-note">Of 1,800 reference sites, 70 qualify for comparison. The 759 without operating intervals are excluded. The selected report dates, sources, locations and area determine which reports are compared. A site must be active on the report day. Changing map visibility or trace proximity does not qualify a site.</p>
               <div class="analysis-section-heading"><div><p class="eyebrow">Facilities</p><h3>Craft composition near qualified facilities</h3></div><p class="analysis-section-note">Only temporally active, qualified markers enter inference; claimed UFO sites remain descriptive.</p></div>
               <article class="analysis-card analysis-card-wide analysis-facility-dashboard-card"><h4>Facility proximity profile</h4><p class="analysis-card-question">How does reported craft composition differ inside qualified facility neighborhoods compared with matched distance bands?</p><div id="analysis-facility-context-chart" class="analysis-chart" data-analysis-chart="facility-context"></div></article>
             </section>
@@ -2006,6 +2049,12 @@
             <span id="results-area-filter-text">Area filter active</span>
             <button id="results-area-filter-clear" class="secondary-button results-area-filter-clear" type="button">Clear</button>
           </div>
+          <details class="review-population">
+            <summary id="review-counts" aria-live="polite">Checking the selection…</summary>
+            <p id="review-breakdown"></p>
+            <p id="review-location-split"></p>
+            <button type="button" class="secondary-button" id="review-download" disabled>Download visible records (CSV)</button>
+          </details>
           <p id="results-case-context" class="results-case-context" role="status" hidden></p>
           <div id="result-list" class="result-list"></div>
         </section>
@@ -2087,10 +2136,15 @@
   <script src="./vendor/leaflet.markercluster.js"></script>
   <script src="./ufocat_references.js?v=2026-10-19-context-source-continuation-v1"></script>
   <script src="./mufon_date_review.js?v=2026-10-19-mufon-date-review-v1"></script>
+  <script src="./analysis_deadline.js?v=2026-12-14.1"></script>
+  <script src="./facility_review_data.js?v=2026-12-14.1"></script>
+  <script src="./context_review_data.js?v=2026-12-14.1"></script>
+  <script src="./context_review.js?v=2026-12-14.1"></script>
+  <script src="./catalog_integrity.js?v=2026-12-14.1"></script>
   <script src="./occurrence_date_review_data.js?v=2026-11-29-local-archives"></script>
   <script src="./nuforc_date_review.js?v=2026-11-29-occurrence-second-pass"></script>
   <script src="./encounter_evidence.js?v=2026-10-18-startup-performance-v1"></script>
-  <script src="./encounter_map.js?v=2026-10-18-encounter-quality-v1"></script>
+  <script src="./encounter_map.js?v=2026-12-14.1"></script>
   <script src="./trace_chronology.js?v=2026-10-08-corpus-timing-v3"></script>
   <script src="./trace_neighborhood.js?v=2026-10-08-corpus-timing-v3"></script>
   <script src="./trace_direction_summary.js?v=2026-10-30-compact-legend-v13"></script>
@@ -2098,28 +2152,30 @@
   <script src="./flap_preset_labels.js?v=2026-10-30-year-month-v19"></script>
   <script src="./famous_case_presets.js?v=2026-11-29-famous-five"></script>
   <script src="./playback_performance.js?v=2026-07-31-area-lifecycle-v154"></script>
-  <script src="./crop_circle_bootstrap.js?v=2026-08-13-crop-circle-icon-only-v1"></script>
-  <script src="./animal_mutilation_bootstrap.js?v=2026-08-13-animal-three-state-v1"></script>
+  <script src="./crop_circle_bootstrap.js?v=2026-12-14.1"></script>
+  <script src="./animal_mutilation_bootstrap.js?v=2026-12-14.1"></script>
   <script src="./analysis_comparisons_view.js?v=2026-10-18-encounter-quality-v1"></script>
   <script defer src="./analysis_overview_visuals.js?v=2026-10-19-overview-visuals-v2"></script>
   <script defer src="./analysis_overview_view.js?v=2026-10-19-overview-visuals-v3"></script>
   <script defer src="./analysis_readiness_model.js?v=2026-10-19-evidence-readiness-v1"></script>
   <script defer src="./analysis_readiness_view.js?v=2026-10-19-evidence-readiness-v3"></script>
-  <script src="./analysis_view.js?v=2026-11-03-landing-sites-v6"></script>
+  <script src="./analysis_view.js?v=2026-12-14.1"></script>
   <script src="./analysis_session.js?v=2026-10-19-inspect-analysis-v1"></script>
   <script src="./analysis_session_view.js?v=2026-10-19-inspect-analysis-v1"></script>
-  <script src="./trace_intersection_layer.js?v=2026-08-19-trace-convergence-v1"></script>
-  <script src="./quality_detail_overlay.js?v=2026-11-29-calvine-shape"></script>
+  <script src="./trace_intersection_layer.js?v=2026-12-14.1"></script>
+  <script src="./quality_detail_overlay.js?v=2026-12-14.1"></script>
   <script src="./analysis_repair_detail_overlay.js?v=2026-10-08-reviewed-date-repairs-v1"></script>
   <script src="./progressive_catalog_runtime.js?v=2026-10-18-progressive-startup-v1"></script>
   <script src="./startup_catalog_ui.js?v=2026-10-18-progressive-startup-v2"></script>
   <script src="./search_query.js?v=2026-10-18-search-v1"></script>
   <script src="./search_catalog.js?v=2026-10-18-search-v1"></script>
   <script src="./search_runtime.js?v=2026-10-18-search-v1"></script>
-  <script src="./search_view.js?v=2026-10-18-search-v2"></script>
+  <script src="./search_view.js?v=2026-12-14.1"></script>
   <script src="./famous_case_availability.js?v=2026-10-30-case-availability-v11"></script>
-  <script src="./share_view.js?v=2026-10-31-compact-share-v3"></script>
-  <script src="./app.js?v=2026-11-29-famous-five"></script>
+  <script src="./share_view.js?v=2026-12-14.1"></script>
+  <script src="./integrity_view.js?v=2026-12-14.1"></script>
+  <script src="./app.js?v=2026-12-14.1"></script>
+  <template id="landing-site-modules">
   <script defer src="./landing_site_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_expanded_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_diagrams.js?v=2026-11-03-landing-sites-v6"></script>
@@ -2134,7 +2190,8 @@
   <script defer src="./landing_site_historical_reviewed_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_ufocat_reviewed_cases.js?v=2026-11-03-landing-sites-v6"></script>
   <script defer src="./landing_site_review_audit.js?v=2026-11-03-landing-sites-v6"></script>
-  <script defer src="./landing_site_analysis.js?v=2026-11-03-landing-sites-v6"></script>
+  <script defer src="./landing_site_analysis.js?v=2026-12-14.1"></script>
+  </template>
   <script defer src="./ui/accepted-workspace/workspace-preview.js?v=2026-10-08-accepted-workspace-v1"></script>
   <script defer src="./ui/accepted-workspace/analysis-preview.js?v=2026-10-19-inspect-analysis-v1"></script>
   <script defer src="./ui/accepted-workspace/site-workflow-preview.js?v=2026-10-30-compact-legend-v13"></script>

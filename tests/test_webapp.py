@@ -1,10 +1,18 @@
 import json
+import os
 import re
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from webapp.app import create_app
+
+
+# The current Pages shell lives at the repository root. Validate both it
+# and a separately materialized release. webapp/static_public is a legacy
+# FastAPI template and still owns the developer-only feature verifier.
+SHELL = Path(os.environ.get("UFO_TEST_SOURCE", Path(__file__).resolve().parents[1]))
+RELEASE = Path(os.environ.get("UFO_TEST_PAGES", SHELL / "static_bundle"))
 
 
 def _extract_js_function_body(source: str, name: str) -> str:
@@ -99,7 +107,7 @@ web:
 
 
 def test_static_app_validates_packed_points_against_canonical_primary_catalog():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "Legacy packed-point parity validation is skipped" not in app_js
     assert "checkedAgainstCanonicalPrimaryCatalog" in app_js
@@ -107,7 +115,7 @@ def test_static_app_validates_packed_points_against_canonical_primary_catalog():
 
 
 def test_canonical_primary_catalog_ingests_summary_shards_not_legacy_catalog_shards():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert 'runtime.catalogSource === "canonical_web"' in app_js
     assert "ensureCanonicalSummaryShardLoaded(shard && shard.id ? shard.id : index)" in app_js
@@ -115,7 +123,7 @@ def test_canonical_primary_catalog_ingests_summary_shards_not_legacy_catalog_sha
 
 
 def test_canonical_summary_shards_prefer_existing_gzip_siblings_when_supported():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "browserCanDecodeGzipJson" in app_js
     assert "new DecompressionStream(\"gzip\")" in app_js
@@ -125,7 +133,7 @@ def test_canonical_summary_shards_prefer_existing_gzip_siblings_when_supported()
 
 
 def test_packed_points_binary_prefers_existing_gzip_sibling_when_supported():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "browserCanDecodeGzipArrayBuffer" in app_js
     assert "fetchArrayBufferPreferGzipWithRetry" in app_js
@@ -134,7 +142,7 @@ def test_packed_points_binary_prefers_existing_gzip_sibling_when_supported():
 
 
 def test_startup_profile_preview_loads_before_global_catalog_hydration():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "function loadStartupProfileRuntime()" in app_js
     assert "function loadStartupProfileRuntimeViaWorker(config)" in app_js
@@ -165,7 +173,7 @@ def test_startup_profile_preview_loads_before_global_catalog_hydration():
 
 
 def test_catalog_filter_worker_contract_is_available_for_deployment():
-    worker_js = Path("webapp/static_public/catalog_filter_worker.js").read_text(encoding="utf-8")
+    worker_js = (SHELL / "catalog_filter_worker.js").read_text(encoding="utf-8")
 
     assert 'type === "addCatalogFacetRows"' in worker_js
     assert 'type === "computeCatalogFacetCounts"' in worker_js
@@ -185,7 +193,7 @@ def test_catalog_filter_worker_contract_is_available_for_deployment():
 
 
 def test_mobile_memory_efficiency_guards_use_compact_indexes_and_release_startup_payloads():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
     packed_utils = Path("webapp/static/packed-points-utils.mjs").read_text(encoding="utf-8")
 
     for candidate in (app_js, packed_utils):
@@ -212,7 +220,7 @@ def test_low_precision_filter_copy_does_not_claim_to_filter_place_labels():
         "Hide low-precision coordinates "
         "(country, state/province, approximate, and unknown)"
     )
-    for root in (Path("webapp/static_public"), Path("static_bundle")):
+    for root in (SHELL, RELEASE):
         index_html = (root / "index.html").read_text(encoding="utf-8")
         app_js = (root / "app.js").read_text(encoding="utf-8")
 
@@ -228,8 +236,8 @@ def test_low_precision_filter_copy_does_not_claim_to_filter_place_labels():
 
 def test_catalog_filter_worker_string_ids_resolve_against_catalog_map():
     for app_path in [
-        Path("webapp/static_public/app.js"),
-        Path("static_bundle/app.js"),
+        (SHELL / "app.js"),
+        (RELEASE / "app.js"),
     ]:
         app_js = app_path.read_text(encoding="utf-8")
 
@@ -241,7 +249,7 @@ def test_catalog_filter_worker_string_ids_resolve_against_catalog_map():
 
 
 def test_versioning_and_gzip_cover_startup_profile_and_canonical_chunks():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert 'path.indexOf("/data/startup_profiles/") !== -1' in app_js
     assert "const gzipChunkUrl = chunkUrl ? chunkUrl + \".gz\" : \"\";" in app_js
@@ -250,7 +258,7 @@ def test_versioning_and_gzip_cover_startup_profile_and_canonical_chunks():
 
 
 def test_marker_and_result_description_clicks_do_not_load_full_event_chunks():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "function summaryEventDescriptionShort(summary)" in app_js
     assert "if (config.allowFullDetailLoad !== true)" in app_js
@@ -266,25 +274,26 @@ def test_marker_and_result_description_clicks_do_not_load_full_event_chunks():
     assert "ensureEventDescriptionShort(eventId, { allowFullDetailLoad: false })" in map_description_body
 
 
-def test_visible_display_dedupe_collapses_exact_same_source_date_location_type():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-
-    assert "visibleDisplayDedupeCache: new WeakMap()" in app_js
-    assert "function visibleDisplayDuplicateKey(event)" in app_js
-    assert "function visibleDisplayDuplicateFingerprint(event)" in app_js
-    assert "function createVisibleDisplayDedupeAccumulator(catalog)" in app_js
-    assert "occupied: new Uint8Array(capacity)" in app_js
-    assert "fingerprints: new Uint32Array(capacity)" in app_js
-    assert "function scheduleProgressiveVisibleDisplayDedupe(catalog)" in app_js
-    assert "hash = Math.imul(hash, 16777619);" in app_js
-    assert "visibleDisplayDuplicateKeyCache" not in app_js
-    assert 'event.date_precision && event.date_precision !== "exact_day"' in app_js
-    assert "event.sort_date_iso || event.date_raw" in app_js
-    assert "event.time_display || event.time_raw || event.time || \"\"" in app_js
-    assert "displayLocationForEvent(event)" in app_js
-    assert "event.type || event.shape_normalized || event.visual_type_group" in app_js
-    assert "function suppressVisibleDisplayDuplicates(catalog)" in app_js
-    assert "function currentVisibleDisplayCatalog(catalog)" in app_js
+def test_visible_reports_use_evidence_for_account_selection_instead_of_place_fingerprints():
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    packet = (SHELL / "catalog_integrity.js").read_text(encoding="utf-8")
+    for path in (SHELL, RELEASE):
+        assert (path / "catalog_integrity.js").read_text(encoding="utf-8") == packet
+        html = (path / "index.html").read_text(encoding="utf-8")
+        assert 'id="count-linked-once"' in html
+        code = (path / "app.js").read_text(encoding="utf-8")
+        assert "visibleDisplayDuplicateFingerprint" not in code
+        assert "suppressVisibleDisplayDuplicates" not in code
+        filtered = _extract_js_function_body(code, "applyFilteredCatalogState")
+        assert "Boolean(els.accountModeToggle?.checked) && CATALOG_REVIEW.accountsLoaded" in filtered
+        assert "CATALOG_REVIEW.select(baseCatalog, byAccount, inside)" in filtered
+        assert "runtime.accountOmissions = selected.omitted" in filtered
+        assert "baseCatalog = selected.kept" in filtered
+        assert "return filterCatalogByTraceLinkedVisibility(catalog);" in code
+    selector = _extract_js_function_body(packet, "select")
+    assert "if (!enabled) return { kept: records, omitted: [] }" in selector
+    assert "if (!strong(p)) continue" in selector
+    assert "inside(e)" in selector and "preferred(p)" in selector
 
     results_body = _extract_js_function_body(app_js, "currentVisibleResultsCatalog")
     mapped_body = _extract_js_function_body(app_js, "currentVisibleMappedCatalog")
@@ -305,12 +314,15 @@ def test_reviewed_display_fields_are_preferred_without_hiding_raw_provenance():
     assert '["Location Raw", event.location_raw]' in app_js
     assert '["Duration Raw", event.duration_raw]' in app_js
     search_body = _extract_js_function_body(app_js, "serializeSearchableEvent")
-    assert "event.time_display" in search_body
-    assert "event.location_display" in search_body
-    assert "event.duration_display" in search_body
+    assert "window.UfoSearchQuery.serializeEvent(event)" in search_body
+    for root in (SHELL, RELEASE):
+        query = (root / "search_query.js").read_text(encoding="utf-8")
+        for field in ("time_display", "location_display", "duration_display", "raw_event_block"):
+            assert "record." + field in query
+
 
 def test_map_marker_clicks_do_not_rerender_results_list():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "function syncVisibleResultCardSelection(eventId)" in app_js
     assert "function activateMapPointEvent(eventId, options)" in app_js
@@ -338,8 +350,8 @@ def test_map_marker_clicks_do_not_rerender_results_list():
 
 
 def test_point_markers_take_priority_over_overlapping_neighborhood_trace_clicks():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    neighborhood_js = Path("webapp/static_public/trace_neighborhood.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    neighborhood_js = (SHELL / "trace_neighborhood.js").read_text(encoding="utf-8")
 
     assert "function nearestPointHit(target, candidates, defaultTolerance)" in neighborhood_js
     assert "nearestPointHit," in neighborhood_js
@@ -358,20 +370,22 @@ def test_point_markers_take_priority_over_overlapping_neighborhood_trace_clicks(
     assert "marker: pointHit.candidate.marker" in overlay_body
     assert "runtime.neighborhoodInspectorTraceId = segment.traceId;" in overlay_body
 
-    assert "marker.bindPopup(buildPopupContent(event), { maxWidth: 360 });" in overlay_body
-    assert "activateMapPointEvent(eventId, { marker });" in overlay_body
-    assert 'ufoEventId: Number(eventId)' in overlay_body
+    for name in ("createPointMarker", "createClusterMarker"):
+        marker = _extract_js_function_body(app_js, name)
+        assert "marker.bindPopup(buildPopupContent(event), { maxWidth: 360 });" in marker
+        assert "activateMapPointEvent(event.event_id, { marker });" in marker
+        assert "ufoEventId: event.event_id" in marker
 
 
 def test_area_selection_clear_releases_interaction_pane_and_popup_close_releases_description():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     clear_body = _extract_js_function_body(app_js, "clearAllRegionSelectionShapes")
     assert "clearChronologicalNeighborhoodInteractionLayer();" in clear_body
 
     overlay_body = _extract_js_function_body(app_js, "renderChronologicalNeighborhoodOverlay")
     assert "setChronologicalNeighborhoodPaneInteractive(false);" in overlay_body
-    assert "setChronologicalNeighborhoodPaneInteractive(true);" in overlay_body
+    assert "setChronologicalNeighborhoodPaneInteractive(segments.length > 0);" in overlay_body
 
     pane_body = _extract_js_function_body(app_js, "setChronologicalNeighborhoodPaneInteractive")
     assert 'pane.style.pointerEvents = active ? "auto" : "none";' in pane_body
@@ -385,13 +399,13 @@ def test_area_selection_clear_releases_interaction_pane_and_popup_close_releases
 
     assert "interactionLayerCount:" in app_js
     assert "interactionPanePointerEvents:" in app_js
-    assert "activateNeighborhoodEndpointForTest:" in app_js
+    assert "activateMapPointEvent(pointHit.candidate.eventId" in overlay_body
     assert "activateRenderedPointForTest:" in app_js
     assert "closeMapPopupForTest:" in app_js
 
 
 def test_dataset_status_uses_canonical_or_config_total_counts():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "const totalEvents = canonicalCounts && Number.isFinite(Number(canonicalCounts.events))" in app_js
     assert "runtime.appConfig.normalizedCount != null" in app_js
@@ -399,7 +413,7 @@ def test_dataset_status_uses_canonical_or_config_total_counts():
 
 
 def test_wrapped_viewport_filter_checks_longitude_not_only_latitude():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "const west = bounds.getWest() - TRACE_VIEWPORT_LON_PAD;" in app_js
     assert "const east = bounds.getEast() + TRACE_VIEWPORT_LON_PAD;" in app_js
@@ -407,7 +421,7 @@ def test_wrapped_viewport_filter_checks_longitude_not_only_latitude():
 
 
 def test_map_wraps_across_dateline_without_finite_horizontal_bounds():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
     initialize_map = _extract_js_function_body(app_js, "initializeMap")
     set_basemap = _extract_js_function_body(app_js, "setBasemap")
     hosted_tile_options = _extract_js_function_body(app_js, "hostedTileOptions")
@@ -437,11 +451,11 @@ def test_map_wraps_across_dateline_without_finite_horizontal_bounds():
 
 
 def test_event_display_layers_do_not_duplicate_wrapped_world_copies():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "function canonicalEventWorldIndices() {\n    return [0];\n  }" in app_js
 
-    heatmap_start = app_js.index("function createHeatmapLayer()")
+    heatmap_start = app_js.index("function createHeatmapLayer(options)")
     heatmap_end = app_js.index("function createStaticTraceLayer", heatmap_start)
     heatmap_block = app_js[heatmap_start:heatmap_end]
     assert "const worldIndices = canonicalEventWorldIndices();" in heatmap_block
@@ -463,7 +477,7 @@ def test_event_display_layers_do_not_duplicate_wrapped_world_copies():
 
 
 def test_static_trace_render_metrics_debug_snapshot_is_exposed():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "staticTraceRenderMetricsSnapshot" in app_js
     assert "getStaticTraceRenderMetrics" in app_js
@@ -490,7 +504,9 @@ def test_static_trace_render_metrics_debug_snapshot_is_exposed():
     assert "for (let rowIndex = scanRange.startRow; rowIndex < scanRange.endRow; rowIndex += 1)" in app_js
     assert "const activeBucketKeys = new Set(activeBuckets.map(function (bucket) { return bucket.key; }))" in app_js
     assert "activeBucketKeys.has(bucket.key)" in app_js
-    assert "const mappedSequence = state.filteredMappedPlaybackEvents.slice()" in app_js
+    assert "const mappedSequence = scopedSequence" in app_js
+    assert "runtime.progressiveTraceOrder.filter" in app_js
+    assert ": state.filteredMappedPlaybackEvents.slice();" in app_js
     assert "return event.has_coordinates && event.sort_ordinal != null" not in app_js
     assert "rowScanBoundedByTimeRange" in app_js
     assert "filteredMappedEventIdSetCacheKey" not in app_js
@@ -517,7 +533,7 @@ def test_static_trace_render_metrics_debug_snapshot_is_exposed():
     assert "const visibleMappedCatalog = []" in app_js
     assert "visibleMappedCatalog.push(event)" in app_js
     assert "state.filteredMappedCatalog.filter(function (event) {" not in app_js
-    assert "const neighborhood = TRACE_NEIGHBORHOOD.traverseNeighborhood({" in app_js
+    assert "neighborhood = TRACE_NEIGHBORHOOD.traverseNeighborhood({" in app_js
     assert "state.regionSelection.showTracesAssociatedWithSelectedEvents" in app_js
     assert "neighborhood.segmentIds.forEach(function (traceId)" in app_js
     assert "neighborhood.eventIds.forEach(function (eventId)" in app_js
@@ -536,13 +552,14 @@ def test_static_trace_render_metrics_debug_snapshot_is_exposed():
     assert "visibleTraceIds.add(traceId)" in app_js
     assert "const traceIdsByEventId = new Map()" not in app_js
     assert "const regionResult = areaFilterActive ? currentRegionSelectionResult() : null" in app_js
-    assert "const sourceTraceSegments = regionResult ? regionResult.traceSegments : buildCanonicalTraceSegments()" in app_js
+    assert "const sourceTraceSegments = regionResult ? regionResult.traceSegments" in app_js
+    assert ": buildCanonicalTraceSegments().filter(traceSegmentVisibleUnderDirectionFilter)" in app_js
     assert "const rawSegments = visibleTraceIds && !visibleTraceIds.size" in app_js
 
 
 def test_trace_facility_worker_contract_is_available_for_deployment():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    worker_js = Path("webapp/static_public/trace_facility_worker.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    worker_js = (SHELL / "trace_facility_worker.js").read_text(encoding="utf-8")
 
     assert "TRACE_FACILITY_WORKER_MIN_SEGMENTS" in app_js
     assert "TRACE_FACILITY_WORKER_TIMEOUT_MS" in app_js
@@ -616,7 +633,9 @@ def test_trace_facility_worker_contract_is_available_for_deployment():
     assert "const nextFilteredMappedPlaybackEvents = []" in app_js
     assert "nextFilteredMappedPlaybackEvents.push(event)" in app_js
     assert "state.filteredMappedPlaybackEvents = nextFilteredMappedPlaybackEvents" in app_js
-    assert "const mappedSequence = state.filteredMappedPlaybackEvents.slice()" in app_js
+    assert "const mappedSequence = scopedSequence" in app_js
+    assert "runtime.progressiveTraceOrder.filter" in app_js
+    assert ": state.filteredMappedPlaybackEvents.slice();" in app_js
     assert "filteredMappedEventIdSet: new Set()" in app_js
     assert "const nextFilteredMappedEventIdSet = new Set()" in app_js
     assert "nextFilteredMappedEventIdSet.add(String(event.event_id))" in app_js
@@ -637,7 +656,7 @@ def test_trace_facility_worker_contract_is_available_for_deployment():
     assert "const paddedSouth = bounds ? bounds.getSouth() - TRACE_VIEWPORT_LAT_PAD : null" in app_js
     assert "event.lat < paddedSouth || event.lat > paddedNorth" in app_js
     assert "const visibleCatalog = []" in app_js
-    assert "if (!visibleEventIds.has(String(event.event_id))) continue;" in app_js
+    assert "return event && visibleEventIds.has(String(event.event_id));" in app_js
     assert "packed trace index aggregated during scan for wide trace windows" in app_js
     assert "? resolveTraceRenderMode(sourceSegments.length)" in app_js
     assert "initialRenderMode: initialRenderMode" in app_js
@@ -703,12 +722,12 @@ def test_trace_facility_worker_contract_is_available_for_deployment():
 
 
 def test_browser_compat_performance_profile_is_wired_into_rendering():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    bundle_app_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    bundle_styles_css = Path("static_bundle/styles.css").read_text(encoding="utf-8")
-    bundle_index_html = Path("static_bundle/index.html").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    bundle_app_js = (RELEASE / "app.js").read_text(encoding="utf-8")
+    bundle_styles_css = (RELEASE / "styles.css").read_text(encoding="utf-8")
+    bundle_index_html = (RELEASE / "index.html").read_text(encoding="utf-8")
 
     expected_app_tokens = [
         "function detectBrowserPerformanceProfile()",
@@ -754,14 +773,14 @@ def test_browser_compat_performance_profile_is_wired_into_rendering():
 
 
 def test_current_ui_interaction_regression_contracts():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    bundle_app_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    bundle_index_html = Path("static_bundle/index.html").read_text(encoding="utf-8")
-    bundle_styles_css = Path("static_bundle/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
+    bundle_app_js = (RELEASE / "app.js").read_text(encoding="utf-8")
+    bundle_index_html = (RELEASE / "index.html").read_text(encoding="utf-8")
+    bundle_styles_css = (RELEASE / "styles.css").read_text(encoding="utf-8")
 
-    assert Path("static_bundle/data/app_config.json").is_file()
+    assert (RELEASE / "data/app_config.json").is_file()
     assert 'fetchJson("./data/app_config.json", "App config")' in app_js
     assert 'fetchJson("./data/app_config.json", "App config")' in bundle_app_js
     assert "function waitForBrowserPaint()" in app_js
@@ -778,8 +797,8 @@ def test_current_ui_interaction_regression_contracts():
     assert "function startupPageIsInactive()" in bundle_app_js
     assert "if (startupPageIsInactive())" in bundle_app_js
     assert "yieldDeferredStartupWork().then(finish, finish);" in bundle_app_js
-    assert 'const ready = startup.phase === "Ready" && startup.initialViewReady && !startup.errorText;' in app_js
-    assert 'const ready = startup.phase === "Ready" && startup.initialViewReady && !startup.errorText;' in bundle_app_js
+    assert 'const ready = startup.initialViewReady && !startup.errorText &&' in app_js
+    assert 'const ready = startup.initialViewReady && !startup.errorText &&' in bundle_app_js
     assert "const MAP_STARTUP_OVERLAY_MIN_VISIBLE_MS = 900;" in app_js
     assert "runtime.mapStartupOverlayHideTimerId = window.setTimeout" in app_js
     assert "function applyStartupPreviewTimeRangeInputs()" in app_js
@@ -887,18 +906,18 @@ def test_current_ui_interaction_regression_contracts():
     assert "2026-07-31-area-lifecycle-v154" in index_html
     assert "2026-07-31-area-lifecycle-v154" in bundle_index_html
 
-    expected_loader_ready_guard = 'const ready = startup.phase === "Ready" && startup.initialViewReady && !startup.errorText;'
+    expected_loader_ready_guard = 'const ready = startup.initialViewReady && !startup.errorText &&'
     assert expected_loader_ready_guard in app_js
     assert expected_loader_ready_guard in bundle_app_js
 
 
 def test_only_one_and_two_day_trace_buckets_are_enabled_by_default():
-    source_app = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    bundle_app = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    source_index = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    bundle_index = Path("static_bundle/index.html").read_text(encoding="utf-8")
-    source_styles = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    bundle_styles = Path("static_bundle/styles.css").read_text(encoding="utf-8")
+    source_app = (SHELL / "app.js").read_text(encoding="utf-8")
+    bundle_app = (RELEASE / "app.js").read_text(encoding="utf-8")
+    source_index = (SHELL / "index.html").read_text(encoding="utf-8")
+    bundle_index = (RELEASE / "index.html").read_text(encoding="utf-8")
+    source_styles = (SHELL / "styles.css").read_text(encoding="utf-8")
+    bundle_styles = (RELEASE / "styles.css").read_text(encoding="utf-8")
 
     expected_visibility = {
         "gap_le_1": "true",
@@ -964,10 +983,10 @@ def test_public_startup_benchmark_script_is_documented_for_deployment():
 
 
 def test_famous_flap_presets_keep_month_ranges_and_descriptive_names():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    helper_js = Path("webapp/static_public/flap_preset_labels.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
+    helper_js = (SHELL / "flap_preset_labels.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
 
     required_fragments = [
         'id: "flap_1896_1897_airship", name: "Mystery Airship Wave"',
@@ -996,17 +1015,17 @@ def test_famous_flap_presets_keep_month_ranges_and_descriptive_names():
     assert "function formatPresetLabel(preset)" in helper_js
     assert "function formatPresetTitle(preset)" in helper_js
     assert (
-        "flap_preset_labels.js?v=2026-07-31-area-lifecycle-v154"
+        "flap_preset_labels.js?v=2026-10-30-year-month-v19"
         in index_html
     )
     assert index_html.index("flap_preset_labels.js") < index_html.index("app.js?v=")
 
 
 def test_france_heatmap_facility_proximity_defaults_are_wired():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    bundle_index_html = Path("static_bundle/index.html").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
+    bundle_index_html = (RELEASE / "index.html").read_text(encoding="utf-8")
 
     required_app_fragments = [
         'const TRACE_FACILITY_FILTER_STORAGE_VERSION = 4',
@@ -1042,14 +1061,12 @@ def test_france_heatmap_facility_proximity_defaults_are_wired():
         'id="trace-facility-filter-enabled" type="checkbox"',
         'id="trace-facility-radius" type="number" min="1" max="1000" step="1" value="5" disabled',
         'id="trace-facility-evidence-mode" disabled aria-describedby="trace-facility-evidence-help"',
-        '<option value="source_coordinates" selected>Source-provided coordinates + exact dates</option>',
+        '<option value="source_coordinates" selected>Strict mode</option>',
         'id="trace-facility-linked-only" type="checkbox" checked disabled',
-        'data-trace-facility-radius-preset="1" disabled',
-        'data-trace-facility-radius-preset="2"',
-        'data-trace-facility-radius-preset="3"',
-        'data-trace-facility-radius-preset="4"',
-        'data-trace-facility-radius-preset="5"',
-        'data-trace-facility-radius-preset="10"',
+        'Strict mode includes only source-provided endpoint coordinates with exact event dates',
+        'Year-only opening or closing years remain uncertain.',
+        'id="cluster-quick-facility-proximity"',
+        'aria-controls="trace-facility-filter-enabled trace-facility-radius"',
         'data-trace-facility-class="start" checked disabled',
         'data-trace-facility-class="passes" disabled',
         'data-trace-facility-source="military" checked disabled',
@@ -1060,7 +1077,7 @@ def test_france_heatmap_facility_proximity_defaults_are_wired():
 
 
 def test_map_control_cluster_defaults_to_full_portrait_and_desktop_height_and_preserves_manual_resize():
-    for app_path in (Path("webapp/static_public/app.js"), Path("static_bundle/app.js")):
+    for app_path in ((SHELL / "app.js"), (RELEASE / "app.js")):
         app_js = app_path.read_text(encoding="utf-8")
         apply_cluster_state = _normalize_js_body(
             _extract_js_function_body(app_js, "applyMapControlClusterState")
@@ -1079,7 +1096,7 @@ def test_map_control_cluster_defaults_to_full_portrait_and_desktop_height_and_pr
 
 
 def test_mobile_landscape_is_full_bleed_and_uses_the_compact_header():
-    for root in (Path("webapp/static_public"), Path("static_bundle")):
+    for root in (SHELL, RELEASE):
         app_js = (root / "app.js").read_text(encoding="utf-8")
         index_html = (root / "index.html").read_text(encoding="utf-8")
         styles_css = (root / "styles.css").read_text(encoding="utf-8")
@@ -1140,7 +1157,7 @@ def test_mobile_landscape_is_full_bleed_and_uses_the_compact_header():
 
 
 def test_facility_proximity_quick_cycle_is_visible_accessible_and_synchronized():
-    for root in (Path("webapp/static_public"), Path("static_bundle")):
+    for root in (SHELL, RELEASE):
         app_js = (root / "app.js").read_text(encoding="utf-8")
         index_html = (root / "index.html").read_text(encoding="utf-8")
         styles_css = (root / "styles.css").read_text(encoding="utf-8")
@@ -1162,8 +1179,8 @@ def test_facility_proximity_quick_cycle_is_visible_accessible_and_synchronized()
             '>Facility proximity</span>',
             'id="map-quick-control-status"',
             'role="status" aria-live="polite" aria-atomic="true"',
-            'data-trace-facility-radius-preset="10"',
-            'role="group" aria-label="Trace facility proximity filter"',
+            'id="trace-facility-radius" type="number" min="1" max="1000" step="1"',
+            'role="group" aria-label="Trace facility proximity filter"' ,
         ]
         for fragment in required_index_fragments:
             assert fragment in index_html
@@ -1210,30 +1227,30 @@ def test_shell_assets_match_the_rebuilt_static_bundle():
         "flap_preset_labels.js",
         "playback_performance.js",
     ):
-        assert (Path("webapp/static_public") / filename).read_bytes() == (
-            Path("static_bundle") / filename
+        assert (SHELL / filename).read_bytes() == (
+            RELEASE / filename
         ).read_bytes()
 
 
 def test_trace_facility_proximity_filter_is_wired_into_trace_rendering():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
 
     assert 'id="trace-facility-filter-enabled"' in index_html
     assert 'id="trace-facility-filter-enabled" type="checkbox"' in index_html
     assert 'id="trace-facility-filter-enabled" type="checkbox" checked' not in index_html
     assert 'id="trace-facility-linked-only" type="checkbox" checked disabled' in index_html
-    assert "Only show facilities linked to visible traces" in index_html
+    assert "Only show facilities matched to visible traces" in index_html
     assert 'data-trace-facility-class="start"' in index_html
     assert 'data-trace-facility-class="passes"' in index_html
-    assert 'data-trace-facility-radius-preset="1"' in index_html
-    assert 'data-trace-facility-radius-preset="5"' in index_html
-    assert 'data-trace-facility-radius-preset="250"' in index_html
+    assert 'id="trace-facility-radius" type="number" min="1" max="1000" step="1" value="5" disabled' in index_html
+    assert "TRACE_FACILITY_QUICK_RADIUS_STEPS_KM = Object.freeze([3, 5, 10])" in app_js
+    assert "normalizeTraceFacilityRadiusKm(els.traceFacilityRadiusInput.value)" in app_js
     assert 'data-trace-facility-class-action="all"' in index_html
     assert 'data-trace-facility-class-action="only:passes"' not in index_html
     assert 'data-trace-facility-source-action="none"' in index_html
-    assert 'data-trace-facility-source-action="only:military"' in index_html
+    assert 'data-trace-facility-source="military" checked disabled' in index_html
     assert ".trace-facility-chip-passes" in styles_css
     assert ".trace-facility-linked-only" in styles_css
     assert ".trace-facility-linked-only:has(input:disabled)" in styles_css
@@ -1278,7 +1295,7 @@ def test_trace_facility_proximity_filter_is_wired_into_trace_rendering():
     assert "traceFacilityClassActionButtons" in app_js
     assert "traceFacilitySourceActionButtons" in app_js
     assert "action.slice(5)" in app_js
-    assert "traceFacilityRadiusPresetButtons" in app_js
+    assert "traceFacilityRadiusInput" in app_js
     assert "traceFacilityLinkedOnly" in app_js
     assert "onlyShowTraceLinkedFacilities" in app_js
     assert "facilityTraceClass" in app_js
@@ -1305,9 +1322,9 @@ def test_trace_facility_proximity_filter_is_wired_into_trace_rendering():
 
 
 def test_trace_facility_location_evidence_policy_is_conservative_and_truthful():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
 
     required_app_fragments = [
         "const TRACE_FACILITY_FILTER_STORAGE_VERSION = 4",
@@ -1367,12 +1384,12 @@ def test_trace_facility_location_evidence_policy_is_conservative_and_truthful():
     assert 'url.pathname.endsWith("/data/app_config.json")' in resolve_asset_body
     assert "APP_SHELL_RELEASE_TOKEN||staticAssetVersionToken()" in resolve_asset_body
     assert 'newURL("./trace_facility_worker.js",document.baseURI)' in worker_url_body
-    assert "APP_SHELL_RELEASE_TOKEN||staticAssetVersionToken()" in worker_url_body
+    assert "constversionToken=CATALOG_REVIEW.version;" in worker_url_body
 
     required_ui_fragments = [
         'id="trace-facility-evidence-mode" disabled aria-describedby="trace-facility-evidence-help"',
-        '<option value="source_coordinates" selected>Source-provided coordinates + exact dates</option>',
-        '<option value="include_generalized">Include uncertain locations/dates (exploratory)</option>',
+        '<option value="source_coordinates" selected>Strict mode</option>',
+        '<option value="include_generalized">Exploratory mode</option>',
         "exact event dates",
         "recorded operating period",
         "Start endpoint near facility",
@@ -1392,9 +1409,9 @@ def test_trace_facility_location_evidence_policy_is_conservative_and_truthful():
 
 
 def test_mobile_map_overlays_and_focus_styles_remain_accessible():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
 
     assert "function compactMapOverlaysWouldCollide()" in app_js
     assert "state.mapLegendCollapsed && compactMapOverlaysWouldCollide()" in app_js
@@ -1410,7 +1427,7 @@ def test_mobile_map_overlays_and_focus_styles_remain_accessible():
 
 
 def test_mobile_basemap_uses_lighter_single_origin_tiles():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "const preferStandardResolutionTiles = Boolean(" in app_js
     assert "window.innerWidth <= 768" in app_js
@@ -1432,14 +1449,14 @@ def test_default_basemap_uses_the_official_keyless_openstreetmap_endpoint():
     assert "carto.com/attributions" not in deployed_config
     assert "https://www.openstreetmap.org/copyright" in deployed_config
     assert 'rel="preconnect" href="https://tile.openstreetmap.org"' in deployed_index
-    assert "2026-08-29-basemap-provider-repair-v1" in deployed_index
+    assert "app.js?v=2026-12-14.1" in deployed_index
     assert "Label sizing requires a basemap with a separate label layer" in Path(
         "app.js"
     ).read_text(encoding="utf-8")
 
 
 def test_packed_startup_preview_becomes_interactive_before_catalog_hydration():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
 
     assert "const packedPreviewDecision = measureStartupStepSync" in app_js
     assert "packedPreviewDecision && packedPreviewDecision.rendered" in app_js
@@ -1448,8 +1465,8 @@ def test_packed_startup_preview_becomes_interactive_before_catalog_hydration():
 
 
 def test_static_bundle_trace_facility_filter_matches_source_wiring():
-    source_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
+    source_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
 
     required_fragments = [
         "TRACE_FACILITY_FILTER_STORAGE_KEY",
@@ -1470,7 +1487,7 @@ def test_static_bundle_trace_facility_filter_matches_source_wiring():
         "traceFacilityFilterSignature()",
         "traceFacilityClassActionButtons",
         "traceFacilitySourceActionButtons",
-        "traceFacilityRadiusPresetButtons",
+        "traceFacilityRadiusInput",
         "traceFacilityLinkedOnly",
         "onlyShowTraceLinkedFacilities",
         "function traceFacilityLinkedDisplayOnlyEnabled()",
@@ -1496,8 +1513,8 @@ def test_static_bundle_trace_facility_filter_matches_source_wiring():
 
 
 def test_static_trace_categories_filter_visible_events_and_results():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
 
     required_fragments = [
         "traceLinkedVisibilityCacheKey",
@@ -1506,7 +1523,7 @@ def test_static_trace_categories_filter_visible_events_and_results():
         "function filterCatalogByTraceLinkedVisibility(catalog)",
         "function eventVisibleUnderActiveTraceAndRegionFilters(eventId)",
         "function traceVisibleUnderActiveTraceAndRegionFilters(traceId)",
-        "return suppressVisibleDisplayDuplicates(filterCatalogByTraceLinkedVisibility(catalog));",
+        "return filterCatalogByTraceLinkedVisibility(catalog);",
         "return currentVisibleDisplayCatalog(visibleCatalog);",
         "return currentVisibleDisplayCatalog(visibleMappedCatalog);",
         "traceLinkedVisibilityAffectsRendering() ? runtime.traceLinkedVisibilityCacheKey : \"\"",
@@ -1521,9 +1538,9 @@ def test_static_trace_categories_filter_visible_events_and_results():
 
 
 def test_trace_facility_main_thread_and_worker_geometry_stay_in_sync():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    worker_js = Path("webapp/static_public/trace_facility_worker.js").read_text(encoding="utf-8")
-    bundle_worker_js = Path("static_bundle/trace_facility_worker.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    worker_js = (SHELL / "trace_facility_worker.js").read_text(encoding="utf-8")
+    bundle_worker_js = (RELEASE / "trace_facility_worker.js").read_text(encoding="utf-8")
 
     app_distance = _normalize_js_body(
         _extract_js_function_body(app_js, "distanceMetersFromFacilityToTraceSegment")
@@ -1551,9 +1568,9 @@ def test_trace_facility_main_thread_and_worker_geometry_stay_in_sync():
 
 
 def test_trace_legend_uses_descriptor_rows():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
     static_rows = _extract_js_function_body(app_js, "buildStaticTraceDescriptorLegendRows")
     trail_rows = _extract_js_function_body(app_js, "buildMapLegendTrailRows")
     trail_heading = _extract_js_function_body(app_js, "mapLegendTrailSectionTitle")
@@ -1603,11 +1620,11 @@ def test_trace_legend_uses_descriptor_rows():
 
 
 def test_map_legend_event_and_overlay_controls_are_accessible_and_stateful():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    helper_js = Path("webapp/static_public/legend_controls.js").read_text(encoding="utf-8")
-    worker_js = Path("webapp/static_public/catalog_filter_worker.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
+    helper_js = (SHELL / "legend_controls.js").read_text(encoding="utf-8")
+    worker_js = (SHELL / "catalog_filter_worker.js").read_text(encoding="utf-8")
 
     title_position = index_html.index('<strong class="map-legend-title">Legend</strong>')
     reset_position = index_html.index('id="reset-map-legend"')
@@ -1616,7 +1633,7 @@ def test_map_legend_event_and_overlay_controls_are_accessible_and_stateful():
     assert 'id="map-legend-status"' in index_html
     assert 'role="status" aria-live="polite"' in index_html
     assert (
-        "legend_controls.js?v=2026-07-31-area-lifecycle-v154"
+        "legend_controls.js?v=2026-10-06-legend-case-labels-v3"
         in index_html
     )
     assert index_html.index("legend_controls.js") < index_html.index("app.js?v=")
@@ -1662,7 +1679,7 @@ def test_map_legend_event_and_overlay_controls_are_accessible_and_stateful():
 
 
 def test_map_legend_counts_and_desktop_map_height_resizer_are_wired_and_accessible():
-    for root in (Path("webapp/static_public"), Path("static_bundle")):
+    for root in (SHELL, RELEASE):
         app_js = (root / "app.js").read_text(encoding="utf-8")
         index_html = (root / "index.html").read_text(encoding="utf-8")
         styles_css = (root / "styles.css").read_text(encoding="utf-8")
@@ -1677,8 +1694,8 @@ def test_map_legend_counts_and_desktop_map_height_resizer_are_wired_and_accessib
         )
 
         assert 'class="map-legend-item-count"' in marker_row
-        assert 'const countNoun = count === 1 ? "event" : "events";' in marker_row
-        assert 'formatNumber(count) + " " + countNoun + " under the current filters"' in marker_row
+        assert 'const countNoun = count === 1 ? singularNoun : pluralNoun;' in marker_row
+        assert 'formatNumber(count) + " " + countNoun + " " + countContext' in marker_row
         assert "escapeHtml(formatNumber(count))" in marker_row
         assert "count: entry.count" in event_rows
 
@@ -1716,7 +1733,7 @@ def test_map_legend_counts_and_desktop_map_height_resizer_are_wired_and_accessib
 
 
 def test_trace_facility_display_filter_uses_matched_facility_keys():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
     active_for_source = _extract_js_function_body(
         app_js, "traceFacilityDisplayFilteringActiveForSource"
     )
@@ -1774,8 +1791,8 @@ def test_trace_facility_display_filter_uses_matched_facility_keys():
 
 
 def test_facility_proximity_never_filters_sighting_hotspots_or_results():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
 
     for candidate in (app_js, bundle_js):
         visibility_gate = _extract_js_function_body(
@@ -1786,16 +1803,16 @@ def test_facility_proximity_never_filters_sighting_hotspots_or_results():
             'if (startup.previewInteractive && startup.phase !== "Ready") return false;'
         )
         assert facility_guard < startup_guard
-        assert "return suppressVisibleDisplayDuplicates(filterCatalogByTraceLinkedVisibility(catalog));" in candidate
+        assert "return filterCatalogByTraceLinkedVisibility(catalog);" in candidate
 
 
 def test_trace_width_slider_can_only_thin_existing_trace_weights():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    bundle_index_html = Path("static_bundle/index.html").read_text(encoding="utf-8")
-    bundle_styles_css = Path("static_bundle/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
+    bundle_index_html = (RELEASE / "index.html").read_text(encoding="utf-8")
+    bundle_styles_css = (RELEASE / "styles.css").read_text(encoding="utf-8")
 
     required_js_fragments = [
         'const TRACE_WIDTH_SCALE_STORAGE_KEY = "ufoTimeline.traceWidthScale"',
@@ -1864,12 +1881,12 @@ def test_trace_width_slider_can_only_thin_existing_trace_weights():
 
 
 def test_responsive_startup_and_date_interaction_performance_guards_are_wired():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
-    bundle_index_html = Path("static_bundle/index.html").read_text(encoding="utf-8")
-    bundle_styles_css = Path("static_bundle/styles.css").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
+    bundle_index_html = (RELEASE / "index.html").read_text(encoding="utf-8")
+    bundle_styles_css = (RELEASE / "styles.css").read_text(encoding="utf-8")
 
     for candidate in (index_html, bundle_index_html):
         assert '<html lang="en" class="app-initializing">' in candidate
@@ -1905,9 +1922,9 @@ def test_responsive_startup_and_date_interaction_performance_guards_are_wired():
         "function lowerBoundTimelineEventIndex(events, ordinal)",
         "function upperBoundTimelineEventIndex(events, ordinal)",
         "pendingTimeRangeApplyToken",
-        "function visibleDisplayDuplicateFingerprint(event)",
-        "function scheduleProgressiveVisibleDisplayDedupe(catalog)",
-        "VISIBLE_DISPLAY_DEDUPE_FRAME_BUDGET_MS",
+        "const selected = CATALOG_REVIEW.select(baseCatalog, byAccount, inside)",
+        "CATALOG_REVIEW.accountsLoaded",
+        "runtime.accountOmissions = selected.omitted",
         "function scheduleProgressiveTraceLinkedVisibilityResult(cacheKey)",
         "progressive_exact_trace_linked_visibility",
         "Refining exact trace-linked sightings",
@@ -1969,15 +1986,16 @@ def test_responsive_startup_and_date_interaction_performance_guards_are_wired():
 
 
 def test_startup_cover_waits_for_complete_initial_visual_state():
-    source_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    bundle_js = Path("static_bundle/app.js").read_text(encoding="utf-8")
+    source_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    bundle_js = (RELEASE / "app.js").read_text(encoding="utf-8")
 
     for candidate in (source_js, bundle_js):
         overlay = _extract_js_function_body(candidate, "renderMapStartupOverlay")
         coordinator = _extract_js_function_body(candidate, "finalizeInitialStartupVisuals")
         initialize = _extract_js_function_body(candidate, "initialize")
 
-        assert 'startup.phase === "Ready" && startup.initialViewReady' in overlay
+        assert 'startup.initialViewReady && !startup.errorText' in overlay
+        assert 'startup.phase === "Ready" || (startup.progressiveEnabled && startup.mapViewReady)' in overlay
         assert "const canDismiss = ready;" in overlay
         assert "ready || previewInteractive" not in overlay
         assert 'data-startup-initial-view-ready' in candidate
@@ -2011,7 +2029,7 @@ def test_startup_cover_waits_for_complete_initial_visual_state():
 
 
 def test_startup_failure_is_terminal_until_a_clean_reload():
-    for app_path in (Path("webapp/static_public/app.js"), Path("static_bundle/app.js")):
+    for app_path in ((SHELL / "app.js"), (RELEASE / "app.js")):
         app_js = app_path.read_text(encoding="utf-8")
         set_phase = _normalize_js_body(_extract_js_function_body(app_js, "setStartupPhase"))
         initialize = _normalize_js_body(_extract_js_function_body(app_js, "initialize"))
@@ -2026,8 +2044,8 @@ def test_startup_failure_is_terminal_until_a_clean_reload():
 
 
 def test_chronological_neighborhood_release_contract_is_synchronized():
-    source_root = Path("webapp/static_public")
-    bundle_root = Path("static_bundle")
+    source_root = SHELL
+    bundle_root = RELEASE
     for filename in (
         "index.html",
         "styles.css",
@@ -2038,7 +2056,8 @@ def test_chronological_neighborhood_release_contract_is_synchronized():
         "legend_controls.js",
         "flap_preset_labels.js",
         "playback_performance.js",
-        "verify_timeline_features.html",
+        "catalog_integrity.js",
+        "analysis_deadline.js",
     ):
         assert (source_root / filename).read_bytes() == (bundle_root / filename).read_bytes()
 
@@ -2051,25 +2070,25 @@ def test_chronological_neighborhood_release_contract_is_synchronized():
     assert "Chronological Neighborhood" in index_html
     assert "not evidence of travel" in index_html
     assert (
-        "trace_neighborhood.js?v=2026-07-31-area-lifecycle-v154"
+        "trace_neighborhood.js?v=2026-10-08-corpus-timing-v3"
         in index_html
     )
     assert "function currentChronologicalNeighborhoodIndex()" in app_js
     assert "TRACE_NEIGHBORHOOD.querySpatialIndex(index.spatial, [bounds])" in app_js
     assert "TRACE_NEIGHBORHOOD.traverseNeighborhood({" in app_js
     assert "renderChronologicalNeighborhoodOverlay();" in app_js
-    assert "Derived implied speed" in app_js
+    assert "TRACE_CHRONOLOGY.hypotheticalSpeedRange(timing, distanceKm)" in app_js
     assert "function buildAdjacencyIndex(segments, generation)" in helper_js
     assert "function traverseNeighborhood(options)" in helper_js
     assert 'light: "#b517ff"' in helper_js
 
 
 def test_craft_trace_filter_generation_and_hybrid_date_contracts():
-    app_js = Path("webapp/static_public/app.js").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
-    styles_css = Path("webapp/static_public/styles.css").read_text(encoding="utf-8")
-    catalog_worker = Path("webapp/static_public/catalog_filter_worker.js").read_text(encoding="utf-8")
-    trace_worker = Path("webapp/static_public/trace_facility_worker.js").read_text(encoding="utf-8")
+    app_js = (SHELL / "app.js").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
+    styles_css = (SHELL / "styles.css").read_text(encoding="utf-8")
+    catalog_worker = (SHELL / "catalog_filter_worker.js").read_text(encoding="utf-8")
+    trace_worker = (SHELL / "trace_facility_worker.js").read_text(encoding="utf-8")
 
     assert "function resolveTraceEndpointCraftStyle(segment)" in app_js
     assert "function clearCraftTraceDecoration(segment)" in app_js
@@ -2121,7 +2140,7 @@ def test_craft_trace_filter_generation_and_hybrid_date_contracts():
 
 def test_hosted_feature_verifier_tracks_current_progressive_results_and_legends():
     verifier = Path("webapp/static_public/verify_timeline_features.html").read_text(encoding="utf-8")
-    index_html = Path("webapp/static_public/index.html").read_text(encoding="utf-8")
+    index_html = (SHELL / "index.html").read_text(encoding="utf-8")
 
     referenced_ids = set(
         re.findall(r'doc\.querySelector(?:All)?\("#([A-Za-z0-9_-]+)', verifier)

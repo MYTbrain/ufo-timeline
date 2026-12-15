@@ -49,7 +49,8 @@
     const startOrdinal = row.dateStartOrdinal == null ? fallback : integer(row.dateStartOrdinal);
     const endOrdinal = row.dateEndOrdinal == null ? fallback : integer(row.dateEndOrdinal);
     const start = civilFromOrdinal(startOrdinal), end = civilFromOrdinal(endOrdinal);
-    if (!start || !end || startOrdinal > endOrdinal) return empty;
+    if (!start || !end || startOrdinal > endOrdinal ||
+        startOrdinal === endOrdinal && ["approximate", "source_approximate", "range"].includes(precision)) return empty;
     const firstDecade = Math.floor(start.year / 10) * 10, lastDecade = Math.floor(end.year / 10) * 10;
     if (firstDecade === lastDecade) empty.decade = [category(String(firstDecade), firstDecade === 0 ? "1–9" : firstDecade + "s")];
     if (!["year", "year_only", "decade", "century"].includes(precision) && start.year === end.year && start.month === end.month) {

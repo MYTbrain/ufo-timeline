@@ -194,15 +194,6 @@
     }));
   }
 
-  async function sha256Hex(bytes) {
-    const cryptoObject = window.crypto || globalThis.crypto;
-    if (!cryptoObject || !cryptoObject.subtle) return "";
-    const digest = await cryptoObject.subtle.digest("SHA-256", bytes);
-    return Array.from(new Uint8Array(digest)).map(function (value) {
-      return value.toString(16).padStart(2, "0");
-    }).join("");
-  }
-
   function makeAbortError(message) {
     if (typeof DOMException === "function") return new DOMException(message || "Request cancelled.", "AbortError");
     const error = new Error(message || "Request cancelled.");
@@ -237,44 +228,8 @@
 
   async function readPayload(declaration, label, signal) {
     throwIfAborted(signal);
-    let lastError = null;
-    for (const candidate of payloadCandidates(declaration.path)) {
-      try {
-        const response = await fetch(candidate.url, { cache: "force-cache", signal: signal });
-        if (!response.ok) throw new Error(label + " request failed (" + response.status + ").");
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        throwIfAborted(signal);
-        const expectedBytes = candidate.compressed
-          ? declaration.bytes
-          : (declaration.decodedBytes || declaration.decoded_bytes);
-        if (Number.isFinite(Number(expectedBytes)) && bytes.length !== Number(expectedBytes)) {
-          throw new Error(label + " failed its byte-count integrity check.");
-        }
-        if (candidate.compressed && declaration.sha256) {
-          const actualHash = await sha256Hex(bytes);
-          if (actualHash && actualHash !== String(declaration.sha256).toLowerCase()) {
-            throw new Error(label + " failed its SHA-256 integrity check.");
-          }
-        }
-        throwIfAborted(signal);
-        let decoded;
-        if (bytes.length > 1 && bytes[0] === 0x1f && bytes[1] === 0x8b) {
-          if (typeof DecompressionStream !== "function") {
-            throw new Error("This browser cannot decode the compact Animal Mutilation Reports data.");
-          }
-          const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-          decoded = await new Response(stream).text();
-        } else {
-          decoded = new TextDecoder("utf-8").decode(bytes);
-        }
-        throwIfAborted(signal);
-        return JSON.parse(decoded);
-      } catch (error) {
-        if (isAbortError(error)) throw error;
-        lastError = error;
-      }
-    }
-    throw lastError || new Error(label + " is unavailable.");
+    const path = new URL(declaration.path, new URL(state.manifest.assetBaseUrl || "./data/animal_mutilations/", document.baseURI));
+    return window.UfoContextReview.read(path, declaration, signal);
   }
 
   function validateManifest(manifest) {
@@ -319,21 +274,6 @@
     abortRequest(state.manifestController);
     state.manifestController = null;
     state.manifestPromise = null;
-  }
-
-  function assetBaseUrl() {
-    if (state.manifest && state.manifest.assetBaseUrl) return new URL(state.manifest.assetBaseUrl, document.baseURI);
-    return new URL("./data/animal_mutilations/", document.baseURI);
-  }
-
-  function payloadCandidates(pathValue) {
-    const path = String(pathValue || "");
-    const localPath = path.replace(/\.json\.gz$/i, ".json");
-    const localUrl = new URL(localPath, new URL("./data/animal_mutilations/", document.baseURI));
-    const remoteUrl = new URL(path, assetBaseUrl());
-    const candidates = [{ url: localUrl, compressed: false }];
-    if (remoteUrl.toString() !== localUrl.toString()) candidates.push({ url: remoteUrl, compressed: true });
-    return candidates;
   }
 
   function positionKey(row) {
@@ -455,6 +395,7 @@
   function viewKey(context) {
     return [
       state.dateScope,
+      window.UfoContextReview.current("animals"),
       state.dateScope === "all" ? "all" : context.timeRangeStartOrdinal,
       state.dateScope === "all" ? "all" : context.timeRangeEndOrdinal,
       state.dateScope === "all" ? "all" : (context.timeRangeIsAllTime ? 1 : 0),
@@ -465,6 +406,7 @@
   }
 
   function pointMatches(row, context) {
+    if (!window.UfoContextReview.matches("animals", row[ROW.id], window.UfoContextReview.current("animals"))) return false;
     if (context.hideLowPrecisionCoordinates && coordinateEvidenceClassForRow(row) !== "source_exact") return false;
     if (context.hideNonExactDates && Number(row[ROW.datePrecision]) !== 0) return false;
     if (state.dateScope === "all") return true;
@@ -954,6 +896,7 @@
   }
 
   function catalogMatches(row) {
+    if (!window.UfoContextReview.matches("animals", row[CATALOG.id], window.UfoContextReview.current("animals"))) return false;
     const query = String(browserSearch && browserSearch.value || "").trim().toLowerCase();
     if (query && String(row[CATALOG.searchText] || "").indexOf(query) === -1) return false;
     const species = String(browserSpecies && browserSpecies.value || "all");
@@ -995,7 +938,7 @@
       return '<li><button type="button" class="animal-browser-result" data-animal-record-id="' +
         escapeHtml(row[CATALOG.id]) + '" data-animal-detail-chunk="' + escapeHtml(row[CATALOG.chunk]) + '">' +
         '<span class="animal-browser-result-title">' + escapeHtml(row[CATALOG.title] || "Reported animal mutilation") + "</span>" +
-        '<span class="animal-browser-result-meta">' + escapeHtml(catalogDateLabel(row)) + " · " +
+        '<span class="animal-browser-result-meta">' + escapeHtml(window.UfoContextReview.label("animals", row[CATALOG.id]) + " · " + catalogDateLabel(row)) + " · " +
         escapeHtml(row[CATALOG.mapped]
           ? "Generalized location: " + (row[CATALOG.location] || "place label not supplied")
           : "No public map point supplied") + " · " +
@@ -1177,6 +1120,12 @@
     if (event.key === "Escape" && detailPanel && !detailPanel.hidden) closeDetail();
   });
 
+  window.addEventListener("ufo:context-role", function (event) {
+    if (event.detail.domain !== "animals") return;
+    const context = extensionContext();
+    if (state.enabled && context && context.map) render(context, true);
+    renderBrowserResults(true);
+  });
   window.UfoAnimalMutilationLayer = Object.freeze({
     setEnabled: setEnabled,
     setDateScope: setDateScope,

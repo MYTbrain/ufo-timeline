@@ -179,7 +179,9 @@
 
   function spatialEligibilityReason(rowValue) {
     const row = rowValue || {};
-    if (!row.mapped || !Number.isFinite(Number(row.lat)) || !Number.isFinite(Number(row.lon))) return "unmapped";
+    if (row.locationDisputed || row.sourceBoundaryWarning) return "location_review";
+    if (row.encounterOccurrenceDateExcluded || row.occurrenceDateWithheld) return "non_exact_date";
+    if (!row.mapped || row.lat == null || row.lon == null || !Number.isFinite(Number(row.lat)) || !Number.isFinite(Number(row.lon))) return "unmapped";
     if (!SOURCE_COORDINATE_CLASSES.has(coordinateClass(row))) return "generalized_coordinates";
     if (text(row.datePrecision || row.date_precision, "unknown").toLowerCase() !== "exact_day") return "non_exact_date";
     if (!recognizedCraft(row)) return "unqualified_craft";
@@ -282,6 +284,7 @@
     const row = rowValue || {};
     return {
       eventId: text(row.eventId || row.event_id),
+      linkedEventId: text(row.linkedEventId),
       source: text(row.source, "unknown").toLowerCase(),
       craft: recognizedCraft(row),
       year: finite(firstDefined(row.analysisYear, row.year), null),
@@ -350,6 +353,10 @@
       const right = indexById.get(edge.eventIdB);
       if (left == null || right == null || left === right) {
         absentEndpointCount += 1;
+        return;
+      }
+      if (rows[left].linkedEventId === rows[right].eventId || rows[right].linkedEventId === rows[left].eventId) {
+        duplicateEdgeCount += 1;
         return;
       }
       const pairKey = left < right ? left + "|" + right : right + "|" + left;
@@ -844,20 +851,33 @@
     };
   }
 
+  function activePointMatches(point, activeIds) {
+    const row = activeIds.get(point.eventId);
+    if (!row || row.locationDisputed || row.sourceBoundaryWarning || row.mapped === false ||
+        row.encounterOccurrenceDateExcluded || row.occurrenceDateWithheld || row.duplicateLineage ||
+        row.datePrecision && row.datePrecision !== "exact_day" || Number(row.analysisCoordinatePileCount) >= 10) return false;
+    // A stale point must never restore an older occurrence day or position.
+    if (row.sortOrdinal != null && Number(row.sortOrdinal) !== point.ordinal ||
+        row.analysisCoordinatePileCount != null && Number(row.analysisCoordinatePileCount) !== point.pileCount ||
+        row.lat != null && Math.abs(row.lat - point.lat) > 0.000001 ||
+        row.lon != null && Math.abs(row.lon - point.lon) > 0.000001) {
+      throw new Error("The spatial index disagrees with the active catalog for " + point.eventId + ".");
+    }
+    return true;
+  }
+
   function pinnedConfigurationRowsForActiveCohort(activeRowsValue, spatialPointsValue, configurationPointsValue, codebooksValue) {
     const activeRows = Array.isArray(activeRowsValue) ? activeRowsValue : [];
-    const activeIds = new Set(activeRows.map(function (row) {
-      return text(firstDefined(row && row.eventId, row && row.event_id));
-    }));
+    const activeIds = new Map(activeRows.map(row => [text(row?.eventId ?? row?.event_id), row]));
     const codebooks = codebooksValue || {};
     const byEventId = new Map();
     (Array.isArray(spatialPointsValue) ? spatialPointsValue : []).forEach(function (value) {
       const point = normalizeSpatialPoint(value, codebooks.ufoSpatialPoints);
-      if (activeIds.has(point.eventId)) byEventId.set(point.eventId, point);
+      if (activePointMatches(point, activeIds)) byEventId.set(point.eventId, point);
     });
     (Array.isArray(configurationPointsValue) ? configurationPointsValue : []).forEach(function (value) {
       const point = normalizeConfigurationPoint(value, codebooks.ufoConfigurationPoints);
-      if (activeIds.has(point.eventId)) byEventId.set(point.eventId, point);
+      if (activePointMatches(point, activeIds)) byEventId.set(point.eventId, point);
     });
     return Array.from(byEventId.values()).map(function (point) {
       return {
@@ -872,6 +892,7 @@
         craftConfidence: point.craftConfidence,
         sameDayMatchStrength: point.sameDayMatchStrength,
         duplicateLineage: "",
+        linkedEventId: activeIds.get(point.eventId).linkedEventId,
         source: point.source,
         analysisYear: point.year,
         sortOrdinal: point.ordinal,
@@ -890,13 +911,11 @@
     const activeRows = Array.isArray(activeRowsValue) ? activeRowsValue : [];
     const spatialPoints = Array.isArray(spatialPointsValue) ? spatialPointsValue : [];
     if (!spatialPoints.length) return activeRows;
-    const activeIds = new Set(activeRows.map(function (row) {
-      return text(firstDefined(row && row.eventId, row && row.event_id));
-    }));
+    const activeIds = new Map(activeRows.map(row => [text(row?.eventId ?? row?.event_id), row]));
     return spatialPoints.map(function (value) {
       return normalizeSpatialPoint(value, codebookValue);
     }).filter(function (point) {
-      return activeIds.has(point.eventId);
+      return activePointMatches(point, activeIds);
     }).map(function (point) {
       return {
         eventId: point.eventId,
@@ -910,6 +929,7 @@
         craftConfidence: point.craftConfidence,
         sameDayMatchStrength: point.sameDayMatchStrength,
         duplicateLineage: "",
+        linkedEventId: activeIds.get(point.eventId).linkedEventId,
         source: point.source,
         analysisYear: point.year,
         sortOrdinal: point.ordinal,
@@ -1716,6 +1736,7 @@
 
   function facilityIsInferential(facilityValue, codebookValue) {
     const value = normalizeFacility(facilityValue, codebookValue);
+    if (!value.activeIntervals.length) return false;
     const acceptedClasses = new Set(["military", "research_test", "research", "research/test"]);
     if (value.packed && (value.facilityClass === "1" || value.facilityClass === "2")) {
       return Boolean(value.inferentialEligible) && Number.isFinite(value.lat) && Number.isFinite(value.lon) && value.lat >= -90 && value.lat <= 90;

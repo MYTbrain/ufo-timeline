@@ -161,8 +161,8 @@ def test_published_feasibility_profiles_are_internally_consistent() -> None:
         / "trace_intersection_feasibility_v1"
     )
     expected = {
-        "strict_25km_7d_buffer1.json": (1.0, 2375),
-        "strict_25km_7d_buffer5.json": (5.0, 363),
+        "strict_25km_7d_buffer1.json": (1.0, 1714),
+        "strict_25km_7d_buffer5.json": (5.0, 276),
     }
     for filename, (endpoint_buffer_km, crossing_count) in expected.items():
         payload = json.loads((artifact_dir / filename).read_text(encoding="utf-8"))
@@ -175,8 +175,11 @@ def test_published_feasibility_profiles_are_internally_consistent() -> None:
         assert payload["profile"]["maximumDistanceKm"] == 25.0
         assert payload["profile"]["maximumDayLag"] == 7
         assert payload["parameters"]["endpointBufferKm"] == endpoint_buffer_km
-        assert payload["connectors"]["count"] == 5992
-        assert len(payload["connectorRecords"]) == 5992
+        assert payload["review"]["priorConnectors"] == 5992
+        assert payload["review"]["priorConnectorsRemoved"] == 793
+        assert payload["review"]["connectorsAdded"] == 0
+        assert payload["connectors"]["count"] == 5199
+        assert len(payload["connectorRecords"]) == 5199
         assert payload["connectorRecordSchema"] == [
             "index",
             "leftEventId",
@@ -234,7 +237,13 @@ def test_feasibility_manifest_pins_generated_artifacts() -> None:
     def sha256(path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
-    assert manifest["artifactStatus"] == "integrated_local_not_deployed"
+    assert manifest["artifactStatus"] == "reviewed_projection"
+    assert manifest["review"]["rule"] == "all_source_coordinates_6dp_lt10_v1"
+    assert manifest["source"]["qualifiedPoints"]["rows"] == 29279
+    assert manifest["source"]["qualifiedNeighbors"]["rows"] == 36113
+    for entry in ("manifest", "qualifiedPoints", "qualifiedNeighbors"):
+        declared = manifest["source"][entry]
+        assert sha256(artifact_dir / declared["file"]) == declared["sha256"]
     assert manifest["claimBoundary"]["observedTravelPaths"] is False
     builder = root / manifest["builder"]["file"]
     assert sha256(builder) == manifest["builder"]["sha256"]

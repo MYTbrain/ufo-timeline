@@ -10,6 +10,13 @@ const Model = require("../analysis_readiness_model.js");
 // required to reconcile readiness counts and typed policy metadata.
 const manifest = JSON.parse(fs.readFileSync("data/analysis_v2/manifest.json", "utf8"));
 const fixture = JSON.parse(fs.readFileSync("docs/qa/evidence-gates-20261019/readiness-audit.json", "utf8"));
+// Pin the independently replayed release funnel. Retain the October fixture for unchanged gates and statuses.
+const progression = [595356, 110351, 91268, 47379, 39579, 38246, 29279];
+const craftLane = fixture.lanes.find(row => row.key === "ufoCraftPoints");
+Object.assign(craftLane, {inputN: 595356, totalN: 595356, eligibleN: 29279, passedN: 29279, failedN: 566077});
+["source_coordinates", "exact_day", "classification_confidence", "same_day_suitability", "recognized_shape", "coordinate_piles"]
+  .forEach((id, i) => Object.assign(fixture.gateDefinitions[id],
+    {inputN: progression[i], passedN: progression[i + 1], failedN: progression[i] - progression[i + 1]}));
 const source = fs.readFileSync("catalog_filter_worker.js", "utf8");
 const start = source.indexOf("  function spatialReadinessFromManifest(manifest) {");
 const end = source.indexOf("  function spatialEligibilityFunnelFromManifest", start);

@@ -110,6 +110,7 @@
       });
       empty.hidden = (model.reports || []).length > 0;
       method.replaceChildren();
+      method.appendChild(node("p", "", "The report inventory contains 221 direct descriptions, 316 adjacent contexts, 214 ambiguous entries and one excluded control. A direct description identifies what the text says. Citations locate source material. Neither establishes independence."));
       method.appendChild(node("p", "", "Counts are catalog report representations, not independent encounters or evidence of a collection program. A report may describe several materials and beings, so cells can overlap. Unclassified fields remain unknown."));
       method.appendChild(node("p", "", number((evidence.reports || []).length) + " retained catalog reports · " + number((evidence.cases || []).length) + " source dossiers, including uncertain examples and controls. Dossiers without a reviewed catalog association never enter the report heatmaps. Date, place and being fields retain their recorded precision and source limits."));
       const policies = Array.isArray(model.policy) ? model.policy : Array.isArray(evidence.policy) ? evidence.policy : [evidence.policy && evidence.policy.coding].filter(Boolean);
@@ -185,6 +186,13 @@
       card.appendChild(node("p", "", report.excerpt || report.datasetExcerpt || "No public excerpt retained."));
       card.appendChild(node("p", "collection-record-meta", report.reviewReason || report.reason || "Source-context classification; not an event verification."));
       card.appendChild(node("p", "collection-record-meta", "Report " + report.eventId + " · " + (report.source || "Source unknown") + " · " + (report.sourceId || "") + " · " + (report.datePrecision || "Date precision unknown")));
+      const account = globalThis.UfoCatalogIntegrity?.describe?.({event_id: report.eventId});
+      const sourceFamily = report.sourceFamily || "unknown";
+      card.appendChild(node("p", "collection-record-meta", "Source family · " + sourceFamily +
+        " · " + (account?.account ? "Linked account " + account.account :
+          account?.pointer ? "Unresolved source link" : "Independent origin unconfirmed") +
+        " · " + (Number(report.linkedRepresentationCount) || 1) + " catalog representation(s) in this study group"));
+      if (account?.reason) card.appendChild(node("p", "collection-record-meta", "Source day held from chronology · " + account.reason));
       if (report.sourceDateNote) card.appendChild(node("p", "collection-record-meta", report.sourceDateNote));
       card.appendChild(node("p", "collection-record-meta", "Being descriptions: " + (report.beingTypes && report.beingTypes.length ? report.beingTypes.map(label).join(", ") : "Not indexed")
         + " · Craft: " + (report.craftLabel || label(report.craftType) || "Not indexed")));
@@ -204,6 +212,8 @@
       const chronology = sourceText(record.earliestSource || record.earliest_source)
         || [record.reportedDate ? "Source report filed: " + record.reportedDate : "", record.postedDate ? "Published: " + record.postedDate : ""].filter(Boolean).join(" · ");
       card.appendChild(node("p", "collection-record-meta", chronology || "Source chronology is not established."));
+      card.appendChild(node("p", "collection-record-meta", "Source access · " + label(record.sourceAccess || "unresolved") +
+        " · Source family · " + (record.sourceFamily || "unresolved") + " · Separate dossier, excluded from report counts."));
       (record.limitations || []).forEach(text => card.appendChild(node("p", "collection-record-meta", text)));
       const ids = record.indexedReportIds || record.acceptedEventIds || [];
       card.appendChild(node("p", "collection-record-meta", ids.length ? "Catalog representations: " + ids.join(", ") + ". This association does not establish incident identity or source independence." : "No accepted catalog association · excluded from report comparisons."));

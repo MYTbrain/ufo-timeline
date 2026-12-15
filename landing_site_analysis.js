@@ -268,6 +268,11 @@
     function applyFilters() {
       matches = filterCatalog(rows, search.value, kind?.value, trace.value, pattern.value, access?.value,
         catalogSource?.value, evidence?.value, reviewedAccess?.value, overlap?.value, geometry?.value);
+      if (overlap?.value === "possible") {
+        matches = matches.slice().sort((a, b) => b.audit.possibleMatches.length - a.audit.possibleMatches.length ||
+          Number(b.audit.access === "original_reviewed") - Number(a.audit.access === "original_reviewed") ||
+          String(a.id).localeCompare(String(b.id)));
+      }
       pageIndex = 0;
       paint();
     }
@@ -281,6 +286,22 @@
     if (source.url) panel.append(sourceLink);
     panel.append(coverage);
     if (edition) panel.append(edition);
+    if (overlap) {
+      const flagged = rows.filter(r => r.audit?.possibleMatches?.length);
+      const pairs = new Set(flagged.flatMap(r => r.audit.possibleMatches.map(id => [String(r.id), String(id)].sort().join("|"))));
+      const originals = flagged.filter(r => r.audit.access === "original_reviewed").length;
+      const note = element("p", "landing-scope-note", number.format(flagged.length) + " inventory records flag " +
+        number.format(pairs.size) + " distinct pairs for review. Original reports were checked for " + number.format(originals) +
+        " flagged records. Shared names and dates alone cannot establish a match or measured geometry.");
+      const focus = element("button", "secondary-button", "Review possible overlaps");
+      focus.type = "button";
+      focus.addEventListener("click", () => {
+        overlap.value = "possible";
+        applyFilters();
+        overlap.focus();
+      });
+      panel.append(note, focus);
+    }
     panel.append(guidance, filters, pager, scroll);
     paint();
     return panel;

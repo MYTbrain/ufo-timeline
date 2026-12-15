@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "releaseId": "trace-intersection-feasibility-v1-20260819",
-  "artifactStatus": "integrated_local_not_deployed",
+  "releaseId": "catalog-integrity-20261214.1",
+  "artifactStatus": "reviewed_projection",
   "analysisRole": "qualified_report_neighbor_connector_intersection_feasibility",
   "claimBoundary": {
     "observedTravelPaths": false,
@@ -11,37 +11,42 @@
     "description": "Interior crossings of bounded qualified report-neighbor connectors. Connectors are exploratory associations, not observed craft movement."
   },
   "source": {
-    "releaseId": "analysis-evidence-lab-v2.3-20260812",
+    "releaseId": "catalog-integrity-20261214.1",
     "manifest": {
       "file": "../analysis_v2/manifest.json",
-      "bytes": 95801,
-      "sha256": "6008b8b906fda2bff877846168edb81e5a873c6c988ded37343b02e036da5467"
+      "bytes": 94713,
+      "sha256": "a4a4e1ce5009a143f2ef74ddd6b6bdee82abd877d350600d46cc6e953bad785d"
     },
     "qualifiedPoints": {
-      "file": "../analysis_v2/ufo_spatial_points_v2.json",
-      "rows": 33801,
-      "bytes": 3366574,
-      "sha256": "89e5a877af7402450e74981ad6d12c8ff2ac0bfc2b68b3f01452862123ff58c1"
+      "file": "../analysis_v2/ufo_spatial_points_v2.json.gz",
+      "bytes": 1098216,
+      "sha256": "a5c82d28bc1b284cb7c33625bb03136592a478fcdae25744b7b666c13bac33eb",
+      "rows": 29279
     },
     "qualifiedNeighbors": {
-      "file": "../analysis_v2/ufo_point_neighbors_v1.json",
-      "rows": 42575,
-      "bytes": 2058964,
-      "sha256": "9de03bdcc8d285b0dedcbc659ba28b2126008b807a08c308a62e9551bee5d51d"
+      "file": "../analysis_v2/ufo_point_neighbors_v1.json.gz",
+      "bytes": 531986,
+      "sha256": "c7ff75a5c813b20ae9cd30b54de60113db48ca8811cec26db37472ba34756488",
+      "rows": 36113
     }
   },
   "builder": {
     "file": "scripts/trace_intersection_feasibility.py",
-    "sha256": "eaec5ae4175e46ac9dfac0df547c7d061b6d77ec2e658a8ed2bfae7c5435b8d9",
+    "sha256": "31c88cadcd8939ff538f71b637e16362914c49e785477af0ab874a2ba7761ba9",
     "deterministicCompactJson": true
   },
   "sharedParameters": {
     "maximumDistanceKm": 25.0,
     "maximumDayLag": 7,
     "minimumCrossingAngleDegrees": 15.0,
-    "connectorCount": 5992,
-    "sharedEndpointPairsExcluded": 10900,
-    "cellAreasKm2": [24791.770243, 2497.201444, 258.851518, 25.893026],
+    "connectorCount": 5199,
+    "sharedEndpointPairsExcluded": 8732,
+    "cellAreasKm2": [
+      24791.770243,
+      2497.201444,
+      258.851518,
+      25.893026
+    ],
     "axisDirected": false,
     "fiveYearBandsAreAnalysisLimit": false,
     "defaultCrossingDateSeparationLimited": false,
@@ -50,25 +55,35 @@
   "artifacts": {
     "buffer1": {
       "file": "strict_25km_7d_buffer1.json",
-      "bytes": 2807018,
-      "sha256": "415975b4d61de009f68cecfb5ff60da1d4edb5a72e181d03736646aeb851d983",
+      "bytes": 2270273,
+      "sha256": "e0cb1872626d4fe311be1df80c9eaa284c123239bc3db2d2e10365bc5f51912e",
       "endpointBufferKm": 1.0,
-      "properInteriorCrossings": 2375,
-      "sameCraftCrossings": 562,
-      "differentHomotypicCraftCrossings": 101,
-      "mixedEndpointCraftCrossings": 1712,
-      "crossingCellsByResolution": [81, 127, 205, 406]
+      "properInteriorCrossings": 1714,
+      "sameCraftCrossings": 345,
+      "differentHomotypicCraftCrossings": 67,
+      "mixedEndpointCraftCrossings": 1302,
+      "crossingCellsByResolution": [
+        60,
+        102,
+        153,
+        308
+      ]
     },
     "buffer5": {
       "file": "strict_25km_7d_buffer5.json",
-      "bytes": 1584487,
-      "sha256": "70756f2a2f21a954cc2d7ba017e61062a0115b48fbf36d9ba54774c76eaafc71",
+      "bytes": 1333038,
+      "sha256": "feb4af12ca200517ea4f11a211b6ef7d8bf5d15c12afafddfc65a4e115b4da81",
       "endpointBufferKm": 5.0,
-      "properInteriorCrossings": 363,
-      "sameCraftCrossings": 78,
-      "differentHomotypicCraftCrossings": 19,
-      "mixedEndpointCraftCrossings": 266,
-      "crossingCellsByResolution": [38, 49, 77, 121]
+      "properInteriorCrossings": 276,
+      "sameCraftCrossings": 62,
+      "differentHomotypicCraftCrossings": 11,
+      "mixedEndpointCraftCrossings": 203,
+      "crossingCellsByResolution": [
+        32,
+        41,
+        60,
+        90
+      ]
     }
   },
   "screeningPolicy": {
@@ -78,14 +93,23 @@
     "formalSignificanceTest": false
   },
   "rebuildCommands": [
-    "python scripts/trace_intersection_feasibility.py --endpoint-buffer-km 1 --output webapp/static_public/data/trace_intersection_feasibility_v1/strict_25km_7d_buffer1.json",
-    "python scripts/trace_intersection_feasibility.py --endpoint-buffer-km 5 --output webapp/static_public/data/trace_intersection_feasibility_v1/strict_25km_7d_buffer5.json"
+    "See docs/qa/catalog-integrity/README.md"
   ],
   "retention": {
-    "purpose": "Deterministic qualified-connector intersection profiles for the lazy local convergence-cell map layer",
-    "canonicalInputsRemain": "webapp/static_public/data/analysis_v2",
+    "purpose": "Exploratory intersections of qualified report connections",
+    "canonicalInputsRemain": "data/analysis_v2",
     "fullDatasetCopied": false,
-    "productionPromotion": false,
-    "decision": "retain_with_integrated_source_until_validation_and_release_review"
+    "decision": "retain_with_matching_release"
+  },
+  "review": {
+    "version": "2026-12-14.1",
+    "rule": "all_source_coordinates_6dp_lt10_v1",
+    "packedSha256": "ffbda7fe43eeee68a1db5662d0c672454372344023486da5f6c1b0a648e5a927",
+    "dateSha256": "c0b324767f703d92db7185efd66d9e552e72c43ca96f0fcd0cf7ceaeb0f01140",
+    "accountSha256": "84b714bbf18e4b3a7f0a6b84696ebfb12e7a13e48028fb531bd122fbfcbe3e6d",
+    "indexed": 595356,
+    "displayOnly": 1,
+    "allSourceCoordinates": 110351,
+    "baseManifestSha256": "5a1eeca953ff378eb3aaaf46ad017b7500da00d1f3a7f416be48bc53216cfc83"
   }
 }

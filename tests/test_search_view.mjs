@@ -59,7 +59,7 @@ view.setState({ completedChunks: 10, scannedReports: 1000, matchCount: 28, canUs
 assert.match(coverage.textContent, /28 matching reports/);
 assert.doesNotMatch(coverage.textContent, /incomplete/);
 assert.equal(retry.hidden, true); assert.equal(use.disabled, false);
-assert.match(byClass(target, "search-scope-note").textContent, /includes unmapped reports\. Drawn areas are not applied/);
+assert.match(byClass(target, "search-scope-note").textContent, /Includes unmapped records and applies shared filters across all areas/);
 await use.click(); await pinA.click();
 assert.deepEqual(actions, [
   { action: "use", query: '"soil sample" AND humanoid', scope: "current" },
@@ -67,7 +67,7 @@ assert.deepEqual(actions, [
 ], "actions describe all results in their declared scope, with current filters as default");
 byClass(target, "search-selection-scope").value = "all";
 await byClass(target, "search-selection-scope").dispatch("change");
-assert.match(byClass(target, "search-scope-note").textContent, /across dates and categories/);
+assert.match(byClass(target, "search-scope-note").textContent, /Across all dates, categories and areas/);
 await pinB.click();
 assert.deepEqual(actions.at(-1), { action: "hold", query: '"soil sample" AND humanoid', scope: "all", slot: "B" });
 view.setState({ matchCount: 0 }); assert.equal(actionBox.hidden, true);

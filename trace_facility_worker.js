@@ -1069,6 +1069,11 @@
     const sourceCoordinateEventIds = sourceCoordinateEventIdSet(evidencePayload);
     const exactDateEventIds = exactDateEventIdSet(evidencePayload);
     const stats = defaultStats(payload.scope || "packed-static-worker");
+    const linkedNeighbors = new Map();
+    for (const [a, b] of payload.linkedNeighbors || []) {
+      linkedNeighbors.set(String(a), String(b));
+      linkedNeighbors.set(String(b), String(a));
+    }
     const filteredEventIds = new Set((Array.isArray(payload.filteredEventIds) ? payload.filteredEventIds : []).map(String));
     const activeBucketKeys = new Set(Array.isArray(payload.activeBucketKeys) ? payload.activeBucketKeys : []);
     const scanRange = packedTraceOrdinalScanRange(cache, payload);
@@ -1096,7 +1101,7 @@
     for (let rowIndex = scanRange.startRow; rowIndex < scanRange.endRow; rowIndex += 1) {
       const currentEvent = decodePackedTraceEventIndexRow(cache.metadata, cache.view, rowIndex);
       if (!currentEvent || !filteredEventIds.has(String(currentEvent.event_id))) continue;
-      if (previousEvent) {
+      if (previousEvent && linkedNeighbors.get(String(previousEvent.event_id)) !== String(currentEvent.event_id)) {
         const gapDays = Math.abs((currentEvent.sort_ordinal || 0) - (previousEvent.sort_ordinal || 0));
         const bucketKey = bucketKeyForGapDays(gapDays);
         if (activeBucketKeys.has(bucketKey)) {

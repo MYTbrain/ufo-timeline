@@ -1,0 +1,1125 @@
+{
+  "version": "2026-12-14.1",
+  "sourceBaseline": "dbed345",
+  "priorDeployment": "5d6ad242",
+  "package": {
+    "files": 269,
+    "changed": [
+      "analysis_collections_view.js",
+      "analysis_deadline.js",
+      "analysis_overview_model.js",
+      "analysis_spatial.js",
+      "analysis_spatial_worker.js",
+      "analysis_stats.js",
+      "analysis_view.js",
+      "animal_mutilation_bootstrap.js",
+      "animal_mutilation_layer.js",
+      "app.js",
+      "catalog_accounts.json.gz",
+      "catalog_dates.json.gz",
+      "catalog_filter_worker.js",
+      "catalog_integrity.js",
+      "catalog_notes.json.gz",
+      "context_review.js",
+      "context_review_data.js",
+      "crop_circle_bootstrap.js",
+      "crop_circle_layer.js",
+      "data/analysis_v2/context_ufo_neighbors_v1.json.gz",
+      "data/analysis_v2/crop_context_readiness.json.gz",
+      "data/analysis_v2/manifest.json",
+      "data/analysis_v2/ufo_configuration_neighbors_v1.json.gz",
+      "data/analysis_v2/ufo_configuration_points_v1.json.gz",
+      "data/analysis_v2/ufo_point_neighbors_v1.json.gz",
+      "data/analysis_v2/ufo_spatial_points_v2.json.gz",
+      "data/app_config.json",
+      "data/startup_profiles/france_1954_flap/progressive_manifest.json",
+      "data/trace_intersection_feasibility_v1/manifest.json",
+      "data/trace_intersection_feasibility_v1/strict_25km_7d_buffer1.json",
+      "data/trace_intersection_feasibility_v1/strict_25km_7d_buffer5.json",
+      "encounter_map.js",
+      "facility_review_data.js",
+      "index.html",
+      "integrity_view.js",
+      "landing_site_analysis.js",
+      "quality_detail_overlay.js",
+      "search_view.js",
+      "styles.css",
+      "trace_facility_worker.js",
+      "trace_intersection_layer.js"
+    ],
+    "treeSha256": "7170aa3aac027377aacbe2cd79bf808f86faa44d44dc6ce9f6ea60806923f951",
+    "bytes": 54174706
+  },
+  "sourceGate": {
+    "archive": [
+      {
+        "file": "majestic.csv",
+        "rows": 54751,
+        "sha256": "4520573d4dbbe3afcd93fc417df075b0857d47414544b95a35594313f04b6b0c",
+        "failures": {},
+        "exceptions": [],
+        "replacementCharacterRows": 0
+      },
+      {
+        "file": "mufonpy.csv",
+        "rows": 138856,
+        "sha256": "822be43478673ecaebc37e2382fd0bdb192abe65ebde4d61e27c820920b58bc3",
+        "failures": {},
+        "exceptions": [],
+        "replacementCharacterRows": 7970
+      },
+      {
+        "file": "nuforcpy.csv",
+        "rows": 160140,
+        "sha256": "acf404705d89d5ed555fa74252c3acff3ce5af89aa6e5dbf4a6f478a53cb8953",
+        "failures": {},
+        "exceptions": [
+          {
+            "record": 144555,
+            "sha256": "fed0eebcd623b5bf174cdbd13f383bfff4e2d1649bec53b514093eed210b4a79",
+            "flags": [
+              "reviewed_boundary_retained"
+            ],
+            "columns": 34
+          }
+        ],
+        "replacementCharacterRows": 0
+      },
+      {
+        "file": "phenomenAInon_UPDB.csv",
+        "rows": 296956,
+        "sha256": "fc52d14fb6f8af54ddd05e2d82a743cc25d3db6866bc03e1c056deca9b76c5c4",
+        "failures": {},
+        "exceptions": [],
+        "replacementCharacterRows": 0
+      },
+      {
+        "file": "ufocat2023.csv",
+        "rows": 320412,
+        "sha256": "04b71519710b48c86492f8a73686405621983269795ee65c5e7d3f4a6248f017",
+        "failures": {},
+        "exceptions": [],
+        "replacementCharacterRows": 0
+      }
+    ],
+    "strictNewImport": "rejected_as_designed",
+    "reviewedReplay": true
+  },
+  "geography": [
+    {
+      "method": "binary",
+      "count": 595356,
+      "calvineUnassigned": true,
+      "assignmentHash": "68590fba5d0fdb9254b3572409e1a916edfcc0e784b8f32ea403b4f1cd8ad55f",
+      "atomicRejections": 3
+    },
+    {
+      "method": "json",
+      "count": 595356,
+      "calvineUnassigned": true,
+      "assignmentHash": "68590fba5d0fdb9254b3572409e1a916edfcc0e784b8f32ea403b4f1cd8ad55f",
+      "atomicRejections": 3
+    }
+  ],
+  "fullReplay": {
+    "floatingTolerance": 40285,
+    "datelineUnwrap": 22723,
+    "rows": 702893,
+    "mapped": 595357,
+    "pointMatched": 595356,
+    "traceMatched": 592756,
+    "nonexact": 27689,
+    "newBounds": 24851,
+    "linkedSides": 76882,
+    "unresolved": 150196,
+    "disputed": 6755,
+    "quality": 4451,
+    "dateTargets": 23935,
+    "repair": 3900,
+    "warned": 3624,
+    "mapping": 12480,
+    "retainedLinkedSummary": 35,
+    "retainedLinkedDetail": 35,
+    "retainedLinkedPacked": 33,
+    "mufonHeld": 5
+  },
+  "mismatches": {},
+  "precisions": {
+    "exact_day": 643853,
+    "month": 18395,
+    "approximate": 25110,
+    "range": 1146,
+    "year": 9080,
+    "unknown": 5285,
+    "decade": 24
+  },
+  "exclusions": {
+    "source_date_approximate": {
+      "rows": 2669,
+      "approximate": 1878,
+      "month": 467,
+      "year": 319,
+      "unknown": 5
+    },
+    "source_date_flagged_erroneous": {
+      "rows": 321,
+      "unknown": 321
+    },
+    "source_publication_date": {
+      "rows": 605,
+      "unknown": 605
+    },
+    "source_date_time_flag_requires_review": {
+      "rows": 29,
+      "unknown": 29
+    }
+  },
+  "presets": {
+    "presets": 91,
+    "refs": 716,
+    "uniqueRefs": 715,
+    "joined": 716,
+    "empty": [
+      "case_berkshire"
+    ],
+    "shared": [
+      [
+        "2730200110076651",
+        [
+          "case_gimbal",
+          "case_gofast"
+        ]
+      ]
+    ]
+  },
+  "populationQueries": [
+    {
+      "title": "all",
+      "n": 702893,
+      "matched": 702893,
+      "withheld": 0,
+      "source": {
+        "ufocat": 221280,
+        "phenomenainon_updb": 161029,
+        "nuforc": 151816,
+        "mufon": 119350,
+        "majestic": 49418
+      },
+      "mapped": 595357,
+      "linked": 38441,
+      "disputed": 6755,
+      "holds": 3624,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "all matched",
+      "n": 664452,
+      "matched": 702893,
+      "withheld": 38441,
+      "source": {
+        "ufocat": 221280,
+        "nuforc": 151814,
+        "phenomenainon_updb": 124413,
+        "mufon": 117527,
+        "majestic": 49418
+      },
+      "mapped": 560723,
+      "linked": 38441,
+      "disputed": 3526,
+      "holds": 3624,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "known",
+      "n": 643853,
+      "matched": 643853,
+      "withheld": 0,
+      "source": {
+        "ufocat": 195340,
+        "phenomenainon_updb": 154405,
+        "nuforc": 137855,
+        "mufon": 113797,
+        "majestic": 42456
+      },
+      "mapped": 550427,
+      "linked": 38441,
+      "disputed": 6694,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "holds only exact",
+      "n": 0,
+      "matched": 0,
+      "withheld": 0,
+      "source": {},
+      "mapped": 0,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "holds all",
+      "n": 3624,
+      "matched": 3624,
+      "withheld": 0,
+      "source": {
+        "ufocat": 3624
+      },
+      "mapped": 2964,
+      "linked": 0,
+      "disputed": 10,
+      "holds": 3624,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "both",
+      "n": 2,
+      "matched": 2,
+      "withheld": 0,
+      "source": {
+        "mufon": 1,
+        "phenomenainon_updb": 1
+      },
+      "mapped": 2,
+      "linked": 1,
+      "disputed": 2,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "direct",
+      "n": 1,
+      "matched": 2,
+      "withheld": 1,
+      "source": {
+        "mufon": 1
+      },
+      "mapped": 1,
+      "linked": 1,
+      "disputed": 1,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "copy",
+      "n": 1,
+      "matched": 1,
+      "withheld": 0,
+      "source": {
+        "phenomenainon_updb": 1
+      },
+      "mapped": 1,
+      "linked": 1,
+      "disputed": 1,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "single day",
+      "n": 1,
+      "matched": 2,
+      "withheld": 1,
+      "source": {
+        "mufon": 1
+      },
+      "mapped": 1,
+      "linked": 1,
+      "disputed": 1,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "full reference",
+      "n": 1,
+      "matched": 2,
+      "withheld": 1,
+      "source": {
+        "mufon": 1
+      },
+      "mapped": 1,
+      "linked": 1,
+      "disputed": 1,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "July 01",
+      "n": 1,
+      "matched": 1,
+      "withheld": 0,
+      "source": {
+        "ufocat": 1
+      },
+      "mapped": 1,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "July exact 01",
+      "n": 0,
+      "matched": 0,
+      "withheld": 0,
+      "source": {},
+      "mapped": 0,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "July 16",
+      "n": 1,
+      "matched": 1,
+      "withheld": 0,
+      "source": {
+        "ufocat": 1
+      },
+      "mapped": 1,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "July exact 16",
+      "n": 0,
+      "matched": 0,
+      "withheld": 0,
+      "source": {},
+      "mapped": 0,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "July 31",
+      "n": 1,
+      "matched": 1,
+      "withheld": 0,
+      "source": {
+        "ufocat": 1
+      },
+      "mapped": 1,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    },
+    {
+      "title": "July exact 31",
+      "n": 0,
+      "matched": 0,
+      "withheld": 0,
+      "source": {},
+      "mapped": 0,
+      "linked": 0,
+      "disputed": 0,
+      "holds": 0,
+      "overview": "ready_descriptive"
+    }
+  ],
+  "spatial": {
+    "craft": 29279,
+    "both": 30191,
+    "eligible": 29279,
+    "craftHash": "fb426c57bc15eeab6eb71d06235577c06cfc0f211f3e5137676d77540f62c0de",
+    "bothHash": "c0bb9721e99c7a0ba6ed58263c6d058e03dec788856fb34af38a83f677e013e6",
+    "pairs": 5724
+  },
+  "warnings": {
+    "pendingGeography": {
+      "grades": {
+        "state": 2549,
+        "city": 1869,
+        "approximate": 138,
+        "province": 164
+      },
+      "dateChanges": 27,
+      "named": 38,
+      "reviewed": 533,
+      "priority": {
+        "date_changed": 27,
+        "named_case": 38,
+        "date_review": 506,
+        "place_review": 4149
+      }
+    },
+    "encoding": {
+      "rows": 7970,
+      "leads": 3341,
+      "primary": 5511
+    },
+    "landing": {
+      "flagged": 267,
+      "directed": 304,
+      "uniquePairs": 210,
+      "components": 178,
+      "maxComponent": 3,
+      "otherInventoryIds": 372,
+      "toPhillips": 116,
+      "access": {
+        "catalog_reviewed": 196,
+        "citation_only": 44,
+        "original_reviewed": 27
+      }
+    },
+    "grouping": {
+      "total": 172583,
+      "completeDays": 158266,
+      "screen": {
+        "same_literal_day": 164010,
+        "one_day_apart": 1296,
+        "days_disagree": 1466,
+        "not_comparable": 5811
+      },
+      "strata": 64,
+      "sample": 276,
+      "craftDisagreement": 9530
+    },
+    "chronology": {
+      "rows": 49,
+      "minimumWallHours": 25.72,
+      "over24h": 49,
+      "apparentClockApproximate": 2,
+      "days": {
+        "2": 48,
+        "29": 1
+      },
+      "headerDiffers": 1
+    }
+  },
+  "coverage": {
+    "js": 144,
+    "python": 1165,
+    "pythonSubtests": 125,
+    "pythonWarning": "Starlette test client dependency deprecation",
+    "retainedAnalysis": 3,
+    "contextManifestConsumer": true,
+    "priorCohorts": {
+      "test_analysis_lunar_real_artifacts.mjs": {
+        "exit": 0,
+        "fixture": "4ba0986fd72d96a1bb4450d342d7e17131457970e6c3b8b688e3a00e9986b3fe"
+      },
+      "test_analysis_nuclear_real_artifacts.mjs": {
+        "exit": 0,
+        "fixture": "b842ea31e7ddd152a619bffb10b58e2c1cfa4f5e985f9b55b6337e2b6e984910"
+      },
+      "test_analysis_planetary_heatmaps_real_artifacts.mjs": {
+        "exit": 0,
+        "fixture": "b9d77f90b1454bd7b710a01bfd831eda19d649a830de74815d2c31ebd8dadb95"
+      },
+      "test_analysis_planetary_precomputed_artifacts.mjs": {
+        "exit": 0,
+        "fixture": "adcea4fd7eae0b91b057633ffb461f291a870ea16239df5367625e424c020ba6"
+      },
+      "test_analysis_planetary_real_artifacts.mjs": {
+        "exit": 0,
+        "fixture": "8aa40903f29de761d34d2752b7fde92c6abe5571fc348e22ea6beee533528d68"
+      },
+      "test_analysis_recovery_real_artifacts.mjs": {
+        "exit": 0,
+        "fixture": "e0120b79e70f5ba4b16fcb9758679339b40e9dc424bef258d46e22bc5ef0a83c"
+      }
+    },
+    "encounterHttpResources": 20,
+    "encounters": 16319,
+    "noCraft": 4080
+  },
+  "browser": {
+    "engine": "Chrome 158.0.8127.108",
+    "mode": "Local Chromium with substituted tiles and local release resources",
+    "checks": {
+      "validate-ui": true,
+      "search-links": true,
+      "analysis-all": true,
+      "analysis-more": true,
+      "analysis-small": true,
+      "analysis-slow": true,
+      "recover": true,
+      "recover-zip": true,
+      "recover-cold": true,
+      "calendar": true,
+      "convergence": true,
+      "smoke-local": true
+    },
+    "layout": [
+      {
+        "width": 1440,
+        "height": 900,
+        "touch": false,
+        "controlsFraction": 0.0974474900656881,
+        "overlap": false
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "touch": false,
+        "controlsFraction": 0.11671710523339712,
+        "overlap": false
+      },
+      {
+        "width": 1536,
+        "height": 864,
+        "touch": false,
+        "controlsFraction": 0.08913454345001379,
+        "overlap": false
+      },
+      {
+        "width": 1920,
+        "height": 1080,
+        "touch": false,
+        "controlsFraction": 0.05441634080884934,
+        "overlap": false
+      },
+      {
+        "width": 1024,
+        "height": 768,
+        "touch": false,
+        "controlsFraction": 0.09588721264367817,
+        "overlap": false
+      },
+      {
+        "width": 768,
+        "height": 1024,
+        "touch": false,
+        "controlsFraction": 0.10780039505412754,
+        "overlap": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "touch": false,
+        "controlsFraction": 0.2821261682242991,
+        "overlap": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "touch": true,
+        "controlsFraction": 0.2239827626641651,
+        "overlap": false
+      },
+      {
+        "width": 360,
+        "height": 800,
+        "touch": true,
+        "controlsFraction": 0.325377107364685,
+        "overlap": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "touch": true,
+        "controlsFraction": 0.15682399441990236,
+        "overlap": false
+      }
+    ],
+    "calendar": [
+      {
+        "day": "1962-07-01",
+        "id": "2408788119233009",
+        "known": false,
+        "expected": true,
+        "urlLength": 360,
+        "generation": 1,
+        "selected": 200,
+        "visible": 149,
+        "inResults": true,
+        "onMap": true,
+        "csvRows": 200,
+        "bySource": {
+          "majestic": 25,
+          "ufocat": 132,
+          "nuforc": 17,
+          "phenomenainon_updb": 20,
+          "mufon": 6
+        },
+        "idsHash": "cfc995a0090e69d270dab2ea1edc292ba45a8763e28ba80e03a441838bdd2fed",
+        "render": {
+          "last": {
+            "gen": 1,
+            "start": "1962-07-01",
+            "end": "1962-07-01",
+            "known": false,
+            "active": 200,
+            "mapped": 149,
+            "source": {
+              "ufocat": 132,
+              "majestic": 25,
+              "phenomenainon_updb": 20,
+              "nuforc": 17,
+              "mufon": 6
+            },
+            "holds": 7,
+            "mode": "inclusive_overlap",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1962-07-16",
+        "id": "2408788119233009",
+        "known": false,
+        "expected": true,
+        "urlLength": 359,
+        "generation": 2,
+        "selected": 181,
+        "visible": 132,
+        "inResults": true,
+        "onMap": true,
+        "csvRows": 181,
+        "bySource": {
+          "majestic": 24,
+          "ufocat": 130,
+          "nuforc": 14,
+          "phenomenainon_updb": 7,
+          "mufon": 6
+        },
+        "idsHash": "cb84c205bacda770394121c77bdebd7ba11bf3914100c64fe0947a8e928dcf9e",
+        "render": {
+          "last": {
+            "gen": 2,
+            "start": "1962-07-16",
+            "end": "1962-07-16",
+            "known": false,
+            "active": 181,
+            "mapped": 132,
+            "source": {
+              "ufocat": 130,
+              "majestic": 24,
+              "nuforc": 14,
+              "phenomenainon_updb": 7,
+              "mufon": 6
+            },
+            "holds": 7,
+            "mode": "inclusive_overlap",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1962-07-31",
+        "id": "2408788119233009",
+        "known": false,
+        "expected": true,
+        "urlLength": 359,
+        "generation": 3,
+        "selected": 186,
+        "visible": 135,
+        "inResults": true,
+        "onMap": true,
+        "csvRows": 186,
+        "bySource": {
+          "majestic": 25,
+          "ufocat": 133,
+          "nuforc": 14,
+          "phenomenainon_updb": 8,
+          "mufon": 6
+        },
+        "idsHash": "6a3430795924e13188d67c5f22bc97ba2e3359327087b3f4facab09b3f98b0dc",
+        "render": {
+          "last": {
+            "gen": 3,
+            "start": "1962-07-31",
+            "end": "1962-07-31",
+            "known": false,
+            "active": 186,
+            "mapped": 135,
+            "source": {
+              "ufocat": 133,
+              "majestic": 25,
+              "nuforc": 14,
+              "phenomenainon_updb": 8,
+              "mufon": 6
+            },
+            "holds": 7,
+            "mode": "inclusive_overlap",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1962-07-16",
+        "id": "2408788119233009",
+        "known": true,
+        "expected": false,
+        "urlLength": 356,
+        "generation": 4,
+        "selected": 1,
+        "visible": 1,
+        "inResults": false,
+        "onMap": false,
+        "csvRows": 1,
+        "bySource": {
+          "ufocat": 1
+        },
+        "idsHash": "121acb7c599440d0842c1486ab019d830a73e3ac9939897bf3e63ca24b3d479a",
+        "render": {
+          "last": {
+            "gen": 4,
+            "start": "1962-07-16",
+            "end": "1962-07-16",
+            "known": true,
+            "active": 1,
+            "mapped": 1,
+            "source": {
+              "ufocat": 1
+            },
+            "holds": 0,
+            "mode": "known_occurrence_day",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1954-10-02",
+        "id": "3836500948771184",
+        "known": true,
+        "expected": false,
+        "urlLength": 356,
+        "generation": 5,
+        "selected": 129,
+        "visible": 99,
+        "inResults": false,
+        "onMap": false,
+        "csvRows": 129,
+        "bySource": {
+          "majestic": 42,
+          "ufocat": 83,
+          "phenomenainon_updb": 4
+        },
+        "idsHash": "21f6b71e8d84077a436264d2fcdd9ddfd5303b52f9f1359f549783112414993b",
+        "render": {
+          "last": {
+            "gen": 5,
+            "start": "1954-10-02",
+            "end": "1954-10-02",
+            "known": true,
+            "active": 129,
+            "mapped": 99,
+            "source": {
+              "ufocat": 83,
+              "majestic": 42,
+              "phenomenainon_updb": 4
+            },
+            "holds": 0,
+            "mode": "known_occurrence_day",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1954-10-02",
+        "id": "3836500948771184",
+        "known": false,
+        "expected": false,
+        "urlLength": 358,
+        "generation": 6,
+        "selected": 479,
+        "visible": 342,
+        "inResults": false,
+        "onMap": false,
+        "csvRows": 479,
+        "bySource": {
+          "majestic": 81,
+          "ufocat": 381,
+          "nuforc": 7,
+          "mufon": 4,
+          "phenomenainon_updb": 6
+        },
+        "idsHash": "32b656e74aca04a999fea1033cf71a61cf0de8b8d77dcbc3bdd1a9e885489476",
+        "render": {
+          "last": {
+            "gen": 6,
+            "start": "1954-10-02",
+            "end": "1954-10-02",
+            "known": false,
+            "active": 479,
+            "mapped": 342,
+            "source": {
+              "ufocat": 381,
+              "majestic": 81,
+              "nuforc": 7,
+              "phenomenainon_updb": 6,
+              "mufon": 4
+            },
+            "holds": 11,
+            "mode": "inclusive_overlap",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1967-06-15",
+        "id": "3671913596564318",
+        "known": true,
+        "expected": false,
+        "urlLength": 355,
+        "generation": 7,
+        "selected": 34,
+        "visible": 30,
+        "inResults": false,
+        "onMap": false,
+        "csvRows": 34,
+        "bySource": {
+          "mufon": 4,
+          "majestic": 3,
+          "ufocat": 15,
+          "nuforc": 6,
+          "phenomenainon_updb": 6
+        },
+        "idsHash": "55b51189230c8a38bfa8553da2e7b4b135e900507f01c87a5d696c74b08a19eb",
+        "render": {
+          "last": {
+            "gen": 7,
+            "start": "1967-06-15",
+            "end": "1967-06-15",
+            "known": true,
+            "active": 34,
+            "mapped": 30,
+            "source": {
+              "ufocat": 15,
+              "nuforc": 6,
+              "phenomenainon_updb": 6,
+              "mufon": 4,
+              "majestic": 3
+            },
+            "holds": 0,
+            "mode": "known_occurrence_day",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1967-06-15",
+        "id": "3671913596564318",
+        "known": false,
+        "expected": false,
+        "urlLength": 356,
+        "generation": 8,
+        "selected": 517,
+        "visible": 403,
+        "inResults": false,
+        "onMap": false,
+        "csvRows": 517,
+        "bySource": {
+          "majestic": 31,
+          "nuforc": 28,
+          "ufocat": 426,
+          "phenomenainon_updb": 15,
+          "mufon": 17
+        },
+        "idsHash": "f8b4a5ee77aaf673005772d2e0a29518054644e4a9f3ee472ca808051796a64d",
+        "render": {
+          "last": {
+            "gen": 8,
+            "start": "1967-06-15",
+            "end": "1967-06-15",
+            "known": false,
+            "active": 517,
+            "mapped": 403,
+            "source": {
+              "ufocat": 426,
+              "majestic": 31,
+              "nuforc": 28,
+              "mufon": 17,
+              "phenomenainon_updb": 15
+            },
+            "holds": 36,
+            "mode": "inclusive_overlap",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1965-08-09",
+        "id": "2310955059235606",
+        "known": true,
+        "expected": false,
+        "urlLength": 356,
+        "generation": 9,
+        "selected": 21,
+        "visible": 15,
+        "inResults": false,
+        "onMap": false,
+        "csvRows": 21,
+        "bySource": {
+          "ufocat": 10,
+          "majestic": 9,
+          "phenomenainon_updb": 2
+        },
+        "idsHash": "fb629a78bf86c580c37fc0d1b62b4618328808471392b30188ba3963f4e23afc",
+        "render": {
+          "last": {
+            "gen": 9,
+            "start": "1965-08-09",
+            "end": "1965-08-09",
+            "known": true,
+            "active": 21,
+            "mapped": 15,
+            "source": {
+              "ufocat": 10,
+              "majestic": 9,
+              "phenomenainon_updb": 2
+            },
+            "holds": 0,
+            "mode": "known_occurrence_day",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "1965-08-09",
+        "id": "2310955059235606",
+        "known": false,
+        "expected": true,
+        "urlLength": 358,
+        "generation": 10,
+        "selected": 340,
+        "visible": 266,
+        "inResults": true,
+        "onMap": true,
+        "csvRows": 340,
+        "bySource": {
+          "majestic": 31,
+          "phenomenainon_updb": 6,
+          "nuforc": 12,
+          "ufocat": 276,
+          "mufon": 15
+        },
+        "idsHash": "093c2412094650e502338938dbf8cc30c9f7ec25db3a1d8d759b3ba7d03b0046",
+        "render": {
+          "last": {
+            "gen": 10,
+            "start": "1965-08-09",
+            "end": "1965-08-09",
+            "known": false,
+            "active": 340,
+            "mapped": 266,
+            "source": {
+              "ufocat": 276,
+              "majestic": 31,
+              "mufon": 15,
+              "nuforc": 12,
+              "phenomenainon_updb": 6
+            },
+            "holds": 27,
+            "mode": "inclusive_overlap",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      },
+      {
+        "day": "2018-01-07",
+        "id": "3000270046644380",
+        "known": true,
+        "expected": true,
+        "urlLength": 355,
+        "generation": 11,
+        "selected": 55,
+        "visible": 47,
+        "inResults": true,
+        "onMap": true,
+        "csvRows": 55,
+        "bySource": {
+          "mufon": 14,
+          "phenomenainon_updb": 18,
+          "ufocat": 12,
+          "nuforc": 11
+        },
+        "idsHash": "3302f8daa715c276d590481f4478b7922941245f3a866d260165543d454d7160",
+        "render": {
+          "last": {
+            "gen": 11,
+            "start": "2018-01-07",
+            "end": "2018-01-07",
+            "known": true,
+            "active": 55,
+            "mapped": 47,
+            "source": {
+              "phenomenainon_updb": 18,
+              "mufon": 14,
+              "ufocat": 12,
+              "nuforc": 11
+            },
+            "holds": 0,
+            "mode": "known_occurrence_day",
+            "phase": "full"
+          },
+          "ready": "Analysis ready",
+          "disabled": false
+        }
+      }
+    ],
+    "failureRecovery": {
+      "activeCount": 48,
+      "referenceCount": 605364,
+      "mappedCount": 41,
+      "unmappedCount": 7,
+      "missingCount": 8,
+      "unitLabel": "reports with linked copies counted once",
+      "bySource": {
+        "mufon": 14,
+        "ufocat": 12,
+        "nuforc": 11,
+        "phenomenainon_updb": 11
+      },
+      "mappedShare": 0.8541666666666666,
+      "accountMode": true,
+      "linkedAccounts": 7,
+      "linkedRecords": 7,
+      "unresolvedRecords": 14,
+      "disputedLocations": 2,
+      "dateHolds": 0,
+      "sourceMixLabel": "mufon 29%, ufocat 25%, nuforc 23%",
+      "datePrecisionLabel": "exact_day 100%",
+      "locationPrecisionLabel": "city 96%",
+      "datasetHash": "82a58bb29a6a66ddd2886d6e8215ad2bf053d28e1f63a3641909ec8beda4078a",
+      "estimatorVersion": "analysis_v2_8_color_assessment_1",
+      "analysisMode": "cohort_comparison",
+      "comparisonState": "inferential",
+      "withheldCopies": 7,
+      "matchedRecords": 55,
+      "coordinatePolicy": "all_source_coordinates_6dp_lt10_v1",
+      "datePolicy": "known_occurrence_day"
+    },
+    "singleCase": {
+      "id": "2681305045272129",
+      "lat": 56.76,
+      "lon": -3.99
+    },
+    "phoenix": {
+      "inside": 57,
+      "additionalEndpointIds": [
+        "1118196090829890",
+        "3332698508841126",
+        "3627119966504463"
+      ]
+    }
+  }
+}

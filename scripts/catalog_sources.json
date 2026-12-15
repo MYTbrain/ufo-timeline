@@ -1,0 +1,39 @@
+{
+  "pins": {
+    "majestic.csv": {
+      "columns": 95,
+      "header": "125bc515b6b8df26577e9ce6f97dd94cfa48c1a5d7ccb18db920933ac4186f37",
+      "records": 54751,
+      "sha256": "4520573d4dbbe3afcd93fc417df075b0857d47414544b95a35594313f04b6b0c"
+    },
+    "mufonpy.csv": {
+      "columns": 7,
+      "header": "95aafdb8830119ae0ed3466f49559bc2fc8b717302ccb38f1161b3857cf938f1",
+      "records": 138856,
+      "sha256": "822be43478673ecaebc37e2382fd0bdb192abe65ebde4d61e27c820920b58bc3"
+    },
+    "nuforcpy.csv": {
+      "columns": 18,
+      "header": "c6681946b7c98d6479a452c28e2c0b339e10d73aa0840758d848dd04b5f09cc1",
+      "records": 160140,
+      "sha256": "acf404705d89d5ed555fa74252c3acff3ce5af89aa6e5dbf4a6f478a53cb8953"
+    },
+    "phenomenAInon_UPDB.csv": {
+      "columns": 9,
+      "header": "d2717b61d53e729b6646257306e99cc240a135f7f6b07a0c50c6533a4afc929b",
+      "records": 296956,
+      "sha256": "fc52d14fb6f8af54ddd05e2d82a743cc25d3db6866bc03e1c056deca9b76c5c4"
+    },
+    "ufocat2023.csv": {
+      "columns": 55,
+      "header": "6834d03ece58a723d3c99f12e42fea0dd10effc1646b4c75b06516002038c33f",
+      "records": 320412,
+      "sha256": "04b71519710b48c86492f8a73686405621983269795ee65c5e7d3f4a6248f017"
+    }
+  },
+  "review": {
+    "144555": "fed0eebcd623b5bf174cdbd13f383bfff4e2d1649bec53b514093eed210b4a79",
+    "152317": "cb2e1d28f77caeaf655de073355329c75435d4e506a1a9a648633eaa1fe1ec90",
+    "152950": "0a84e77ea58c730c325ad9bf28d17bc90c6b4cd82c86f9044d9ef7e7069bc6ff"
+  }
+}

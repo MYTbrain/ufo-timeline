@@ -16,14 +16,14 @@ function supportSource(name) {
   assert.ok(start >= 0 && end > start, "Expected actual startup support function: " + name);
   return app.slice(start, end);
 }
-const supportSourceText = ["ensureDetailQualityOverlayLoaded", "ensureAnalysisRepairDetailOverlayLoaded", "loadStartupSupportEvidence"].map(supportSource).join("\n");
+const supportSourceText = ["ensureMappingRecoveryDetailOverlayLoaded", "ensureDetailQualityOverlayLoaded", "ensureAnalysisRepairDetailOverlayLoaded", "loadStartupSupportEvidence"].map(supportSource).join("\n");
 const initializeSource = source("initialize", "window.__UFO_TIMELINE_DEBUG__ =");
-const terminalStart = app.lastIndexOf("  initialize().catch(");
+const terminalStart = app.lastIndexOf("  Promise.all([window.UfoOccurrenceDateReady, window.UfoCatalogDatesReady]");
 const terminalSource = app.slice(terminalStart, app.lastIndexOf("})();"));
 assert.ok(terminalStart > 0 && terminalSource.includes("setStartupFailure(error)"));
 const supportNames = ["loadDetailQualityOverlayRuntime", "loadAnalysisRepairDetailOverlayRuntime", "loadTraceChronologyEvidence",
-  "loadEncounterEvidence", "loadLocationLabelOverlayRuntime"];
-const flush = async () => { for (let n = 0; n < 12; n += 1) await Promise.resolve(); };
+  "loadEncounterEvidence", "loadLocationLabelOverlayRuntime", "loadMappingRecoveryDetailOverlayRuntime"];
+const flush = async () => { for (let n = 0; n < 32; n += 1) await Promise.resolve(); };
 function deferred() {
   let resolve, reject;
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -40,12 +40,12 @@ function fixture() {
     setStartupPhaseAndPaint: async phase => { startup.phase = phase; calls.push(phase); if (phase === "Preparing map") throw boundary; },
     setStartupFailure: error => { startup.phase = "Failed"; calls.push({ failure: error.message }); },
     document: { documentElement: { classList: { remove() {} } } },
-    window: { location: { protocol: "https:" }, dispatchEvent: event => calls.push({ event: event.type }) },
+    CATALOG_REVIEW: { loadAccounts: async () => {} }, window: { UfoCatalogDatesReady: Promise.resolve(), location: { protocol: "https:" }, dispatchEvent: event => calls.push({ event: event.type }) },
   });
   supportNames.forEach((name, position) => {
     context[name] = () => { calls.push(name); return support[position].promise; };
   });
-  for (const name of ["resetStartupTimingSession", "applyBrowserPerformanceProfile", "initializeAppearanceState",
+  for (const name of ["resetStartupTimingSession", "applyBrowserPerformanceProfile", "initializeAppearanceState", "initializeShareViewControls",
     "applyFilterSectionCollapseState", "initializeGuideChips", "mountHeroGuide", "mountMapControlCluster",
     "syncResponsivePrimaryFiltersPlacement", "mountTimelineDock", "applyMapControlClusterState",
     "applyMobileLandscapeResultsColumnWidth", "bindMapControlClusterResizing", "initializeMapSurfaceHeightResize",
@@ -62,8 +62,8 @@ const loading = success.context.loadCatalog();
 const checked = loading.catch(error => error);
 await flush();
 assert.deepEqual(success.calls.filter(value => supportNames.includes(value)).sort(), supportNames.slice().sort(),
-  "All five independent loaders start before any of them resolves");
-for (const position of [4, 2, 0, 3]) { success.support[position].resolve(); await flush(); }
+  "All six independent loaders start before any of them resolves");
+for (const position of [4, 2, 0, 3, 5]) { success.support[position].resolve(); await flush(); }
 assert.equal(success.calls.includes("Preparing map"), false, "One unresolved loader keeps map/profile/catalog hydration behind the barrier");
 assert.equal(success.startup.initialViewReady, false);
 success.support[1].resolve();
@@ -76,7 +76,7 @@ for (let failurePosition = 0; failurePosition < supportNames.length; failurePosi
   const failed = fixture();
   const initialized = vm.runInContext(terminalSource, failed.context);
   await flush();
-  assert.equal(failed.calls.filter(value => supportNames.includes(value)).length, 5);
+  assert.equal(failed.calls.filter(value => supportNames.includes(value)).length, supportNames.length);
   failed.support[failurePosition].reject(new Error("Pinned support payload rejected"));
   await initialized;
   assert.equal(failed.startup.phase, "Failed");

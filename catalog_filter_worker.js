@@ -5,8 +5,8 @@
   const MISSING_ANALYSIS_INDEX = 255;
   const PYTHON_ORDINAL_UNIX_EPOCH = 719163;
   const ANALYSIS_CACHE_LIMIT = 12;
-  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-10-20-animal-time-v1";
-  const ANALYSIS_SPATIAL_RUNTIME_CACHE_KEY = "2026-10-20-animal-time-v1";
+  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.1";
+  const ANALYSIS_SPATIAL_RUNTIME_CACHE_KEY = "2026-12-14.1";
   const SOURCE_COORDINATE_VALUES = new Set([
     "raw_latlong", "location_coordinates", "source_coordinates", "source-provided", "source_provided",
   ]);
@@ -15,6 +15,8 @@
   let rowCount = 0;
   // Reviewed exceptions are sparse; do not allocate another all-catalog array.
   const occurrenceDateWithheldIds = new Set();
+  const accountRepresentatives = new Map();
+  const REVIEW = Object.freeze({ disputed: 1, boundary: 2, delayed: 4, interval: 8, unresolved: 16 });
   const occurrenceDayMovedIds = new Set();
   let encounterEvidenceReady = false;
   let encounterApi = self.UFOEncounterEvidence || null;
@@ -192,7 +194,7 @@
   function ensureAnalysisStats() {
     if (analysisStatsApi && typeof analysisStatsApi.computeAnalysis === "function") return analysisStatsApi;
     if (typeof importScripts === "function") {
-      importScripts("./analysis_stats.js?v=2026-11-29-occurrence-second-pass");
+      importScripts("./analysis_stats.js?v=2026-12-14.1");
       analysisStatsApi = self.UfoAnalysisStats || null;
     }
     if (!analysisStatsApi || typeof analysisStatsApi.computeAnalysis !== "function") {
@@ -315,7 +317,10 @@
       input.source = values.source; input.craftType = values.craftType;
       input.type = values.type; input.visualTypeGroup = values.visualTypeGroup;
       input.coordinateSource = values.coordinateSource; input.precision = values.precision;
-      input.mapped = values.mapped; input.duplicateLineage = values.duplicateLineage;
+      input.mapped = values.mapped && !values.locationDisputed;
+      input.duplicateLineage = values.duplicateLineage;
+      input.linkedEventId = values.linkedEventId;
+      if (values.locationDisputed) { input.lat = null; input.lon = null; input.precision = "disputed"; }
       input.encounterEvidenceReady = values.encounterEvidenceReady;
       input.encounterAbductionCode = values.encounterAbductionCode;
       input.encounterBeingMask = values.encounterBeingMask;
@@ -347,7 +352,10 @@
     }
     function contextRows(key, enabled) {
       if (enabled === false) return [];
+      const review = contextSelection(layers);
+      const role = key === "crops" ? layers.cropRole : layers.animalRole;
       return analysisComparisonArtifacts.context[key].filter(function (row) {
+        if (review && !review.matches(key, row.id, role)) return false;
         if (!areaShapes) return true;
         return areaShapes.some(function (shape) {
           if (String(shape.type || "").toLowerCase() === "country") {
@@ -629,6 +637,25 @@
       if (row.encounterUniform != null && String(row.encounterUniform).trim()) chunk.encounterUniforms.set(index, String(row.encounterUniform));
       chunk.encounterDateExclusionStates[index] = typeof row.encounterOccurrenceDateExcluded === "boolean" ? (row.encounterOccurrenceDateExcluded ? 2 : 1) : 0;
       const rawEventId = row.eventId;
+      if (row.accountRepresentative != null) {
+        (chunk.accounts ||= new Map()).set(index, [row.accountRepresentative, row.linkedEventId]);
+        if (row.accountRepresentative === rawEventId) accountRepresentatives.set(rawEventId, { chunk, index });
+      }
+      const reviewFlags = (row.locationDisputed ? REVIEW.disputed : 0) |
+        (row.sourceBoundaryWarning ? REVIEW.boundary : 0) | (row.reportDayWarning ? REVIEW.delayed : 0) |
+        (row.nonExactOccurrence ? REVIEW.interval : 0) | (row.unresolvedPointer ? REVIEW.unresolved : 0);
+      if (reviewFlags) (chunk.reviewFlags ||= new Uint8Array(chunk.length))[index] = reviewFlags;
+      if (row.geographyDisplayOnly) {
+        // The proposed Calvine viewpoint is a map annotation. The signed
+        // country projection has no observation location for this event.
+        if (row.geographyDisplayOnly !== "calvine-robinson-v5-geograph-298402" ||
+            Number(rawEventId) !== 2681305045272129 || row.source !== "majestic" ||
+            row.precision !== "approximate" || row.coordinateSource !== "reviewed_locality_reference" ||
+            row.mapped !== true || row.lat !== 56.76 || row.lon !== -3.99) {
+          throw new Error("Unrecognized display-only geography decision for event " + rawEventId);
+        }
+        (chunk.displayOnlyGeography ||= new Map()).set(index, Number(rawEventId));
+      }
       if (row.occurrenceDayMoved === true) occurrenceDayMovedIds.add(String(rawEventId));
       if (row.occurrenceDateWithheld === true && rawEventId != null) {
         occurrenceDateWithheldIds.add(String(rawEventId));
@@ -838,6 +865,7 @@
       selectedLegendEventKeys: Array.isArray(source.selectedLegendEventKeys) ? source.selectedLegendEventKeys : [],
       hideLowPrecision: Boolean(source.hideLowPrecision),
       hideNonExactDates: Boolean(source.hideNonExactDates),
+      accountMode: source.accountMode === true,
       encounters: source.encounters || { abduction: "any", being: "any", beingTypes: [] },
       encounterSelectionIds: Array.isArray(source.encounterSelectionIds) ? new Set(source.encounterSelectionIds.map(String)) : null,
       analysisSessionEventIds: Array.isArray(source.analysisSessionEventIds) ? new Set(source.analysisSessionEventIds.map(String)) : null,
@@ -915,6 +943,15 @@
     values.encounterUniform = chunk.encounterUniforms.get(index) || null;
     values.encounterOccurrenceDateExcluded = chunk.encounterDateExclusionStates[index] === 0 ? null : chunk.encounterDateExclusionStates[index] === 2;
     values.eventId = eventIdAt(chunk, index);
+    const link = chunk.accounts && chunk.accounts.get(index);
+    values.accountRepresentative = link ? link[0] : null;
+    values.linkedEventId = link ? link[1] : null;
+    values.secondaryAccountRecord = !!link && link[0] !== values.eventId;
+    const flags = chunk.reviewFlags ? chunk.reviewFlags[index] : 0;
+    values.locationDisputed = !!(flags & REVIEW.disputed);
+    values.unresolvedPointer = !!(flags & REVIEW.unresolved);
+    values.sourceBoundaryWarning = !!(flags & REVIEW.boundary);
+    values.reportDayWarning = !!(flags & REVIEW.delayed);
     values.source = dictionaryValue(dictionaries.source, chunk.sourceCodes[index]);
     values.type = dictionaryValue(dictionaries.type, chunk.typeCodes[index]);
     values.visualTypeGroup = dictionaryValue(dictionaries.visualTypeGroup, chunk.visualTypeGroupCodes[index]);
@@ -1098,9 +1135,17 @@
     values.analysisDecade = Number.isFinite(values.analysisYear)
       ? Math.floor(values.analysisYear / 10) * 10
       : null;
-    values.occurrenceDateWithheld = occurrenceDateWithheldIds.has(String(values.eventId)) &&
-      ((values.datePrecision === "unknown" && values.sortOrdinal == null) || values.datePrecision === "range" || values.datePrecision === "approximate");
-    if (values.occurrenceDateWithheld || occurrenceDayMovedIds.has(String(values.eventId))) {
+    values.occurrenceDateWithheld = values.encounterOccurrenceDateExcluded === true ||
+      (values.datePrecision !== "exact_day" && occurrenceDateWithheldIds.has(String(values.eventId)));
+    if (values.sourceBoundaryWarning) {
+      values.analysisColorAvailable = false;
+      values.analysisColorStatus = "unavailable";
+      values.analysisColorRole = "role_unspecified";
+      values.analysisColorCategoryMask = 0;
+      values.analysisColorChanging = values.analysisColorCompound = values.analysisColorMulticolor = false;
+    }
+    const clockHeld = values.occurrenceDateWithheld || !!(flags & REVIEW.interval) || occurrenceDayMovedIds.has(String(values.eventId));
+    if (clockHeld || values.reportDayWarning) {
       // Immutable projections can predate a reviewed source-date correction.
       // Preserve their source-role evidence in storage, but never count stale
       // derived delays or clock values for an explicitly withheld occurrence.
@@ -1108,6 +1153,8 @@
       values.analysisReportingDelayStatus = "unavailable";
       values.analysisReportingDelayBin = "unknown";
       values.analysisReportingDelayDays = null;
+    }
+    if (clockHeld) {
       values.analysisTimeOfDayAvailable = false;
       values.analysisTimeOfDayStatus = "unavailable";
       values.analysisTimeOfDayDescriptiveBin = "unknown";
@@ -1396,11 +1443,12 @@
       timeRangeMode: String(message.timeRangeMode || ""),
       fullTimeRange: Boolean(message.fullTimeRange),
       filters,
-      keywordCount: Array.isArray(message.keywordEventIds) ? message.keywordEventIds.length : null,
+      keywordEventIds: sortedAnalysisValues(message.keywordEventIds),
+      lowPrecisionValues: sortedAnalysisValues(message.lowPrecisionValues),
       encounterSelectionIds: message.filters && message.filters.encounterSelectionIds || null,
       analysisSessionEventIds: message.filters && message.filters.analysisSessionEventIds || null,
       encounterEvidenceMode: message.encounterEvidenceMode || "all",
-      areaEventCount: Array.isArray(message.areaFilterEventIds) ? message.areaFilterEventIds.length : null,
+      areaEventIds: Array.isArray(message.areaFilterEventIds) ? sortedAnalysisValues(message.areaFilterEventIds) : null,
       areaFilterShapes: shapeSignature,
       selectedDomains: normalizedAnalysisDomains(message.selectedDomains),
       comparisonOptions: message.comparisonOptions || {},
@@ -1471,10 +1519,24 @@
     }
   }
 
-  function analysisRowMatches(values, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues) {
+  function analysisRowMatches(values, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues, onOmit) {
     if (!eventMatchesNonDateFilters(values, filters, keywordIds, lowPrecisionValues)) return false;
     if (areaEventIds && !areaEventIds.has(String(values.eventId))) return false;
     if (areaShapes && !analysisRowInsideAnyShape(values, areaShapes)) return false;
+    // The two validated records share an exact day. Resolve the preference
+    // after the source, text, category, country and region selection.
+    if (filters.accountMode && values.secondaryAccountRecord) {
+      const ref = accountRepresentatives.get(values.accountRepresentative);
+      if (ref) {
+        const representative = readRowValuesInto({}, ref.chunk, ref.index);
+        if (eventMatchesNonDateFilters(representative, filters, keywordIds, lowPrecisionValues) &&
+            (!areaEventIds || areaEventIds.has(String(representative.eventId))) &&
+            (!areaShapes || analysisRowInsideAnyShape(representative, areaShapes))) {
+          if (onOmit) onOmit(values);
+          return false;
+        }
+      }
+    }
     return true;
   }
 
@@ -1487,20 +1549,21 @@
       return cached;
     }
     const values = {};
-    const chunkIndexes = [];
+    const chunkIndexes = [], omittedDays = [];
+    const omit = row => omittedDays.push(analysisOrdinalFromTimelineOrdinal(row.sortOrdinal));
     let matchedRowCount = 0;
     for (const chunk of chunks) {
       const indexes = [];
       for (let index = 0; index < chunk.length; index += 1) {
         readRowValuesInto(values, chunk, index);
-        if (!analysisRowMatches(values, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues)) continue;
+        if (!analysisRowMatches(values, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues, omit)) continue;
         indexes.push(index);
       }
       const typedIndexes = Uint32Array.from(indexes);
       matchedRowCount += typedIndexes.length;
       chunkIndexes.push(typedIndexes);
     }
-    const result = { key, chunkIndexes, matchedRowCount };
+    const result = { key, chunkIndexes, matchedRowCount, omittedDays: Int32Array.from(omittedDays) };
     cacheAnalysisMatches(key, result);
     return result;
   }
@@ -1566,6 +1629,11 @@
       sameDayMatchStrength: values.sameDayMatchStrength,
       datePrecision: values.datePrecision,
       duplicateLineage: values.duplicateLineage,
+      linkedEventId: values.linkedEventId,
+      locationDisputed: values.locationDisputed,
+      occurrenceDateWithheld: values.occurrenceDateWithheld,
+      encounterOccurrenceDateExcluded: values.encounterOccurrenceDateExcluded,
+      sourceBoundaryWarning: values.sourceBoundaryWarning,
       sortOrdinal: values.sortOrdinal,
       analysisYear: values.analysisYear,
       analysisFiveYearBand: values.analysisFiveYearBand,
@@ -1586,6 +1654,7 @@
     const row = rowValue || {};
     const latitude = Number(row.lat);
     const longitude = Number(row.lon);
+    if (row.locationDisputed || row.encounterOccurrenceDateExcluded || row.occurrenceDateWithheld || row.sourceBoundaryWarning) return false;
     if (!row.mapped || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return false;
     const coordinateClass = String(row.analysisCoordinateClass || "unmapped").trim().toLowerCase();
     if (!SPATIAL_SOURCE_COORDINATE_CLASSES.has(coordinateClass)) return false;
@@ -2335,6 +2404,31 @@
     return result;
   }
 
+  function contextSelection(layers) {
+    const filter = layers || {};
+    if ((!filter.cropRole || filter.cropRole === "all") && (!filter.animalRole || filter.animalRole === "all")) return null;
+    if (!self.UfoContextReview) {
+      importScripts("./context_review_data.js?v=" + ANALYSIS_RUNTIME_CACHE_KEY, "./context_review.js?v=" + ANALYSIS_RUNTIME_CACHE_KEY);
+    }
+    return self.UfoContextReview;
+  }
+  function selectedNeighbors(rows, layers) {
+    const api = contextSelection(layers);
+    if (api) return api.neighbors(rows, layers);
+    if (layers && (layers.cropCirclesEnabled === false || layers.animalMutilationsEnabled === false)) {
+      return rows.filter(row => row[0] === 1 ? layers.cropCirclesEnabled !== false : layers.animalMutilationsEnabled !== false);
+    }
+    return rows;
+  }
+  function selectedContextRows(layers) {
+    const api = contextSelection(layers);
+    if (!api) return analysisContext;
+    const result = Object.assign({}, analysisContext);
+    if (result.cropCircles) result.cropCircles = result.cropCircles.filter(row => api.matches("crops", row.id, layers.cropRole));
+    if (result.animalReports) result.animalReports = result.animalReports.filter(row => api.matches("animals", row.id, layers.animalRole));
+    return result;
+  }
+
   function computeSpatialEvidence(message, matched, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues, optionsValue) {
     const options = optionsValue || {};
     const baselineMode = ensureAnalysisStats().normalizeBaselineMode(message.baselineMode);
@@ -2345,7 +2439,7 @@
     const readiness = spatialReadinessFromManifest(analysisSpatialArtifacts.manifest || {});
     if (!analysisSpatialArtifacts.loaded || options.contextOnly === true) {
       const relationshipRows = analysisSpatialArtifacts.relationshipRows || analysisSpatialArtifacts.relationships || [];
-      const contextNeighbors = analysisSpatialArtifacts.contextNeighbors || [];
+      const contextNeighbors = selectedNeighbors(analysisSpatialArtifacts.contextNeighbors || [], message.contextLayers);
       const hasContextEvidence = relationshipRows.length || contextNeighbors.length;
       const fullSpatialLoaded = Boolean(analysisSpatialArtifacts.loaded);
       const activeRows = hasContextEvidence
@@ -2392,7 +2486,7 @@
       spatialPoints: analysisSpatialArtifacts.spatialPoints || [],
       configurationPoints: analysisSpatialArtifacts.configurationPoints || [],
       configurationEdges: analysisSpatialArtifacts.configurationNeighbors || [],
-      contextNeighbors: analysisSpatialArtifacts.contextNeighbors || [],
+      contextNeighbors: selectedNeighbors(analysisSpatialArtifacts.contextNeighbors || [], message.contextLayers),
       facilities: analysisSpatialArtifacts.facilities || [],
       relationships: analysisSpatialArtifacts.relationshipRows || analysisSpatialArtifacts.relationships || [],
       codebooks: analysisSpatialArtifacts.codebooks || {},
@@ -2473,14 +2567,19 @@
       ? matchedAnalysisRows(message, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues)
       : null;
     const selectedDomains = normalizedAnalysisDomains(message.selectedDomains);
+    const activeRange = analysisActiveRange(message);
+    const inRange = day => !activeRange || day >= activeRange[0] && day <= activeRange[1];
+    const omitted = new Set();
+    const recordOmitted = row => { if (inRange(row.sortOrdinal)) omitted.add(row.eventId); };
     const result = stats.computeAnalysis({
+      accountMode: filters.accountMode,
       forEachRow: matched
         ? function (callback) { forEachMatchedAnalysisRow(matched, callback); }
         : forEachAnalysisRow,
       matchesNonDateFilters: matched
         ? undefined
         : function (row) {
-            return analysisRowMatches(row, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues);
+            return analysisRowMatches(row, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues, recordOmitted);
           },
       baselineMode,
       timeRangeStartOrdinal: analysisOrdinalFromTimelineOrdinal(message.timeRangeStartOrdinal),
@@ -2578,11 +2677,17 @@
       estimatorVersion: String(message.estimatorVersion || "ufo-analysis-evidence-lab-v2.8.0"),
       analysisPhase: String(message.analysisPhase || (message.quickMode ? "quick" : "full")),
       quickMode: Boolean(message.quickMode),
-      contextProjections: analysisContext,
+      contextProjections: selectedContextRows(message.contextLayers),
     });
+    result.summary.withheldCopies = matched
+      ? matched.omittedDays.reduce((n, day) => n + Number(inRange(day)), 0) : omitted.size;
+    result.summary.matchedRecords = result.summary.activeCount + result.summary.withheldCopies;
+    result.summary.coordinatePolicy = "all_source_coordinates_6dp_lt10_v1";
+    result.summary.contextRoles = { crops: (message.contextLayers || {}).cropRole || "all", animals: (message.contextLayers || {}).animalRole || "all" };
+    result.summary.datePolicy = filters.hideNonExactDates ? "known_occurrence_day" : "inclusive_overlap";
     if (selectedDomains.indexOf("overview") !== -1) {
       try {
-        if (!self.UfoAnalysisOverviewModel && typeof importScripts === "function") importScripts("./analysis_overview_model.js?v=2026-10-19-overview-v1");
+        if (!self.UfoAnalysisOverviewModel && typeof importScripts === "function") importScripts("./analysis_overview_model.js?v=2026-12-14.1");
         const model = self.UfoAnalysisOverviewModel;
         if (!model) throw new Error("The overview comparison module is unavailable.");
         const range = analysisActiveRange(message);
@@ -2738,23 +2843,17 @@
     return JSON.parse(new TextDecoder("utf-8").decode(decodedBytes));
   }
 
-  const analysisRemoteFallbacks = new Map();
-
-  function uniqueAnalysisUrls(values) {
-    return values.map(String).filter(function (value, index, source) {
-      return Boolean(value) && source.indexOf(value) === index;
-    });
-  }
-
   async function fetchAnalysisJson(urlValue, integrity) {
     const url = String(urlValue || "");
     if (!url) return null;
-    const remote = analysisRemoteFallbacks.get(url) || "";
-    const candidates = uniqueAnalysisUrls([url, rawJsonFallbackUrl(url), remote, rawJsonFallbackUrl(remote)]);
+    // Only locally packaged legacy projections include an uncompressed twin.
+    // A transient transport failure gets one revalidation of the named asset.
+    const twin = /\/analysis_v1\//.test(url) ? rawJsonFallbackUrl(url) : "";
+    const candidates = [url, twin && twin !== url ? twin : url];
     let lastError = null;
     for (const candidate of candidates) {
       try {
-        const response = await fetch(candidate, { cache: "force-cache" });
+        const response = await fetch(candidate, { cache: lastError ? "reload" : "force-cache" });
         if (!response.ok) throw new Error("HTTP " + response.status + " for " + candidate);
         return await decodeJsonResponse(response, candidate, integrity || {});
       } catch (error) {
@@ -2832,13 +2931,6 @@
     try {
       const remoteUrl = new URL(resolved, manifestUrl);
       remoteUrl.searchParams.set("sha256", sha256);
-      const manifestOrigin = new URL(manifestUrl, self.location && self.location.href).origin;
-      if (remoteUrl.origin !== manifestOrigin) {
-        const localUrl = new URL("./" + remoteUrl.pathname.split("/").filter(Boolean).pop(), manifestUrl);
-        localUrl.searchParams.set("sha256", sha256);
-        analysisRemoteFallbacks.set(localUrl.toString(), remoteUrl.toString());
-        return localUrl.toString();
-      }
       return remoteUrl.toString();
     } catch (_error) {
       return resolved + (resolved.indexOf("?") === -1 ? "?" : "&") + "sha256=" + sha256;
@@ -3318,6 +3410,7 @@
       ? matchedAnalysisRows(message, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues)
       : null;
     return {
+      contextLayers: message.contextLayers || {},
       rows: activeSpatialRows(message, matched, filters, keywordIds, areaEventIds, areaShapes, lowPrecisionValues),
       seed: String(message.datasetHash || "catalog") + "|" + analysisFilterGeneration(message),
       baselineMode,
@@ -4423,57 +4516,85 @@
     };
   }
 
-  function applyGeographyRowsToCatalog(rowsValue, manifest) {
-    const rows = Array.isArray(rowsValue) ? rowsValue : [];
+  // Both encodings share the same checked ID join. Build a private translation
+  // table and private columns, then publish them in one synchronous step.
+  // Malformed input must leave the previous, complete projection unchanged.
+  function applyGeographyProjection(projection, manifest, binary) {
     const codes = manifest && manifest.codes && manifest.codes.ufoGeography || {};
+    const count = binary ? projection.rowCount : projection.length;
+    const label = binary ? "binary" : "projection";
+    const fields = [
+      ["country", "analysisCountry", "analysisCountryCodes"],
+      ["macroregion", "analysisMacroregion", "analysisMacroregionCodes"],
+      ["assignmentSource", "geographyAssignmentSource", "analysisGeographyAssignmentSourceCodes"],
+      ["assignmentConfidence", "geographyAssignmentConfidence", "analysisGeographyAssignmentConfidenceCodes"],
+      ["boundaryStatus", "geographyBoundaryStatus", "analysisGeographyBoundaryStatusCodes"],
+      ["coordinateEvidence"],
+    ];
+    const next = {};
+    const tables = fields.map(function ([key, dictionary]) {
+      const list = codes[key];
+      if (!Array.isArray(list) || !list.length || new Set(list).size !== list.length ||
+          list.some(v => typeof v !== "string" || !v.trim())) {
+        throw new Error("Invalid geography code table for " + key);
+      }
+      if (!dictionary) return list;
+      const old = dictionaries[dictionary];
+      next[dictionary] = {values: old.values.slice(), codes: new Map(old.codes)};
+      return list.map(v => categoryCode(next[dictionary], v));
+    });
+    const declared = manifest?.artifacts?.ufoGeography?.rowCount;
+    if (!Number.isSafeInteger(count) || count < 0 || (declared != null && count !== Number(declared))) {
+      throw new Error("The geography " + label + " count does not match its manifest.");
+    }
+    const staged = [];
     let cursor = 0;
-    chunks.forEach(function (chunk) {
+    const skipped = new Set();
+    for (const chunk of chunks) {
+      const targets = fields.slice(0, 5).map(() => new Uint16Array(chunk.length));
+      staged.push([chunk, targets]);
       for (let index = 0; index < chunk.length; index += 1) {
         if (chunk.mappedStates[index] !== 2) continue;
-        const packed = rows[cursor];
-        if (!Array.isArray(packed)) {
-          throw new Error("The geography projection ended before the mapped catalog subsequence.");
+        const id = Number(eventIdAt(chunk, index));
+        if (chunk.displayOnlyGeography?.has(index)) {
+          if (chunk.displayOnlyGeography.get(index) !== id || skipped.has(id)) {
+            throw new Error("Invalid display-only location for event " + id);
+          }
+          skipped.add(id);
+          continue;
         }
-        if (Number(packed[0]) !== cursor) {
-          throw new Error("The geography projection row index is not contiguous at mapped row " + cursor + ".");
+        if (cursor >= count) throw new Error("The geography " + label + " ended before the mapped catalog subsequence.");
+        const row = binary ? null : projection[cursor];
+        if (!binary && (!Array.isArray(row) || row.length !== 8 || row[0] !== cursor)) {
+          throw new Error("Invalid geography row layout at row " + cursor + ".");
         }
-        const catalogEventId = String(eventIdAt(chunk, index));
-        const geographyEventId = String(packed[1] == null ? "" : packed[1]);
-        if (!catalogEventId || catalogEventId !== geographyEventId) {
-          throw new Error(
-            "The geography projection does not match the served mapped-event order at row " + cursor + "."
-          );
+        const projectedId = binary ? geographyBinaryEventId(projection, cursor) : Number(row[1]);
+        if (!Number.isSafeInteger(id) || id <= 0 || projectedId !== id) {
+          throw new Error("The geography " + label + " does not match the served mapped-event order at row " + cursor + ".");
         }
-        chunk.analysisCountryCodes[index] = categoryCode(
-          dictionaries.analysisCountry,
-          decodeCode(codes, "country", packed[2]) || "unknown"
-        );
-        chunk.analysisMacroregionCodes[index] = categoryCode(
-          dictionaries.analysisMacroregion,
-          decodeCode(codes, "macroregion", packed[3]) || "unknown"
-        );
-        chunk.analysisGeographyAssignmentSourceCodes[index] = categoryCode(
-          dictionaries.geographyAssignmentSource,
-          decodeCode(codes, "assignmentSource", packed[4]) || "unknown"
-        );
-        chunk.analysisGeographyAssignmentConfidenceCodes[index] = categoryCode(
-          dictionaries.geographyAssignmentConfidence,
-          decodeCode(codes, "assignmentConfidence", packed[5]) || "unknown"
-        );
-        chunk.analysisGeographyBoundaryStatusCodes[index] = categoryCode(
-          dictionaries.geographyBoundaryStatus,
-          decodeCode(codes, "boundaryStatus", packed[6]) || "unknown"
-        );
+        for (let col = 0; col < fields.length; col += 1) {
+          const code = binary ? projection.codeColumns[col][cursor] : row[col + 2];
+          if (!Number.isInteger(code) || code < 0 || code >= tables[col].length) {
+            throw new Error("Invalid geography " + fields[col][0] + " code at row " + cursor + ".");
+          }
+          if (col < targets.length) targets[col][index] = tables[col][code];
+        }
         cursor += 1;
       }
-    });
-    if (cursor !== rows.length) {
-      throw new Error(
-        "The geography projection contains " + rows.length +
-        " mapped rows but the served catalog contains " + cursor + "."
-      );
+    }
+    if (cursor !== count) {
+      throw new Error("The geography " + label + " contains " + count + " mapped rows but the indexed catalog contains " + cursor + ".");
+    }
+    Object.assign(dictionaries, next);
+    for (const [chunk, targets] of staged) {
+      targets.forEach((values, col) => { chunk[fields[col][2]] = values; });
     }
     return cursor;
+  }
+
+  function applyGeographyRowsToCatalog(rows, manifest) {
+    if (!Array.isArray(rows)) throw new Error("Missing geography rows.");
+    return applyGeographyProjection(rows, manifest, false);
   }
 
   function decodeGeographyBinary(bytesValue, manifest) {
@@ -4537,58 +4658,7 @@
   }
 
   function applyGeographyBinaryToCatalog(projection, manifest) {
-    const codes = manifest && manifest.codes && manifest.codes.ufoGeography || {};
-    const columns = projection.codeColumns;
-    let cursor = 0;
-    chunks.forEach(function (chunk) {
-      for (let index = 0; index < chunk.length; index += 1) {
-        if (chunk.mappedStates[index] !== 2) continue;
-        if (cursor >= projection.rowCount) {
-          throw new Error("The geography binary ended before the mapped catalog subsequence.");
-        }
-        const catalogEventId = String(eventIdAt(chunk, index));
-        const geographyEventId = String(geographyBinaryEventId(projection, cursor));
-        if (!catalogEventId || catalogEventId !== geographyEventId) {
-          throw new Error(
-            "The geography binary does not match the served mapped-event order at row " + cursor + "."
-          );
-        }
-        chunk.analysisCountryCodes[index] = categoryCode(
-          dictionaries.analysisCountry,
-          decodeCode(codes, "country", columns[0][cursor]) || "unknown"
-        );
-        chunk.analysisMacroregionCodes[index] = categoryCode(
-          dictionaries.analysisMacroregion,
-          decodeCode(codes, "macroregion", columns[1][cursor]) || "unknown"
-        );
-        chunk.analysisGeographyAssignmentSourceCodes[index] = categoryCode(
-          dictionaries.geographyAssignmentSource,
-          decodeCode(codes, "assignmentSource", columns[2][cursor]) || "unknown"
-        );
-        chunk.analysisGeographyAssignmentConfidenceCodes[index] = categoryCode(
-          dictionaries.geographyAssignmentConfidence,
-          decodeCode(codes, "assignmentConfidence", columns[3][cursor]) || "unknown"
-        );
-        chunk.analysisGeographyBoundaryStatusCodes[index] = categoryCode(
-          dictionaries.geographyBoundaryStatus,
-          decodeCode(codes, "boundaryStatus", columns[4][cursor]) || "unknown"
-        );
-        // coordinateEvidence is a retained logical parity column. Its runtime
-        // value already lives on the catalog row, but the code must remain
-        // decodable so sentinel and source-coordinate semantics cannot drift.
-        if (!decodeCode(codes, "coordinateEvidence", columns[5][cursor])) {
-          throw new Error("The geography binary contains an invalid coordinate-evidence code at row " + cursor + ".");
-        }
-        cursor += 1;
-      }
-    });
-    if (cursor !== projection.rowCount) {
-      throw new Error(
-        "The geography binary contains " + projection.rowCount +
-        " mapped rows but the served catalog contains " + cursor + "."
-      );
-    }
-    return cursor;
+    return applyGeographyProjection(projection, manifest, true);
   }
 
   async function loadAnalysisGeographyArtifact(message) {
@@ -5066,6 +5136,7 @@
     chunks = [];
     rowCount = 0;
     occurrenceDateWithheldIds.clear();
+    accountRepresentatives.clear();
     occurrenceDayMovedIds.clear();
     encounterEvidenceReady = false;
     typedStorageBytes = 0;
@@ -5102,6 +5173,9 @@
   self.onmessage = function (event) {
     const message = event.data || {};
     try {
+      if (message.acknowledgeStart === true && message.requestId) {
+        self.postMessage({ type: "analysisRequestStarted", requestId: message.requestId });
+      }
       if (message.type === "resetCatalogFacetRows") {
         terminateDedicatedSpatialExecutor("Catalog rows were reset during spatial analysis.", true);
         resetRows();

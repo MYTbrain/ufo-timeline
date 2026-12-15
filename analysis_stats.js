@@ -2311,8 +2311,7 @@
     const reported = abduction === 1 || abduction === 2;
     const eligible = population === "being" ? mask > 0 : reported && (mode === "all" || mode === "source_fields" && abduction === 1 || mode === "narrative" && abduction === 2);
     const source = category(row.source, "unknown");
-    const year = finiteInteger(row.analysisYear), month = finiteInteger(row.analysisMonth);
-    const civil = year != null && year >= 1 && month != null && month >= 1 && month <= 12 ? { year, month } : civilFromOrdinal(finiteInteger(row.sortOrdinal));
+    const civil = supportedCalendar(row, category(row.datePrecision, "unknown"), finiteInteger(row.sortOrdinal));
     const fields = encounterAtlasFields(row, source, civil, types, reported || abduction === 3 ? abduction : 0,
       Number(row.encounterCraftAssociationCode), options.projectionReadiness || {}, population);
     if (provenanceUnavailable) fields.co_descriptions = encounterAtlasField([], false, "Being-label provenance not loaded");
@@ -2644,6 +2643,22 @@
     };
   }
 
+  // A filter interval contributes once to the cohort. Only place it in
+  // calendar bins that the entire interval actually supports.
+  function supportedCalendar(row, precision, ordinal) {
+    if (row.encounterOccurrenceDateExcluded || ["unknown", "decade", "century"].includes(precision)) return null;
+    const start = finiteInteger(row.dateStartOrdinal), end = finiteInteger(row.dateEndOrdinal);
+    if (start != null && end != null && start !== end) {
+      const a = civilFromOrdinal(start), b = civilFromOrdinal(end);
+      if (!a || !b || a.year !== b.year) return null;
+      return { year: a.year, month: a.month === b.month ? a.month : null };
+    }
+    if (["approximate", "range", "source_approximate"].includes(precision)) return null;
+    const year = finiteInteger(row.analysisYear), month = finiteInteger(row.analysisMonth);
+    return year != null && year >= 1 && month != null && month >= 1 && month <= 12
+      ? { year, month } : civilFromOrdinal(ordinal);
+  }
+
   function addRow(accumulator, row) {
     accumulator.total += 1;
     const source = category(row.source, "unknown");
@@ -2659,11 +2674,7 @@
     const coordClass = coordinateClass(row);
     const countryKey = mapped ? countryGeographyKey(row, true, coordClass) : null;
     const ordinal = finiteInteger(row.sortOrdinal);
-    const derivedYear = finiteInteger(row.analysisYear);
-    const derivedMonth = finiteInteger(row.analysisMonth);
-    const civil = derivedYear != null && derivedYear >= 1 && derivedMonth != null && derivedMonth >= 1 && derivedMonth <= 12
-      ? { year: derivedYear, month: derivedMonth }
-      : civilFromOrdinal(ordinal);
+    const civil = supportedCalendar(row, datePrecision, ordinal);
     const derivedGridKey = mapped ? String(row.analysisGridKey || "").trim() : "";
     let analysisGridKey = derivedGridKey || null;
     let gridCell = null;
@@ -2750,7 +2761,7 @@
       const year = String(civil.year);
       const decade = String(Math.floor(civil.year / 10) * 10);
       analysisDecade = decade;
-      const monthKnown = ["year", "decade", "century"].indexOf(datePrecision) === -1;
+      const monthKnown = civil.month != null && ["year", "decade", "century"].indexOf(datePrecision) === -1;
       const month = monthKnown ? String(civil.month).padStart(2, "0") : "unknown";
       const monthYear = monthKnown ? year.padStart(4, "0") + "-" + month : null;
       incrementRaw(accumulator.years, year, 1);
@@ -2849,7 +2860,7 @@
     );
     if (civil) {
       const month = String(civil.month).padStart(2, "0");
-      if (["year", "decade", "century"].indexOf(datePrecision) === -1) addStratifiedMatrixCount(
+      if (civil.month != null && ["year", "decade", "century"].indexOf(datePrecision) === -1) addStratifiedMatrixCount(
         accumulator.craftMonthStrataMatrix,
         source + "\u001f" + coarseRegion + "\u001f" + coordClass + "\u001f" + analysisDecade,
         craft,
@@ -2931,11 +2942,7 @@
     const mapped = rowMapped(row);
     const coordClass = coordinateClass(row);
     const ordinal = finiteInteger(row.sortOrdinal);
-    const derivedYear = finiteInteger(row.analysisYear);
-    const derivedMonth = finiteInteger(row.analysisMonth);
-    const civil = derivedYear != null && derivedYear >= 1 && derivedMonth != null && derivedMonth >= 1 && derivedMonth <= 12
-      ? { year: derivedYear, month: derivedMonth }
-      : civilFromOrdinal(ordinal);
+    const civil = supportedCalendar(row, datePrecision, ordinal);
 
     if (mapped) accumulator.mapped += 1;
     if (coordClass === "source_coordinates") accumulator.sourceCoordinates += 1;
@@ -3002,7 +3009,7 @@
     }
     const year = String(civil.year);
     const decade = String(Math.floor(civil.year / 10) * 10);
-    const monthKnown = ["year", "decade", "century"].indexOf(datePrecision) === -1;
+    const monthKnown = civil.month != null && ["year", "decade", "century"].indexOf(datePrecision) === -1;
     const month = monthKnown ? String(civil.month).padStart(2, "0") : "unknown";
     const monthYear = monthKnown ? year.padStart(4, "0") + "-" + month : null;
     incrementRaw(accumulator.years, year, 1);
@@ -3112,7 +3119,7 @@
     if (descriptor.internalStructure) {
       reference = false;
     } else if (descriptor.mode === BASELINE_MODES.FULL_CATALOG) {
-      reference = true;
+      reference = !(options.accountMode && row.secondaryAccountRecord);
     } else if (descriptor.mode === BASELINE_MODES.PREVIOUS_EQUAL_DURATION) {
       reference = matchesNonDate && !active && Boolean(descriptor.referenceRange) && rowInRange(row, descriptor.referenceRange);
     } else if (descriptor.activeRange) {
@@ -7254,13 +7261,21 @@
     const encounterEvidenceMode = ["source_fields", "narrative"].includes(options.encounterEvidenceMode) ? options.encounterEvidenceMode : "all";
     active.encounters.evidenceMode = encounterEvidenceMode;
     reference.encounters.evidenceMode = encounterEvidenceMode;
+    const linked = new Set();
+    let linkedRecords = 0, unresolvedRecords = 0, disputedLocations = 0, dateHolds = 0;
     const quickCoreAccumulator = inferenceDeferred &&
       !domainRequested(requestedDomains, "craft") &&
       !domainRequested(requestedDomains, "geography");
     iterateRows(options, function (rowValue) {
       const row = rowValue || {};
       const membership = membershipForRow(row, options, descriptor);
-      if (membership.active) (quickCoreAccumulator ? addQuickCoreRow : addRow)(active, row);
+      if (membership.active) {
+        (quickCoreAccumulator ? addQuickCoreRow : addRow)(active, row);
+        if (row.accountRepresentative != null) { linked.add(row.accountRepresentative); linkedRecords++; }
+        if (row.unresolvedPointer) unresolvedRecords++;
+        if (row.locationDisputed) disputedLocations++;
+        if (row.encounterOccurrenceDateExcluded) dateHolds++;
+      }
       if (membership.reference) (quickCoreAccumulator ? addQuickCoreRow : addRow)(reference, row);
     });
 
@@ -7517,7 +7532,11 @@
         mappedCount: active.mapped,
         unmappedCount: active.total - active.mapped,
         missingCount: active.rowsMissingAny,
-        unitLabel: "reports",
+        unitLabel: options.accountMode ? "reports with linked copies counted once" : "catalog records",
+        bySource: Object.fromEntries(mapEntriesByCount(active.sources)),
+        mappedShare: active.total ? active.mapped / active.total : null,
+        accountMode: !!options.accountMode,
+        linkedAccounts: linked.size, linkedRecords, unresolvedRecords, disputedLocations, dateHolds,
         sourceMixLabel: sourceMixLabel(active),
         datePrecisionLabel: precisionLabel(active.datePrecisions, active.total),
         locationPrecisionLabel: precisionLabel(active.locationPrecisions, active.total),

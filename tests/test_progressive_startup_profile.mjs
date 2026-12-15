@@ -91,12 +91,26 @@ for (let offset = 0; offset < packed.length; offset += 48) {
   globalScopedRows.push([id, lat, lon, ordinal]);
 }
 assert.deepEqual(payload.traceEventOrder, globalScopedRows.map(row => row[0]), "Every scoped trace endpoint retains the complete packed source order");
-const defaultRows = globalScopedRows.filter(row => defaultIds.has(row[0]));
-function chain(index) {
+const rawRows = globalScopedRows.filter(row => defaultIds.has(row[0]));
+const review = require("../catalog_integrity.js"), nu = require("../nuforc_date_review.js"), mu = require("../mufon_date_review.js");
+for (const [file, digest, load] of [["dates", review.dateDigest, review.installDates], ["accounts", review.accountDigest, review.installAccounts]]) {
+  const data = zlib.gunzipSync(fs.readFileSync(path.join(root, "catalog_" + file + ".json.gz")));
+  assert.equal(hash(data), digest);
+  load(JSON.parse(data));
+}
+const selected = payload.events.map(row => review.apply(mu.apply(nu.apply(row))))
+  .filter(row => row.date_precision === "exact_day" && craftTypes.has(String(row.type || "").trim().toLowerCase()));
+assert.equal(selected.length, 746);
+assert.equal(manifest.counts.defaultFilteredEvents, selected.length);
+const reviewedIds = new Set(selected.map(row => row.event_id));
+const defaultRows = globalScopedRows.filter(([id]) => reviewedIds.has(id) && !review.disputed(id) && !nu.staleChronology(id));
+assert.equal(defaultRows.length, 736);
+assert.equal(manifest.traceParity.defaultTraceEvents, defaultRows.length);
+function chain(index, rows = defaultRows) {
   const result = [];
-  for (let position = 1; position < defaultRows.length; position++) {
-    const a = defaultRows[position - 1], b = defaultRows[position], gap = Math.abs(b[3] - a[3]);
-    if (gap > 2) continue;
+  for (let position = 1; position < rows.length; position++) {
+    const a = rows[position - 1], b = rows[position], gap = Math.abs(b[3] - a[3]);
+    if (gap > 2 || rows === defaultRows && review.sameAccount(a[0], b[0])) continue;
     result.push(chronology.orientSegment(index, { traceId: a[0] + "->" + b[0], fromEventId: a[0], toEventId: b[0],
       from: [a[1], a[2]], to: [b[1], b[2]], fromSortOrdinal: a[3], toSortOrdinal: b[3], gapDays: gap,
       bucket: { key: gap <= 1 ? "gap_le_1" : "gap_le_2" } }));
@@ -105,11 +119,12 @@ function chain(index) {
 }
 const initialTraces = chain(scopedIndex), completeTraces = chain(globalIndex);
 assert.deepEqual(initialTraces, completeTraces, "Initial and complete views retain identical endpoints, gap bucket, orientation, and chronology basis");
-assert.equal(initialTraces.length, 769, "721 observed render segments are a viewport count, not the raw window population");
+assert.equal(chain(scopedIndex, rawRows).length, 769, "721 observed render segments are a viewport count, not the raw window population");
+assert.equal(initialTraces.length, 735);
 assert.equal(hash(JSON.stringify(initialTraces.map(t => [t.fromEventId, t.toEventId, t.gapDays, t.chronology.status]))), manifest.traceParity.endpointsSha256);
 assert.deepEqual(directions.summarizeDirections(initialTraces), manifest.traceParity.directions);
 assert.deepEqual(directions.summarizeDirections(initialTraces), directions.summarizeDirections(completeTraces), "Radar counts and all eight direction sectors match the complete source");
-assert.equal(manifest.traceParity.directions.orderedSegments, 263);
-assert.equal(manifest.traceParity.directions.unorderedSegments, 504);
-assert.equal(manifest.traceParity.directions.excludedCounts.zeroDistance, 2);
+assert.equal(manifest.traceParity.directions.orderedSegments, 272);
+assert.equal(manifest.traceParity.directions.unorderedSegments, 462);
+assert.equal(manifest.traceParity.directions.excludedCounts.zeroDistance, 1);
 console.log("Progressive profile pins, current effective catalog scope, all encounter annotations, packed endpoint order, source-backed chronology and radar parity pass.");

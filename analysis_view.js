@@ -1314,9 +1314,14 @@
       "gate_id", "gate_label", "readiness_status", "applicability", "input_n", "passed_n", "failed_n", "unknown_n", "policy_id", "evidence_hash", "reason_codes", "duration_bin", "duration_measurement_class", "duration_release_id", "duration_assessment_lane", "reporting_delay_bin", "reporting_delay_measurement_class", "reporting_delay_release_id", "reporting_delay_assessment_lane", "time_of_day_bin", "time_of_day_measurement_class", "time_of_day_release_id", "time_of_day_assessment_lane", "witness_count_bin", "witness_count_measurement_class", "witness_count_release_id", "witness_count_assessment_lane", "color_category", "color_measurement_class", "color_release_id", "color_assessment_lane", "coordinate_quality_bin", "coordinate_measurement_class", "coordinate_release_id", "coordinate_assessment_lane",
       "geography_country", "geography_macroregion", "geography_assignment_source", "geography_assignment_confidence", "geography_boundary_status", "geography_unknown_status", "geography_source_mix", "geography_assignment_provenance",
     ];
+    const summary = metadata.summary || {};
+    columns.push("counting_unit", "matched_records", "retained_records", "withheld_copies", "linked_accounts",
+      "unresolved_pointers", "location_flags", "date_holds", "mapped_records", "mapped_share", "by_source", "date_policy", "coordinate_policy");
     const exportRows = rows.length ? rows : [{ section: "metadata", label: "No evidence rows" }];
-    return [columns.join(",")].concat(exportRows.map(function (row) {
-      const value = Object.assign({
+    // Reuse identical serialized metadata across the evidence table. A large
+    // pinned selection can contain many thousands of IDs. Write that snapshot
+    // once when repeating it would dominate the entire file.
+    const shared = {
         schema_version: metadata.schemaVersion,
         generated_at: metadata.generatedAt,
         analysis_mode: metadata.analysisMode,
@@ -1325,8 +1330,21 @@
         package_estimator_version: metadata.estimatorVersion,
         filter_snapshot: metadata.filterSnapshot,
         package_artifact_hashes: metadata.artifactHashes,
-      }, row);
-      return columns.map(function (column) { return csvCell(value[column]); }).join(",");
+        counting_unit: summary.unitLabel, matched_records: summary.matchedRecords, retained_records: summary.activeCount,
+        withheld_copies: summary.withheldCopies, linked_accounts: summary.linkedAccounts,
+        unresolved_pointers: summary.unresolvedRecords, location_flags: summary.disputedLocations, date_holds: summary.dateHolds,
+        mapped_records: summary.mappedCount, mapped_share: summary.mappedShare, by_source: summary.bySource,
+        date_policy: summary.datePolicy, coordinate_policy: summary.coordinatePolicy,
+    };
+    const cells = Object.fromEntries(Object.entries(shared).map(([key, value]) => [key, csvCell(value)]));
+    const singleSnapshot = cells.filter_snapshot.length * exportRows.length > 32 * 1024 * 1024;
+    columns.push("filter_snapshot_storage");
+    cells.filter_snapshot_storage = singleSnapshot ? "first_data_row" : "every_row";
+    return [columns.join(",")].concat(exportRows.map(function (row, index) {
+      return columns.map(function (key) {
+        if (singleSnapshot && index && key === "filter_snapshot") return "";
+        return Object.prototype.hasOwnProperty.call(row, key) ? csvCell(row[key]) : cells[key] || "";
+      }).join(",");
     })).join("\r\n");
   }
 
@@ -2774,6 +2792,8 @@
       this._listen(this.els.animalInclude, "click", () => this._requestContextLayerChange("animals"));
       this._listen(this.els.cropView, "click", (event) => this._handleContextView(event, "crops", "analysis-crop-context"));
       this._listen(this.els.animalView, "click", (event) => this._handleContextView(event, "animals", "analysis-animal-context"));
+      const zip = this.document.getElementById("analysis-export-compress");
+      if (zip && typeof this.documentView?.CompressionStream === "function") zip.parentNode.hidden = false;
       this._listen(this.els.exportJson, "click", () => this._exportEvidence("json"));
       this._listen(this.els.exportCsv, "click", () => this._exportEvidence("csv"));
       this._listen(this.document.getElementById("analysis-collections-open"), "click", () => this._requestCollectionStudy());
@@ -2967,6 +2987,7 @@
       const previousSectionId = this.activeSectionId;
       if (previousSectionId !== sectionId) this._closeEncounterReports();
       this.activeSectionId = sectionId;
+      this._syncAnalysisStatus();
       this.sectionEntries.forEach(function (entry) {
         const active = entry.id === sectionId;
         if (entry.link.classList) entry.link.classList.toggle("is-active", active);
@@ -2991,9 +3012,13 @@
           source: cleanText(options && options.source, "navigation"),
         });
       }
-      if (sectionId === "analysis-section-geography") this._requestGeography("section-visible");
+      // An explicit tab selection can retry a failed request. Passive scroll and render events cannot.
+      const userRetry = ["section-link", "section-keyboard"].includes(options?.source);
+      if (sectionId === "analysis-section-geography" && (previousSectionId !== sectionId || userRetry || this.sectionStates?.geography !== "error")) {
+        this._requestGeography("section-visible");
+      }
       if (["analysis-section-spatial", "analysis-section-crops", "analysis-section-animals", "analysis-section-facilities", "analysis-section-context"].indexOf(sectionId) !== -1) {
-        this._requestSpatialEvidence("section-visible");
+        if (previousSectionId !== sectionId || userRetry || this.sectionStates?.spatial !== "error") this._requestSpatialEvidence("section-visible");
       }
       if (previousSectionId !== sectionId) {
         if (this.renderPending) this._cancelActiveRenderScope();
@@ -3123,8 +3148,24 @@
               : (state === "loading" ? "Loading evidence inventory and relationship checks…" : "Evidence inventory loaded. Select a lane to inspect its permitted use and requirements."))
             : (state === "error" ? "Geography evidence could not be loaded. Select Geography to retry."
               : (state === "loading" ? "Loading country-level geography evidence…" : "Country-level geography evidence ready."));
-        status.textContent = cleanText(messageValue, fallback);
+        const recovery = this.document.getElementById("analysis-section-recovery");
+        status.textContent = state === "error" && recovery
+          ? "This section is missing required evidence. Use the retry button above the results."
+          : cleanText(messageValue, fallback);
+        if (state === "error" && !recovery) {
+          const retry = this._element("button", "secondary-button", "Retry " + section);
+          retry.type = "button";
+          retry.addEventListener("click", () => {
+            if (section === "geography") this._requestGeography("retry");
+            else if (section === "spatial") this._requestSpatialEvidence("retry");
+            else this.callbacks.onRetryAnalysis?.();
+          });
+          status.appendChild(retry);
+        }
       }
+      if (!this.sectionStates) this.sectionStates = {};
+      this.sectionStates[section] = state;
+      this._syncAnalysisStatus();
       return { section, state, message: status ? status.textContent : cleanText(messageValue) };
     }
 
@@ -3203,14 +3244,12 @@
     }
 
     _exportEvidence(format) {
-      if (!this.latestResult) return null;
-      // Export the snapshot that produced this rendered result, including
-      // when the shared controls already describe a newer pending cohort.
+      if (!this.latestResult || (format === "csv" ? this.els.exportCsv : this.els.exportJson)?.disabled) return null;
       const evidencePackage = buildEvidencePackage(this.latestResult, this.latestMeta);
       const normalizedFormat = format === "csv" ? "csv" : "json";
       const text = normalizedFormat === "csv"
         ? evidencePackageToCsv(evidencePackage)
-        : JSON.stringify(evidencePackage, null, 2);
+        : JSON.stringify(evidencePackage);
       const exportValue = {
         format: normalizedFormat,
         filename: "ufo-timeline-analysis-evidence." + normalizedFormat,
@@ -3224,15 +3263,40 @@
       }
       const view = this.documentView;
       if (!view || typeof view.Blob !== "function" || !view.URL || typeof view.URL.createObjectURL !== "function" || !this.document.body) return exportValue;
-      const url = view.URL.createObjectURL(new view.Blob([text], { type: exportValue.mimeType }));
-      const anchor = this.document.createElement("a");
-      anchor.href = url;
-      anchor.download = exportValue.filename;
-      this.document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      view.setTimeout(function () { view.URL.revokeObjectURL(url); }, 0);
-      return exportValue;
+      const notice = this.document.getElementById("analysis-export-status");
+      const notify = message => {
+        if (!notice) return;
+        notice.hidden = !message;
+        notice.textContent = message;
+      };
+      const save = (blob, name) => {
+        const url = view.URL.createObjectURL(blob);
+        const anchor = this.document.createElement("a");
+        anchor.href = url;
+        anchor.download = name;
+        this.document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        view.setTimeout(function () { view.URL.revokeObjectURL(url); }, 1000);
+      };
+      const blob = new view.Blob([text], {type: exportValue.mimeType});
+      const compress = this.document.getElementById("analysis-export-compress");
+      if (!compress?.checked || typeof view.CompressionStream !== "function") {
+        notify("");
+        save(blob, exportValue.filename);
+        return exportValue;
+      }
+      this.exportPending = true;
+      this._syncAnalysisStatus();
+      notify("Compressing " + normalizedFormat.toUpperCase() + "…");
+      return Promise.resolve().then(() => {
+        const stream = blob.stream().pipeThrough(new view.CompressionStream("gzip"));
+        return new view.Response(stream, {headers: {"Content-Type":"application/gzip"}}).blob();
+      }).then(compressed => {
+        save(compressed, exportValue.filename + ".gz");
+        notify("Prepared " + (compressed.size / 1048576).toFixed(2) + " MiB compressed. Extract before opening.");
+      }).catch(() => notify("Compression failed. Uncheck compression and try again."))
+        .finally(() => { this.exportPending = false; this._syncAnalysisStatus(); });
     }
 
     _handleTabKeydown(event) {
@@ -3253,6 +3317,71 @@
       this.setActiveView(nextIndex === 1 ? "analysis" : "map", { source: "keyboard" });
     }
 
+    setEvidenceLoadState(label, state, sections, retry) {
+      this.evidenceLoads ||= new Map();
+      if (state === "ready") this.evidenceLoads.delete(label);
+      else this.evidenceLoads.set(label, { label, state, sections, retry });
+      this._syncAnalysisStatus();
+    }
+
+    _syncSectionRecovery(failure) {
+      const box = this.document?.getElementById?.("analysis-section-recovery");
+      if (!box) return;
+      if (!failure) {
+        if (!box.hidden) { box.hidden = true; box.textContent = ""; }
+        this.retryLabel = "";
+        return;
+      }
+      if (!box.hidden && this.retryLabel === failure.label) return;
+      this.retryLabel = failure.label;
+      const button = this._element("button", "secondary-button", "Retry " + failure.label);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        if (failure.retry) failure.retry().catch(() => {});
+        else if (failure.label === "geography") this._requestGeography("retry");
+        else if (failure.label === "spatial") this._requestSpatialEvidence("retry");
+        else this.callbacks.onRetryAnalysis?.();
+      });
+      box.textContent = "Could not load " + failure.label + " data. Exports for this section are paused. ";
+      box.appendChild(button);
+      box.hidden = false;
+    }
+
+    _syncAnalysisStatus(reason) {
+      if (!this.els) return;
+      const section = (this.activeSectionId || "").replace(/^analysis-section-/, "");
+      const phase = this.els.computationStatus?.getAttribute("data-phase") || "idle";
+      const required = [section];
+      if (["crops", "animals", "facilities", "context"].includes(section)) required.push("spatial");
+      if (["crops", "animals", "facilities"].includes(section)) required.push("context");
+      const pending = required.map(label => ({label, state: this.sectionStates?.[label]}));
+      for (const item of (this.evidenceLoads || new Map()).values()) {
+        if (item.sections.includes(section)) pending.push(item);
+      }
+      const failure = pending.find(item => item.state === "error");
+      const local = failure ? "error" : pending.some(item => item.state === "loading") ? "loading" : "";
+      this._syncSectionRecovery(failure);
+      const error = this.analysisState === "error" || phase === "error";
+      const updating = this.renderPending || this.analysisState === "loading" || !["ready", "idle"].includes(phase);
+      const disabled = !!this.exportPending || !this.latestResult || error || updating || ["error", "loading"].includes(local);
+      for (const button of [this.els.exportJson, this.els.exportCsv]) if (button) button.disabled = disabled;
+      if (!this.analysisEnabled) {
+        if (reason) this.els.tabStatus.textContent = reason;
+        return;
+      }
+      let text = "Analysis available";
+      if (this.activeView === "analysis") {
+        if (section === "landing-sites") text = "Landing site catalog";
+        else if (error) text = "Analysis failed. Retry below.";
+        else if (local === "error") text = "Section failed. Retry below.";
+        else if (phase === "inference") text = "Calculating adjusted results…";
+        else if (local === "loading" || updating) text = "Updating analysis…";
+        else if (this.analysisState === "empty") text = "No matching reports";
+        else if (this.latestResult) text = "Analysis ready";
+      }
+      if (this.els.tabStatus.textContent !== text) this.els.tabStatus.textContent = text;
+    }
+
     setAnalysisEnabled(enabled, reason) {
       const nextEnabled = Boolean(enabled);
       this.analysisEnabled = nextEnabled;
@@ -3261,9 +3390,7 @@
       this.els.analysisTab.title = nextEnabled
         ? "Open statistical analysis for the active filters."
         : cleanText(reason, "Analysis becomes available when the core catalog is ready.");
-      this.els.tabStatus.textContent = nextEnabled
-        ? "Analysis is ready."
-        : cleanText(reason, "Analysis is waiting for the core catalog.");
+      this._syncAnalysisStatus(reason);
       if (!nextEnabled && this.activeView === "analysis") {
         this.setActiveView("map", { source: "availability" });
       }
@@ -3279,6 +3406,7 @@
       if (!changed && !config.force) return true;
 
       this.activeView = nextView;
+      this._syncAnalysisStatus();
       const mapActive = nextView === "map";
       this.els.mapTab.setAttribute("aria-selected", mapActive ? "true" : "false");
       this.els.mapTab.setAttribute("tabindex", mapActive ? "0" : "-1");
@@ -3378,6 +3506,7 @@
 
     _syncAnalysisStateVisibility() {
       const showCaseCatalog = this.activeSectionId === "analysis-section-landing-sites";
+      if (showCaseCatalog && typeof window !== "undefined") window.UfoIntegrityView?.loadLandingCatalog();
       const hideContent = this.analysisState !== "ready" && !showCaseCatalog;
       this.els.stateRegion.hidden = this.analysisState === "ready" || showCaseCatalog;
       this.els.content.hidden = hideContent;
@@ -3386,6 +3515,7 @@
 
     _applyAnalysisState(nextState, message) {
       this.analysisState = nextState;
+      this._syncAnalysisStatus();
       const cards = [this.els.loading, this.els.empty, this.els.error];
       const stateCard = nextState === "loading"
         ? this.els.loading
@@ -3420,7 +3550,7 @@
       const phase = status.getAttribute("data-phase");
       const hidden = !phase || phase === "idle" || phase === "ready" || this.activeSectionId === "analysis-section-landing-sites";
       status.hidden = hidden;
-      if (this.els.content) this.els.content.setAttribute("aria-busy", hidden ? "false" : "true");
+      if (this.els.content) this.els.content.setAttribute("aria-busy", hidden || phase === "error" ? "false" : "true");
     }
 
     setComputationPhase(phaseValue, messageValue) {
@@ -3430,7 +3560,14 @@
       status.setAttribute("data-phase", phase);
       status.textContent = phase === "idle" || phase === "ready"
         ? "" : cleanText(messageValue, "Analysis computation is continuing off the main thread.");
+      if (phase === "error") {
+        const retry = this._element("button", "secondary-button", "Retry analysis");
+        retry.type = "button";
+        retry.addEventListener("click", () => this.callbacks.onRetryAnalysis?.());
+        status.appendChild(retry);
+      }
       this._syncComputationVisibility();
+      this._syncAnalysisStatus();
       return phase;
     }
 
@@ -3632,6 +3769,22 @@
 
     updateCohortSummary(summary) {
       const normalized = normalizeSummary(summary);
+      const banner = this.document.getElementById("analysis-review-summary");
+      if (banner && summary) {
+        const mapped = normalized.activeCount ? (100 * normalized.mappedCount / normalized.activeCount).toFixed(1) + "% mapped" : "No matches";
+        const qty = (v, word, plural = word + "s") => formatCount(v || 0) + " " + (v === 1 ? word : plural);
+        banner.textContent = qty(normalized.activeCount, "record") +
+          (summary.accountMode ? " after account matching" : "") + " · " + mapped +
+          " · " + qty(summary.withheldCopies, "linked copy", "linked copies") + " omitted";
+        this.document.getElementById("analysis-review-details").textContent =
+          qty(summary.matchedRecords ?? normalized.activeCount, "record") + " matched before account selection. " +
+          "The retained set includes " + qty(summary.linkedAccounts, "linked account") + ", " +
+          qty(summary.unresolvedRecords, "unresolved source pointer") + ", " +
+          qty(summary.disputedLocations, "location warning") + " and " + qty(summary.dateHolds, "date warning") +
+          ". These categories overlap. Separate accounts can still describe the same event.";
+        this.document.getElementById("analysis-review-sources").textContent = Object.entries(summary.bySource || {})
+          .map(([source, n]) => (source === "phenomenainon_updb" ? "UPDB" : source.toUpperCase()) + " " + formatCount(n)).join(" · ");
+      }
       const values = {
         activeCount: formatCount(normalized.activeCount),
         referenceCount: formatCount(normalized.referenceCount),
@@ -7799,8 +7952,7 @@
       const payload = isObject(result) ? result : {};
       this.latestResult = payload;
       this.latestMeta = isObject(metaOverrides) ? Object.assign({}, metaOverrides) : {};
-      if (this.els.exportJson) this.els.exportJson.disabled = false;
-      if (this.els.exportCsv) this.els.exportCsv.disabled = false;
+      this._syncAnalysisStatus();
       const summaryInput = Object.assign(
         {},
         isObject(payload.summary) ? payload.summary : {},
@@ -7915,7 +8067,7 @@
         },
       }));
       spatialJobs.push(() => {
-        if (this.els.spatialStatus) this.els.spatialStatus.textContent = data.spatialStatus
+        if (this.els.spatialStatus && !this.sectionStates?.spatial) this.els.spatialStatus.textContent = data.spatialStatus
           ? humanizeEvidenceReason(data.spatialStatus)
           : "Spatial evidence is associative, point-based, uncertainty-aware, and never uses chronology connectors.";
       });

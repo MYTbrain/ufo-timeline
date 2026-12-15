@@ -174,7 +174,7 @@ class SearchReleaseTests(unittest.TestCase):
                 release.validate_refresh(previous, bad)
         bad = copy.deepcopy(candidate)
         bad["uploads"].append({"key": "releases/unreviewed/private"})
-        with self.assertRaisesRegex(ValueError, "reviewed search index"):
+        with self.assertRaisesRegex(ValueError, "Immutable uploads may only add reviewed search or context recovery objects"):
             release.validate_refresh(previous, bad)
         for extra_page in ["data/search/text_000.pack", "data/search/ids.json.gz", "private/source_pins.json"]:
             bad = copy.deepcopy(candidate)

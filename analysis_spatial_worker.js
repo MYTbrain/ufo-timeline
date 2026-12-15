@@ -1,7 +1,24 @@
 (function () {
   "use strict";
 
-  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-10-20-animal-time-v1";
+  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.1";
+
+  function contextSelection(layers) {
+    const filter = layers || {};
+    if ((!filter.cropRole || filter.cropRole === "all") && (!filter.animalRole || filter.animalRole === "all")) return null;
+    if (!self.UfoContextReview) {
+      importScripts("./context_review_data.js?v=" + ANALYSIS_RUNTIME_CACHE_KEY, "./context_review.js?v=" + ANALYSIS_RUNTIME_CACHE_KEY);
+    }
+    return self.UfoContextReview;
+  }
+  function selectedNeighbors(rows, layers) {
+    const api = contextSelection(layers);
+    if (api) return api.neighbors(rows, layers);
+    if (layers && (layers.cropCirclesEnabled === false || layers.animalMutilationsEnabled === false)) {
+      return rows.filter(row => row[0] === 1 ? layers.cropCirclesEnabled !== false : layers.animalMutilationsEnabled !== false);
+    }
+    return rows;
+  }
 
   let spatialApi = self.UfoAnalysisSpatial || null;
   let executionEpoch = 0;
@@ -83,7 +100,7 @@
         spatialPoints: artifacts.spatialPoints,
         configurationPoints: artifacts.configurationPoints,
         configurationEdges: artifacts.configurationEdges,
-        contextNeighbors: artifacts.contextNeighbors,
+        contextNeighbors: selectedNeighbors(artifacts.contextNeighbors, message.contextLayers),
         facilities: artifacts.facilities,
         relationships: artifacts.relationships,
         codebooks: artifacts.codebooks,

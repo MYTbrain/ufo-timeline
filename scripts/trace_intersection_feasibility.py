@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+import gzip
 import hashlib
 import json
 import math
@@ -336,14 +337,23 @@ def _inverse_codebook(values: Sequence[str]) -> dict[int, str]:
     return {index: str(value) for index, value in enumerate(values)}
 
 
+def read_projection(path: Path, artifact: Mapping[str, Any]) -> list[list[Any]]:
+    data = path.read_bytes()
+    if path.suffix == ".gz":
+        if hashlib.sha256(data).hexdigest() != artifact["gzipSha256"]:
+            raise ValueError(f"Compressed spatial projection hash mismatch for {path.name}")
+        data = gzip.decompress(data)
+    if hashlib.sha256(data).hexdigest() != artifact["sha256"]:
+        raise ValueError(f"Spatial projection hash mismatch for {path.name}")
+    return json.loads(data)
+
+
 def load_qualified_points(points_path: Path, manifest: Mapping[str, Any]) -> dict[int, QualifiedPoint]:
     artifact = manifest["artifacts"]["ufoSpatialPoints"]
     schema = list(artifact["rowSchema"])
-    rows = json.loads(points_path.read_text(encoding="utf-8"))
+    rows = read_projection(points_path, artifact)
     if len(rows) != int(artifact["rowCount"]):
         raise ValueError("ufo spatial point row count does not match the manifest")
-    if _sha256(points_path) != artifact["sha256"]:
-        raise ValueError("ufo spatial point hash does not match the manifest")
 
     fields = {name: index for index, name in enumerate(schema)}
     codes = manifest["codes"]["ufoSpatialPoints"]
@@ -376,11 +386,9 @@ def load_neighbor_connectors(
 ) -> tuple[list[Connector], dict[str, int]]:
     artifact = manifest["artifacts"]["ufoPointNeighbors"]
     schema = list(artifact["rowSchema"])
-    rows = json.loads(neighbors_path.read_text(encoding="utf-8"))
+    rows = read_projection(neighbors_path, artifact)
     if len(rows) != int(artifact["rowCount"]):
         raise ValueError("ufo point-neighbor row count does not match the manifest")
-    if _sha256(neighbors_path) != artifact["sha256"]:
-        raise ValueError("ufo point-neighbor hash does not match the manifest")
 
     fields = {name: index for index, name in enumerate(schema)}
     counters: Counter[str] = Counter()

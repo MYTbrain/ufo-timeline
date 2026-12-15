@@ -43,7 +43,7 @@ function extractControlBlock(signature, occurrence = "first") {
 }
 
 function loadFunctions(names, overrides) {
-  const context = vm.createContext({ Array, Boolean, JSON, Map, Math, Number, Object, Set, String, ENCOUNTERS: encounters, ...overrides });
+  const context = vm.createContext({ els: {}, SOURCE_COORDINATE_VALUES: new Set(["raw_latlong", "source_provided"]), CATALOG_REVIEW: require("../catalog_integrity.js"), Array, Boolean, JSON, Map, Math, Number, Object, Set, String, ENCOUNTERS: encounters, ...overrides });
   vm.runInContext(names.map(extractFunction).join("\n"), context);
   return context;
 }
@@ -182,10 +182,10 @@ assert.equal(harness.state.regionSelection.shapes[0].radiusMeters, kecksberg.rad
 assert.equal(harness.runtime.famousCaseShapeId, harness.state.regionSelection.shapes[0].id);
 assert.equal(harness.els.keywordInput.value, "existing research query", "case navigation does not trigger a full-corpus keyword search");
 harness.context.renderFamousCaseResultsSummary();
-assert.ok(harness.els.famousCaseDetails.innerHTML.includes(escapeHtml(kecksberg.name)), "the compact left control retains the selected case name");
-assert.match(harness.els.famousCaseDetails.innerHTML, /data-clear-famous-case/);
-assert.ok(!harness.els.famousCaseDetails.innerHTML.includes(escapeHtml(kecksberg.description)), "case background appears in Results without duplicating it in the left controls");
-assert.ok(!/famous-case-(?:location|dates|scope|trace-status|sources)|data-fit-famous-case-traces/.test(harness.els.famousCaseDetails.innerHTML), "the left case control stays compact");
+assert.ok(harness.els.filterFamousCases.value === kecksberg.id && harness.els.filterFamousCases.innerHTML.includes(escapeHtml(kecksberg.name)), "the compact left control retains the selected case name");
+assert.match(harness.els.filterFamousCases.innerHTML, /Clear case preset/);
+assert.ok(!harness.els.filterFamousCases.innerHTML.includes(escapeHtml(kecksberg.description)), "case background appears in Results without duplicating it in the left controls");
+assert.ok(!/famous-case-(?:location|dates|scope|trace-status|sources)|data-fit-famous-case-traces/.test(harness.els.filterFamousCases.innerHTML), "the left case control stays compact");
 assert.match(harness.els.resultsFamousCaseSummary.innerHTML, /Candidate reports, not verified case matches/);
 assert.match(harness.els.resultsFamousCaseSummary.innerHTML, /1 same-day connection/);
 assert.match(harness.els.resultsFamousCaseSummary.innerHTML, /data-fit-famous-case-traces/);
@@ -209,7 +209,7 @@ assert.equal(harness.state.regionSelection.direction, "both");
 assert.equal(harness.state.regionSelection.drawingActive, false, "clear restores the prior filter without resuming pointer drawing");
 assert.equal(harness.state.analysisCountryAreaFilter, "Canada");
 assert.equal(harness.runtime.famousCasePreviousSelection, null);
-assert.equal(harness.els.famousCaseDetails.hidden, true);
+assert.equal(harness.els.filterFamousCases.value, "");
 harness.context.renderFamousCaseResultsSummary();
 assert.equal(harness.els.resultsFamousCaseSummary.hidden, true);
 assert.equal(harness.els.resultsFamousCaseSummary.innerHTML, "", "explicit Clear removes the case context from Results");
@@ -273,7 +273,7 @@ assert.deepEqual([caseSummary.state.timeRangeStartOrdinal, caseSummary.state.tim
 assert.equal(caseSummary.state.regionSelection.shapes[0].id, "user-area");
 assert.equal(caseSummary.state.traceMode, "off");
 assert.equal(caseSummary.state.traceBucketVisibility.gap_le_1, false);
-assert.equal(caseSummary.els.famousCaseDetails.hidden, true);
+assert.equal(caseSummary.els.filterFamousCases.value, "");
 assert.equal(summaryPanel.hidden, true);
 assert.equal(summaryPanel.innerHTML, "");
 assert.equal(caseSummary.runtime.famousCaseResultsDetailsOpen, false);
@@ -631,7 +631,7 @@ function caseConnectionsHarness() {
     "eventMatchesTimeRange", "shortestLongitudeDelta", "shortestWrappedSegment",
     "worldIndicesNearReferenceLongitude", "wrappedLongitudesNearReference", "pointInsideRectangleShape",
     "localProjectedMeters", "pointInsideCircleShape", "pointInsideRegionShape", "pointInsideAnyRegionShape",
-    "buildFamousCaseTraceSegments", "currentSelectableTraceSegments", "currentChronologicalNeighborhoodIndex",
+    "reviewedCaseConnections", "eventHasExactDateEvidence", "nullableCatalogNumber", "buildFamousCaseTraceSegments", "currentSelectableTraceSegments", "currentChronologicalNeighborhoodIndex",
     "computeRegionSelectionResult", "traceLinkedVisibilityAffectsRendering",
   ], {
     state, runtime, TRACE_NEIGHBORHOOD: neighborhood, TRACE_DIRECTIONS: directions, TRACE_CHRONOLOGY: chronology, performance,
@@ -704,7 +704,7 @@ const resultsEls = {
   resultList: { innerHTML: "", scrollTop: 0, classList: { remove: noOp }, removeAttribute: noOp, setAttribute: noOp },
 };
 Object.assign(resultsContext, {
-  els: resultsEls, PLAYBACK_PERFORMANCE: playbackPerformance, RESULTS_RENDER_BATCH: 60, escapeHtml, formatNumber: String,
+  window: { UfoIntegrityView: { badges: () => "" } }, els: resultsEls, PLAYBACK_PERFORMANCE: playbackPerformance, RESULTS_RENDER_BATCH: 60, escapeHtml, formatNumber: String,
   document: { getElementById: () => null },
   currentRegionSelectionResult: () => resultsContext.computeRegionSelectionResult(),
   regionSelectionAffectsRendering: () => true,
@@ -802,7 +802,7 @@ function directionHarness(inputSegments, projectionScale = 1) {
   const L = { point: (x, y) => ({ x, y }), polyline: (points, options) => layer("line", points, options), marker: (point, options) => layer("badge", point, options), divIcon: options => options };
   const context = loadFunctions([
     "currentAreaDirectionSummary", "renderAreaDirectionSummary", "neighborhoodArrowAngle", "neighborhoodPointAlongCopy", "neighborhoodBadgePosition", "renderChronologicalNeighborhoodBadge", "renderChronologicalNeighborhoodOverlay", "encounterTraceScopeKey",
-    "closeChronologicalNeighborhoodInspector", "currentUnorderedConnectionGroups", "renderChronologicalNeighborhoodInspector", "selectNeighborhoodReportLink", "chronologicalNeighborhoodEndpointLabel", "chronologicalNeighborhoodDateLabel", "traceChronologyClockLabel",
+    "closeChronologicalNeighborhoodInspector", "currentUnorderedConnectionGroups", "eventHasSourceCoordinateEvidence", "renderChronologicalNeighborhoodInspector", "selectNeighborhoodReportLink", "chronologicalNeighborhoodEndpointLabel", "chronologicalNeighborhoodDateLabel", "traceChronologyClockLabel",
   ], {
     runtime, state, els, L, TRACE_DIRECTIONS: directions, TRACE_NEIGHBORHOOD: neighborhood, TRACE_CHRONOLOGY: chronology,
     CRAFT_TYPE_COLORS: {}, CHRONOLOGICAL_NEIGHBORHOOD_OUTLINE_COLOR: "#111", CHRONOLOGICAL_NEIGHBORHOOD_LIGHT_OUTLINE_COLOR: "#eee", clamp, escapeHtml, formatNumber: String,

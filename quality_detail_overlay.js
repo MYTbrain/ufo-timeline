@@ -170,6 +170,7 @@
     return Object.assign({}, event, displayType, {
       lat: 56.76, lon: -3.99, has_coordinates: true, location_precision: "approximate",
       coordinate_source: "reviewed_locality_reference", location_reference: calvineReference,
+      geography_display_only: calvineReference.evidence_id,
     });
   }
 
