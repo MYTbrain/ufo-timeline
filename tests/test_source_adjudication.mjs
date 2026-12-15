@@ -168,7 +168,13 @@ test("clock review protects the prior Vegas ruling, corrects date order and keep
   assert.deepEqual(period.date_review.intervals,[["2023-01-10","2023-02-14"]]);
   assert.equal(packet.chronology.filter(r=>r[4].startsWith("0000-")).length,58);
   for (const r of packet.chronology) {
-    const event = review.apply(raw(r));
+    const center = review.centerFor(r[0]);
+    const event = review.apply(center ? {...raw(r),lat:center.lat,lon:center.lon,has_coordinates:true,
+      coordinate_source:"geocoded",location_precision:"city"} : raw(r));
+    if (center) {
+      assert.equal(event.location_precision,center.precision);
+      assert.equal(review.workerFields(event).indexedAreaCenter,true);
+    }
     assert.ok(!event.sort_date_iso?.startsWith("0000-"));
     if (r[7]==="hold") assert.ok(!event.sort_date_iso && !event.date_iso && !event.playback_sort_key);
   }
@@ -176,9 +182,9 @@ test("clock review protects the prior Vegas ruling, corrects date order and keep
 
 test("account comparison respects singletons, location preference, and identical coordinate ties", () => {
   const favored = notes.decisions.pairs.filter(row=>row[2]==="copy_place");
-  assert.equal(favored.length,122);
+  assert.equal(favored.length,190);
   assert.equal(notes.decisions.pairs.filter(p=>p[7]).length,93);
-  assert.equal(accounts.pairs.filter(p=>p[2]&1).length,4232);
+  assert.equal(accounts.pairs.filter(p=>p[2]&1).length,7696);
   for (const [i,j] of favored) {
     const a={event_id:i}, b={event_id:j};
     assert.equal(review.disputed(i) && review.disputed(j),true);
@@ -197,17 +203,24 @@ test("new reference separations distinguish confirmed copies from unconfirmed po
   const view=ctx.UfoIntegrityView;
   const marked = (i,j) => review.placeFor(i)?.ref || review.placeFor(j)?.ref;
   const known=accounts.pairs.filter(([i,j,,x,y,gap])=>gap>=100 && marked(i,j));
-  assert.equal(known.length,258);
-  assert.equal(notes.decisions.pointerGaps.length,118);
+  assert.equal(known.length,376);
+  assert.equal(notes.decisions.pointerGaps.length,187);
+  assert.equal(notes.decisions.pointerGaps.filter(([i,j])=>review.disputed(i)&&review.disputed(j)).length,142);
+  assert.equal(notes.decisions.pointerGaps.filter(([i,j])=>review.centerFor(i)||review.centerFor(j)).length,34);
   for (const [i,j,km] of notes.decisions.pointerGaps) {
-    assert.ok(marked(i,j) && !review.strong(review.link(i)));
+    assert.ok(!marked(i,j) && !review.strong(review.link(i)));
     assert.equal(review.select([{event_id:i},{event_id:j}],true).kept.length,2);
     for (const id of [i,j]) {
-      assert.equal(review.disputed(id),true);
+      if (review.comparisonFor(id).verified) assert.equal(review.disputed(id),true);
       const e={event_id:id};
       assert.equal(review.describe(e).locationGapKm,km);
-      assert.match(view.csvRow(e,false),/unconfirmed_reference_gap/);
-      assert.match(view.evidence(e,()=>null,()=>""),/distance between the actual observation sites is unknown/);
+      if (review.centerFor(i) || review.centerFor(j)) {
+        assert.match(view.csvRow(e,false),/unconfirmed_reference_gap/);
+        assert.match(view.evidence(e,()=>null,()=>""),/distance between the actual observation sites is unknown/);
+      } else {
+        assert.ok(!view.csvRow(e,false).includes("unconfirmed_reference_gap"));
+        assert.match(view.evidence(e,()=>null,()=>""),/catalog markers are about/);
+      }
     }
   }
   for (const [i,j] of known) {
@@ -216,7 +229,8 @@ test("new reference separations distinguish confirmed copies from unconfirmed po
   }
   const evidence = id => view.evidence({event_id:id},()=>null,()=>"");
   assert.match(evidence(2418493782558048),/despite different source dates/);
-  assert.match(evidence(2877488105523664),/source date fields conflict/);
+  assert.match(evidence(2877488105523664),/imported date fields differ/);
+  assert.equal(review.comparisonFor(2877488105523664).precision,"unknown");
 });
 
 test("comparison readings preserve source fields, reject misaligned text and escape all fragments", () => {
@@ -293,7 +307,7 @@ test("verified republications stay traceable to both source rows and respect act
   const view=ctx.UfoIntegrityView;
   const matched=accounts.pairs.filter(p=>review.transcriptFor(p[0]));
   assert.equal(matched.length,24809);
-  assert.equal(accounts.pairs.filter(p=>p[6]).length,24849);
+  assert.equal(accounts.pairs.filter(p=>p[6]).length,38391);
   assert.equal(matched.filter(p=>review.transcriptFor(p[0]).separator>0).length,9982);
   assert.equal(matched.filter(p=>review.transcriptFor(p[0]).otherNumber).length,6);
   for (const [i,j] of matched) {
@@ -333,11 +347,11 @@ test("an unsupported first of the month never becomes an exact Wisconsin occurre
     assert.deepEqual(e.date_review.intervals,[["1987-08-01","1987-08-31"]]);
     assert.equal(e.exact_day_eligible,false);
     assert.equal(e.parsed_time_local_minutes,null);
-    assert.equal(review.describe(e).pointer,"different_days");
+    assert.equal(review.describe(e).pointer,"linked");
     assert.ok(review.disputed(e.event_id) && review.workerFields(e).nonExactOccurrence);
   }
   assert.deepEqual(entries.map(e=>review.describe(e).sourceDay),["1987-08-01","1987-06-01"]);
-  assert.equal(review.select(entries,true).kept.length,2);
+  assert.equal(review.select(entries,true).kept.length,1);
 });
 
 test("indexed area centers retain their index slots but do not enter analysis grids", () => {
@@ -348,7 +362,7 @@ test("indexed area centers retain their index slots but do not enter analysis gr
     return {eventId:e.event_id,source:e.source,lat:e.lat,lon:e.lon,precision:e.location_precision,
       mapped:true,coordinateSource:e.coordinate_source,...review.workerFields(e)};
   });
-  assert.equal(records.length,1604);
+  assert.equal(records.length,4727);
   const chunk=w.compactRows(records);
   assert.equal(chunk.displayOnlyGeography?.size||0,0);
   for (const i of records.keys()) {

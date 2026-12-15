@@ -1449,7 +1449,7 @@ def test_default_basemap_uses_the_official_keyless_openstreetmap_endpoint():
     assert "carto.com/attributions" not in deployed_config
     assert "https://www.openstreetmap.org/copyright" in deployed_config
     assert 'rel="preconnect" href="https://tile.openstreetmap.org"' in deployed_index
-    assert "app.js?v=2026-12-14.3" in deployed_index
+    assert "app.js?v=2026-12-14.4" in deployed_index
     assert "Label sizing requires a basemap with a separate label layer" in Path(
         "app.js"
     ).read_text(encoding="utf-8")

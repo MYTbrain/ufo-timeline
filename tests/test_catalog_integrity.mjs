@@ -120,10 +120,11 @@ test("only strong pairs count once and a lone in-area or in-source member surviv
   }
   assert.deepEqual(integrity.select([copy],true).kept,[copy]);
   const conflicts=data.pointers.filter(r=>r.length===4);
-  const wisconsin=conflicts.filter(r=>r[0]===1223812732477553);
-  assert.deepEqual(wisconsin,[[1223812732477553,2632446399501747,"1987-08-01","1987-06-01"]]);
-  assert.equal(conflicts.filter(r=>r[0]!==1223812732477553).length,13);
-  assert.equal(conflicts.length,14);
+  const wisconsin=integrity.link(1223812732477553);
+  assert.deepEqual(wisconsin,[1223812732477553,2632446399501747,0,163635,"1987-08-01",0,1]);
+  assert.equal(integrity.comparisonFor(wisconsin[1]).precision,"month");
+  assert.deepEqual(conflicts,[[295508621922601,4443762468889743,"1970-01-01","1900-01-01"]]);
+  assert.equal(integrity.comparisonFor(conflicts[0][0]).hold,"overlap");
   assert.deepEqual(data.pairs.filter(p => !p[6] && [114565,117307,2914].includes(p[3]))
     .map(p=>[p[3],p[4]]).sort((a,b)=>a[0]-b[0]),
     [[2914,"2004-03-08"],[114565,"2021-03-08"],[117307,"2021-08-13"]]);

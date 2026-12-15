@@ -5,7 +5,7 @@
   const MISSING_ANALYSIS_INDEX = 255;
   const PYTHON_ORDINAL_UNIX_EPOCH = 719163;
   const ANALYSIS_CACHE_LIMIT = 12;
-  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.3";
+  const ANALYSIS_RUNTIME_CACHE_KEY = "2026-12-14.4";
   const ANALYSIS_SPATIAL_RUNTIME_CACHE_KEY = "2026-12-14.1";
   const SOURCE_COORDINATE_VALUES = new Set([
     "raw_latlong", "location_coordinates", "source_coordinates", "source-provided", "source_provided",
@@ -18,6 +18,7 @@
   const accountRepresentatives = new Map();
   const REVIEW = Object.freeze({ disputed: 1, boundary: 2, delayed: 4, interval: 8, unresolved: 16, areaCenter: 32 });
   const occurrenceDayMovedIds = new Set();
+  const occurrenceClockWithheldIds = new Set();
   let encounterEvidenceReady = false;
   let encounterApi = self.UFOEncounterEvidence || null;
 
@@ -543,10 +544,10 @@
         row.mapped === true && row.lat === 56.76 && row.lon === -3.99) return null;
     if (!referenceIndex) {
       if (!self.UfoReferenceIndex && typeof importScripts === "function") {
-        importScripts("./source_reference_index.js?v=2026-12-14.3");
+        importScripts("./source_reference_index.js?v=2026-12-14.4");
       }
       const data = self.UfoReferenceIndex;
-      if (data?.version !== "2026-12-14.3" || data.records?.length !== 4676) {
+      if (data?.version !== "2026-12-14.4" || data.records?.length !== 4676) {
         throw new Error("Unrecognized or missing display-only geography index.");
       }
       const byId = new Map();
@@ -691,6 +692,7 @@
         (chunk.displayOnlyGeography ||= new Map()).set(index, Number(rawEventId));
       }
       if (row.occurrenceDayMoved === true) occurrenceDayMovedIds.add(String(rawEventId));
+      if (row.occurrenceClockWithheld === true) occurrenceClockWithheldIds.add(String(rawEventId));
       if (row.occurrenceDateWithheld === true && rawEventId != null) {
         occurrenceDateWithheldIds.add(String(rawEventId));
       }
@@ -1179,7 +1181,8 @@
       values.analysisColorCategoryMask = 0;
       values.analysisColorChanging = values.analysisColorCompound = values.analysisColorMulticolor = false;
     }
-    const clockHeld = values.occurrenceDateWithheld || !!(flags & REVIEW.interval) || occurrenceDayMovedIds.has(String(values.eventId));
+    const clockHeld = values.occurrenceDateWithheld || !!(flags & REVIEW.interval) ||
+      occurrenceDayMovedIds.has(String(values.eventId)) || occurrenceClockWithheldIds.has(String(values.eventId));
     if (clockHeld || values.reportDayWarning) {
       // Immutable projections can predate a reviewed source-date correction.
       // Preserve their source-role evidence in storage, but never count stale
@@ -1558,7 +1561,7 @@
     if (!eventMatchesNonDateFilters(values, filters, keywordIds, lowPrecisionValues)) return false;
     if (areaEventIds && !areaEventIds.has(String(values.eventId))) return false;
     if (areaShapes && !analysisRowInsideAnyShape(values, areaShapes)) return false;
-    // The two validated records share an exact day. Resolve the preference
+    // Both records have the same reviewed date window. Resolve preference
     // after the source, text, category, country and region selection.
     if (filters.accountMode && values.secondaryAccountRecord) {
       const ref = accountRepresentatives.get(values.accountRepresentative);
@@ -1584,8 +1587,24 @@
       return cached;
     }
     const values = {};
-    const chunkIndexes = [], omittedDays = [];
-    const omit = row => omittedDays.push(analysisOrdinalFromTimelineOrdinal(row.sortOrdinal));
+    const chunkIndexes = [], omittedDays = [], omittedWindows = [];
+    let omittedUndated = 0;
+    // The match cache spans date selections. Retain the actual bounds for
+    // partial dates and preserve disjoint alternatives when counting copies.
+    const omit = row => {
+      const day = analysisOrdinalFromTimelineOrdinal(row.sortOrdinal);
+      if (day == null) { omittedUndated++; return; }
+      if (!row.dateWindows && row.dateStartOrdinal == null && row.dateEndOrdinal == null) {
+        omittedDays.push(day);
+        return;
+      }
+      omittedWindows.push({
+        sortOrdinal:day,
+        dateStartOrdinal:analysisOrdinalFromTimelineOrdinal(row.dateStartOrdinal),
+        dateEndOrdinal:analysisOrdinalFromTimelineOrdinal(row.dateEndOrdinal),
+        dateWindows:row.dateWindows?.map(pair => pair.map(analysisOrdinalFromTimelineOrdinal)),
+      });
+    };
     let matchedRowCount = 0;
     for (const chunk of chunks) {
       const indexes = [];
@@ -1598,7 +1617,7 @@
       matchedRowCount += typedIndexes.length;
       chunkIndexes.push(typedIndexes);
     }
-    const result = { key, chunkIndexes, matchedRowCount, omittedDays: Int32Array.from(omittedDays) };
+    const result = { key, chunkIndexes, matchedRowCount, omittedDays: Int32Array.from(omittedDays), omittedWindows, omittedUndated };
     cacheAnalysisMatches(key, result);
     return result;
   }
@@ -2608,9 +2627,9 @@
       : null;
     const selectedDomains = normalizedAnalysisDomains(message.selectedDomains);
     const activeRange = analysisActiveRange(message);
-    const inRange = day => !activeRange || day >= activeRange[0] && day <= activeRange[1];
+    const inRange = row => !activeRange || rowOverlapsDateRange(row, activeRange[0], activeRange[1]);
     const omitted = new Set();
-    const recordOmitted = row => { if (inRange(row.sortOrdinal)) omitted.add(row.eventId); };
+    const recordOmitted = row => { if (inRange(row)) omitted.add(row.eventId); };
     const result = stats.computeAnalysis({
       accountMode: filters.accountMode,
       forEachRow: matched
@@ -2719,8 +2738,14 @@
       quickMode: Boolean(message.quickMode),
       contextProjections: selectedContextRows(message.contextLayers),
     });
-    result.summary.withheldCopies = matched
-      ? matched.omittedDays.reduce((n, day) => n + Number(inRange(day)), 0) : omitted.size;
+    if (!matched) result.summary.withheldCopies = omitted.size;
+    else if (!activeRange) {
+      result.summary.withheldCopies = matched.omittedDays.length + matched.omittedWindows.length + matched.omittedUndated;
+    } else {
+      const [start, end] = activeRange;
+      result.summary.withheldCopies = matched.omittedDays.reduce((n, day) => n + Number(day >= start && day <= end), 0) +
+        matched.omittedWindows.reduce((n, row) => n + Number(inRange(row)), 0);
+    }
     result.summary.matchedRecords = result.summary.activeCount + result.summary.withheldCopies;
     result.summary.coordinatePolicy = "all_source_coordinates_6dp_lt10_v1";
     result.summary.contextRoles = { crops: (message.contextLayers || {}).cropRole || "all", animals: (message.contextLayers || {}).animalRole || "all" };
@@ -5189,6 +5214,7 @@
     occurrenceDateWithheldIds.clear();
     accountRepresentatives.clear();
     occurrenceDayMovedIds.clear();
+    occurrenceClockWithheldIds.clear();
     encounterEvidenceReady = false;
     typedStorageBytes = 0;
     dictionaries = createDictionaries();

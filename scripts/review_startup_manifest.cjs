@@ -56,7 +56,10 @@ Object.assign(manifest, { reviewVersion: review.version, reviewSha256: review.da
   accountSha256: review.accountDigest, traceParity: current.traceParity });
 manifest.counts.defaultFilteredEvents = current.count;
 const previewIds = new Set(payload.events.map(e => e.event_id));
-manifest.initialLinks = JSON.parse(links).pairs.filter(p => previewIds.has(p[0]) || previewIds.has(p[1]));
+const sourceLinks = JSON.parse(links);
+manifest.initialLinks = sourceLinks.pairs.filter(p => previewIds.has(p[0]) || previewIds.has(p[1]));
+const initialIds = new Set(manifest.initialLinks.map(p => p[0]));
+manifest.initialChecks = sourceLinks.checks.filter(r => initialIds.has(r[0]));
 fs.mkdirSync(path.dirname(output), { recursive: true });
 assert.notEqual(path.resolve(source, "progressive_manifest.json"), path.resolve(output));
 if (fs.existsSync(output)) {

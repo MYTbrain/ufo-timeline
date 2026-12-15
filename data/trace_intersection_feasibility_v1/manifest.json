@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "releaseId": "catalog-integrity-20261214.3",
+  "releaseId": "catalog-integrity-20261214.4",
   "artifactStatus": "reviewed_projection",
   "analysisRole": "qualified_report_neighbor_connector_intersection_feasibility",
   "claimBoundary": {
@@ -11,11 +11,11 @@
     "description": "Interior crossings of bounded qualified report-neighbor connectors. Connectors are exploratory associations, not observed craft movement."
   },
   "source": {
-    "releaseId": "catalog-integrity-20261214.3",
+    "releaseId": "catalog-integrity-20261214.4",
     "manifest": {
       "file": "../analysis_v2/manifest.json",
       "bytes": 94747,
-      "sha256": "354f11397173c462a295a9971b8dfa68657ec97171a99578e7192515a3c3a14b"
+      "sha256": "ecfccf075d9080f205e374a255aa77165e83a2eb6591740219d3be76e84b240d"
     },
     "qualifiedPoints": {
       "file": "../analysis_v2/ufo_spatial_points_v2.json.gz",
@@ -56,7 +56,7 @@
     "buffer1": {
       "file": "strict_25km_7d_buffer1.json",
       "bytes": 2202763,
-      "sha256": "beeef773d5c38547bdc6690ff362d95b884354d4fcc55bec1349abddecde9384",
+      "sha256": "5a6727efd6f896e0ffece4fc376671b7a8f0349fc38a3de496ec45f7ad2f494c",
       "endpointBufferKm": 1.0,
       "properInteriorCrossings": 1679,
       "sameCraftCrossings": 344,
@@ -72,7 +72,7 @@
     "buffer5": {
       "file": "strict_25km_7d_buffer5.json",
       "bytes": 1295010,
-      "sha256": "aef56b09d82906871edd387c3eb56c65e00538331f500328fe8e8d44e65df62c",
+      "sha256": "b100ae6ee27c8318210ce4af4226ce8d93a22c8dff43702be44984e24b4c099b",
       "endpointBufferKm": 5.0,
       "properInteriorCrossings": 274,
       "sameCraftCrossings": 62,
@@ -102,11 +102,11 @@
     "decision": "retain_with_matching_release"
   },
   "review": {
-    "version": "2026-12-14.3",
+    "version": "2026-12-14.4",
     "rule": "all_source_coordinates_6dp_lt10_v1",
     "packedSha256": "ffbda7fe43eeee68a1db5662d0c672454372344023486da5f6c1b0a648e5a927",
-    "dateSha256": "22200882aa01b9267982acd1f9ddad04ac07130a2a63de26092e92b89df841f9",
-    "accountSha256": "92b44c3bdc1fa412d16cf9723983481b161b7ee48d66f390621b01223565e498",
+    "dateSha256": "24d187de062799a19f9d6b79a51c7a4c5262fecf6932f8e28b4ec09f8bdafd63",
+    "accountSha256": "1b85a1f44bce88d431c5632c0215516cee82c58cc51efe1dbebbd1d4a83a1447",
     "indexed": 595356,
     "displayOnly": 4677,
     "reviewedPlaceReferences": 4676,

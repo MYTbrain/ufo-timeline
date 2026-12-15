@@ -58,6 +58,7 @@
     const d = review.describe(e);
     const titles = [];
     if (d.account) titles.push(d.account + " · linked");
+    else if (d.pointer && review.comparisonFor(e.event_id)?.verified) titles.push("Shared material · counted separately");
     else if (d.pointer === "different_days") titles.push("Conflicting source dates");
     else if (d.pointer) titles.push("Unconfirmed link");
     if (d.locationDisputed) titles.push("Location under review");
@@ -137,6 +138,59 @@
       n(t.characters) + " characters, " + n(t.distinct) + " distinct words)." + split + note) + overlap;
   }
 
+  const comparisonLabels = {
+    instrument:"The MADAR event or node number and the unique recorded minute agree in the source and both UPDB exports. This identifies a repeated sensor record.",
+    details:"The NUFORC locality and recorded minute match both UPDB exports. Matching form fields or a short account with a matching duration support the link.",
+    locality:"The MUFON entry matches both UPDB exports. The database also preserves the state or province, the original date field and the link to the numbered report.",
+    verbatim:"The complete normalized account matches.",
+    separator:"All letters and digits match in order after removing differences in spacing.",
+    encoding:"The complete normalized account matches after reversing a character encoding error.",
+    damage:"The same damaged text pattern appears in both versions. Lost characters remain unknown.",
+    survivors:"After excluding non-ASCII characters, all surviving letters and digits match. Check the originals before quoting.",
+    brief:"The short account matches with the same numbered source and supporting catalog fields.",
+    code:"The MUFON case code, title and report fields match.",
+    attributes:"The date, recorded minute, shape and duration match, with a unique time or place combination. No witness narrative is required for this comparison.",
+    sensor:"The MADAR node, date, minute and locality agree. This identifies a repeated sensor entry.",
+    editor:"The publications share NUFORC editorial material. It is separate from witness testimony.",
+    passage:"The publications share a substantial continuous passage. Other wording may differ.",
+    language:"The same original-language passage appears alongside a translation in one version.",
+    edits:"Multiple exact passages agree across small edits.",
+    excerpt:"A distinctive excerpt matches with supporting source details. One version may include additional material.",
+  };
+  const holdLabels = {
+    overlap:"A verified report is shared, but the two groups contain different source records.",
+    member:"Some reports match. At least one other member lacks sufficient evidence.",
+    unequal:"The source records in these groups differ and the common reference remains unverified.",
+    missing:"The comparison lacks usable wording or enough independent fields.",
+    editor_only:"An editorial note alone could not establish this link.",
+    sensor_only:"The sensor information could not be verified with a matching locality and time.",
+    partial:"Only part of the material agrees. The shared portion is too limited to confirm a copy.",
+    reused:"Other records use the same wording. The available details cannot distinguish this copy.",
+    loss:"The text is too damaged for a reliable match.",
+    sparse:"The short entry lacks enough distinguishing details to confirm a copy.",
+  };
+
+  function publicationEvidence(c, p) {
+    const family = c.archive ? "NUFORC" : "MUFON";
+    const member = c.hold ? holdLabels[c.hold] + " Both entries still count." :
+      family + "-" + c.native + " · The source and its UPDB copy share a unique catalog reference.";
+    const size = c.left > 1 || c.right > 1 ?
+      p("Source rows · " + c.left + " in the direct entry, " + c.right + " in the UPDB entry. Verified " +
+        c.verified + " of " + c.shared + " shared report numbers.") : "";
+    const rows = p(family + " " + c.native + " · " + family + " row " + n(c.sourceRow) + " · UPDB row " + n(c.copyRow));
+    const support = c.method && c.length ? p("Matching span · " + n(c.length) + " normalized letters and digits." +
+      (c.flags & 64 && c.method !== "encoding" ? " An encoding error was reversed for comparison." : "")) : "";
+    const dates = c.flags & 32 ? p("The imported date fields differ. The occurrence date is reviewed separately.") : "";
+    const time = c.flags & 16 ? p("The imported times disagree. This comparison does not establish a time.") : "";
+    const reuse = c.flags & 8 ? "Another report number outside this group has the full comparison text at the same recorded minute." :
+      c.flags & 4 ? "A sampled passage also occurs outside this group at the same recorded minute." :
+      c.flags & 2 ? "Multiple numbers in this group share a passage at the same minute." :
+      c.flags & 1 ? "Part of the wording also occurs in another record." : "";
+    return p(member) + (c.method ? p(comparisonLabels[c.method]) : "") + size + dates + time +
+      (reuse ? p(reuse + " Wording alone does not join different numbers.") : "") +
+      '<details class="review-members"><summary>Source comparison</summary>' + rows + support + "</details>";
+  }
+
   function pairEvidence(pair, p) {
     if (!pair) return "";
     const labels = {
@@ -173,6 +227,8 @@
           ? p("Reported period · " + calendar.days.join(" through ") + ". Exact-day views exclude it.")
           : calendar.action === "month"
           ? p("Reported month · " + calendar.days[0].slice(0,7) + ". Exact-day views exclude it.")
+          : calendar.action === "year" ? p("Reported year · " + calendar.days[0].slice(0,4) + ". Exact-day views exclude it.")
+          : calendar.action === "estimate" ? p("Approximate date · " + calendar.days[0] + ". Exact-day views exclude it.")
           : e.date_precision === "exact_day" ? p("Reviewed occurrence day · " + e.sort_date_iso)
           : e.sort_date_iso ? p("The previous " + e.date_precision + " precision is retained.")
           : p("Day withheld. Find this entry in All Time with the known-day filter off.");
@@ -225,6 +281,7 @@
     if (d.counterpart) {
       const partner = lookup(Number(d.counterpart));
       const referencePair = reference?.ref || center || review.placeFor(d.counterpart)?.ref || review.centerFor(d.counterpart);
+      const comparison = review.comparisonFor(e.event_id);
       const link = d.account ? d.account + (calendar?.action === "text"
         ? " · matching native ID and substantial narrative. The account supports a shared occurrence day despite different source dates."
         : " · matching native ID, day and substantial narrative.") :
@@ -232,7 +289,8 @@
           "A source pointer connects these records. Date and narrative checks did not establish a match. Both records still count.";
       const label = partner ? [partner.source, partner.location_raw || partner.location_display || "Location unknown",
         dateLabel(partner), partner.craft_type_inferred].filter(Boolean).join(" · ") : "";
-      block(d.account ? "Linked account" : "Source pointer under review", p(link) +
+      block(d.account ? "Linked account" : comparison?.verified ? "Shared source material" : "Source pointer under review",
+        (comparison ? publicationEvidence(comparison, p) : p(link)) +
         (d.account ? p("When both entries match, account mode uses " +
           (review.preferred(review.link(e.event_id)) === review.link(e.event_id)[1] ? "the UPDB copy." : "the direct entry.") +
           " This link does not establish an independent incident.") : "") +
@@ -241,7 +299,8 @@
         (d.typeDisagreement ? p("The two craft classifications differ.") : "") +
         (d.locationGapKm ? p("The catalog markers are about " + n(d.locationGapKm) + " km apart. " +
           (referencePair ? "One marks a place or area. The distance between the actual observation sites is unknown. " : "") +
-          "Both are withheld from fine-distance comparisons.") : "") +
+          (d.locationDisputed && review.disputed(d.counterpart) ? "Both are withheld from fine-distance comparisons." :
+            "These locations do not establish a shared observation site.")) : "") +
         (label ? p(label) + '<button type="button" class="secondary-button" data-review-partner="' +
           clean(d.counterpart) + '">Open linked record ' + clean(d.counterpart) + "</button>" : p("Linked record " + d.counterpart + " is loading with the full catalog.")));
     }
@@ -284,12 +343,15 @@
         last.config.accountMode === config.accountMode && last.config.pending === config.pending &&
         last.config.provisional === config.provisional && last.config.exactOnly === config.exactOnly &&
         last.config.omitted === config.omitted) return;
-    const linked = new Set(), unresolved = new Set(), sources = new Map();
+    const linked = new Set(), unresolved = new Set(), overlaps = new Set(), sources = new Map();
     let uncertain = 0, partial = 0, sides = 0, omitted = 0, countries = 0, city = 0, source = 0, broad = 0, flags = 0;
     for (const e of records) {
       const p = review.link(e.event_id);
       if (review.strong(p)) { linked.add(p[0]); sides++; }
-      else if (p) unresolved.add(p[0]);
+      else if (p) {
+        if (review.comparisonFor(e.event_id)?.verified) overlaps.add(p[0]);
+        else unresolved.add(p[0]);
+      }
       if (review.disputed(e.event_id)) uncertain++;
       if (e.country_warning) countries++;
       if (e.has_coordinates) {
@@ -313,7 +375,9 @@
     const collection = key => key === "phenomenainon_updb" ? "UPDB" : key.toUpperCase();
     more.textContent = qty(records.length + omitted, "record") + " · " + n(records.length) + " retained · " +
       qty(linked.size, "linked account") + " represented by " + qty(sides + omitted, "matching record") + " · " +
-      qty(unresolved.size, "unresolved link") + ". " + qty(partial, "partial or unknown date") + ". " +
+      qty(unresolved.size, "unresolved link") + ". " +
+      (overlaps.size ? qty(overlaps.size, "pair") + " sharing material still counted separately. " : "") +
+      qty(partial, "partial or unknown date") + ". " +
       qty(uncertain, "location flag") + ", including " + qty(countries, "country check") + ". " +
       Array.from(sources, ([key, count]) => collection(key) + " " + n(count)).join(" · ") +
       ". These counts reflect reports and source coverage. They cannot measure independent sightings.";
@@ -342,12 +406,17 @@
     "date_decision","candidate_days","original_sort_day","group_flags","member_dates_roles","group_identity_check",
     "place_decision","place_authorities","place_evidence","reference_country","reference_region","pair_check",
     "preferred_when_both","damaged_spans","copy_readings","nuforc_row","updb_row","matching_characters",
-    "distinct_words","restored_space_offset","copy_suffix","minute_matches","other_number","shared_text_note","reference_gap"];
+    "distinct_words","restored_space_offset","copy_suffix","minute_matches","other_number","shared_text_note","reference_gap",
+    "publication_decision","comparison_method","separate_reason","numbered_source","primary_row","comparison_updb_row",
+    "direct_members","updb_members","shared_numbers","verified_numbers","matching_alphanumeric_run",
+    "raw_dates_agree","raw_minutes_agree","wording_repeated","same_minute_overlap",
+    "external_minute_overlap","external_complete_overlap","encoding_reversed"];
 
   function csvRow(e, byAccount) {
     const d = review.describe(e);
     const note = review.noteFor(e.event_id);
     const when = review.calendarFor(e.event_id), proof = review.transcriptFor(e.event_id);
+    const c = review.comparisonFor(e.event_id);
     const where = review.placeFor(e.event_id), center = review.centerFor(e.event_id);
     const bounds = e.date_review?.intervals || (e.date_recovery_contract && e.date_iso
       ? [[e.date_iso, e.end_date_iso || e.date_iso]] : e.date_precision === "exact_day" && e.sort_date_iso
@@ -380,7 +449,12 @@
       proof?.separator > 0 ? proof.separator : "", proof?.suffix, proof && true,
       proof?.otherNumber && "NUFORC-" + proof.otherNumber, proof?.kind,
       d.locationGapKm && (where?.ref || review.placeFor(d.counterpart)?.ref || center || review.centerFor(d.counterpart))
-        ? (d.account ? "linked_reference_gap" : "unconfirmed_reference_gap") : ""].map(csvCell).join(",");
+        ? (d.account ? "linked_reference_gap" : "unconfirmed_reference_gap") : "",
+      c ? (c.hold ? c.verified ? "shared_material" : "unconfirmed" : "linked") : "",
+      c?.method, c?.hold, c && (c.archive ? "NUFORC-" : "MUFON-") + c.native,
+      c?.sourceRow, c?.copyRow, c?.left, c?.right, c?.shared, c?.verified, c?.method ? c.length : "",
+      c && !(c.flags & 32), c && !(c.flags & 16), c && !!(c.flags & 1), c && !!(c.flags & 2),
+      c && !!(c.flags & 4), c && !!(c.flags & 8), c && !!(c.flags & 64)].map(csvCell).join(",");
   }
 
   async function downloadSelection() {
